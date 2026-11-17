@@ -1,13 +1,18 @@
 ---
 name: design-review
-description: 'Review the design and implementation of the whole xPack xpm core library (@xpack/xpm-lib): defects, usability for a new user (tasks done from the documentation and the typings alone), the public API, the ES module packaging, structure, naming and consistency, simplicity, modern TypeScript usage, performance, and security. Confirm suspected defects with probe programs. Each review is fresh (the earlier reports are not read); report the problems found in a new numbered report, each with a permanent number, and suggest improvements. Use when the user asks for a "design review", an "architecture review", a "full review" of the library, to "analyse the design", or for a review before a release.'
-argument-hint: 'Optional: file or folder to review (e.g. src/classes/build-configurations.ts); defaults to src/ and the packaging in package.json'
+description: 'Review the design and implementation of the whole xpm Core Library library (@xpack/xpm-lib): defects, usability for a new user (tasks done from the documentation and the typings alone), the public API, the ES module only packaging, structure, naming and consistency, simplicity, modern TypeScript usage, performance, and security. Confirm suspected defects with probe programs. Each review is fresh (the earlier reports are not read); report the problems found in a new numbered report, each with a permanent number, and suggest improvements. Use when the user asks for a "design review", an "API review", an "architecture review", a "full review" of the library, to "analyse the design", or for a review before a release.'
+argument-hint: 'Optional: file or folder to review; defaults to src/ and the packaging in package.json'
 ---
 
-# Design Review — xPack xpm Core Library
+<!--
+DO NOT EDIT!
+Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/_xpack/design-review/SKILL-liquid.md;
+put the project rules in .github/skills/project.md (all the skills) or
+in .github/skills/design-review/project.md (this skill only);
+see .github/skills/README.md.
+-->
 
-The rules for judging, tagging, numbering, and writing reports are in
-`.github/skills/review-common.md`; read it first.
+# Design Review — xpm Core Library
 
 ## When to Use
 
@@ -28,15 +33,24 @@ Related skills, with different scopes:
 
 - `code-review`: the conventions, documentation, and correctness of a
   change (a diff, a set of commits, or a path); cheap, and run often;
-- `consistency-check`: the consistency between the code, the
-  packaging, the tests, the website, and the other project files.
+- `consistency-check`: the consistency between the code, the TSDoc
+  documentation, the website, the packaging, the tests, and the other
+  project files.
+
+Read `.github/skills/review-common.md` (the rules shared by the review
+skills) and `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
+folder, if it exists; their rules extend these, and take precedence
+where they differ. In particular, `project.md` in this folder lists the
+newcomer tasks, the reading order, and the questions specific to this
+library, and the restrictions (the deliberate decisions that must not
+be reported as problems), if any.
 
 ## A Fresh Review Each Time
 
 **Each review is independent of the previous ones.** Do not read the
 earlier reviews (`maintenance/docs/DESIGN-REVIEW-*.md` and
 `maintenance/docs/CODE-REVIEW-*.md`), the other reports in
-`maintenance/docs/` (for example `CONSISTENCY-CHECK.md`), or the
+`maintenance/docs/` (for example the consistency checks), or the
 commit messages and GitHub issues that refer to their items. Judge the
 library as it is now, as if for the first time: the earlier
 conclusions must not decide what is examined, what is reported, or how
@@ -52,18 +66,15 @@ of a new review.
 If the user specifies a file or a folder, review only that (but read
 whatever it depends on). Otherwise review:
 
-- all the sources in `src/` (`index.ts`, `classes/`, `functions/`,
-  `data/`, and `types/`);
-- the packaging in `package.json` (`exports`, `main`, `typings`,
-  `type`, `engines`, `dependencies`, `devDependencies`, `scripts`) and
+- all the sources in `src/`;
+- the packaging in `package.json` (`exports`, `main`, `types`, `type`,
+  `engines`, `dependencies`, `devDependencies`, `scripts`) and
   `.npmignore`;
-- the TypeScript configuration (`tsconfig.json`,
-  `config/tsconfig-common.json`, `tests/tsconfig.json`);
-- the tests in `tests/tap/`, as a statement of the intended behaviour
-  (`.taprc` for the coverage policy).
+- the TypeScript configuration (`tsconfig.json` and
+  `maintenance/config/tsconfig-*.json`);
+- the tests, as a statement of the intended behaviour.
 
-Do not review `dist/` (compiled output), `node_modules/`, or
-`website/` (the website is
+Do not review `node_modules/`, or `website/` (the website is
 reviewed only for the claims that it makes about the API; see
 "Using the Library as a Newcomer"). Do not review the generated common
 files, which are produced by `generate-top-commons`.
@@ -79,37 +90,21 @@ comes first: once the implementation has been read, it can no longer
 be done without that knowledge.
 
 If the agent can start a sub-agent, give the exercise to a fresh one,
-with only this section as its instructions, and use its notes.
-Otherwise do it before reading `src/`.
+with only this section (and the list of tasks of `project.md` in this
+folder) as its instructions, and use its notes. Otherwise do it before
+reading `src/`.
 
 The newcomer reads only what a user sees: `README.md`, the published
-typings (`dist/index.d.ts` and the `.d.ts` files it exports, after
-`npm run compile`), and the pages of the project website in
-`website/docs/` (`getting-started`, `install`, `user`, `developer`,
-`faq`, and the generated API reference in `api/`).
+typings (the `.d.ts` files of `dist/`, after `npm run compile`), and
+the pages of the project website in `website/docs/` (getting started,
+install, and the generated API reference).
 
-The newcomer does not read the sources in `src/`, `src/README.md`, the
-tests, or the earlier reports. For each task, write down the steps, and write the
-program in `<scratch>/newcomer/`, then run it:
-
-1. install the package, and import it from an ES module program and
-   from TypeScript (the packaging is part of the usability; note what
-   happens with `require()`);
-2. load a `package.json` with an `xpack` section, and read its
-   properties, with `Package` and `DataModel`;
-3. define build configurations with a matrix and inheritance, expand
-   the names, retrieve one, and initialise it;
-4. do the same for actions, and read the resulting commands;
-5. use Liquid substitutions with `package`, `properties`, `matrix`,
-   `env`, `os`, and `path`, and see what happens with an unknown
-   variable or filter;
-6. cause each kind of error (bad JSON, bad configuration, bad
-   template, bad input) and see whether the message and the error class
-   tell what to do;
-7. check a version requirement with `Policies`, and detect the
-   platform with `PlatformDetector`;
-8. write a minimal init template by extending `InitTemplateBase`;
-9. use the library from TypeScript, with the typings only.
+The newcomer does not read `src/`, the tests, or the earlier reports.
+For each task (listed in `project.md` in this folder; without such a
+list, the five to eight tasks that a new user would attempt first, from
+the installation and the first use from an ES module, a CommonJS, and a
+TypeScript program, to the advanced uses), write down the steps, and
+write the program in `<scratch>/newcomer/`, then run it.
 
 For each task, record what had to be looked up and where it was found,
 or not found; the places where several ways are offered for the same
@@ -123,23 +118,12 @@ is stale documentation goes to the incidental observations, with the
 ## Reading the Code
 
 Read **every** file in scope in full; do not skim and do not rely on
-searches alone. A useful order:
-
-1. `package.json` and `src/index.ts` (what is exported, and how a
-   consumer resolves it);
-2. `src/types/` and `src/data/` (the data model of the `xpack` section
-   and the base substitution variables);
-3. `src/functions/` (the type guards, the matrix expander, and the
-   substitution helpers);
-4. `src/classes/errors.ts`, `liquid-engine.ts`, `liquid-drop.ts`, and
-   `template-expander.ts` with `combinations-generator.ts`;
-5. `src/classes/package.ts` and `data-model.ts`;
-6. `src/classes/build-configurations.ts` and `actions.ts`, the
-   largest files, in full;
-7. `src/classes/init-template-base.ts`, `policies.ts`, and
-   `platform-detector.ts`;
-8. `tests/tap/`, to see which behaviour is specified, and which is
-   not.
+searches alone. Read from the entry points inwards: `package.json` and
+`src/index.ts` (what is exported, and how a consumer resolves it), then
+the types and the constants, then the classes and the functions that
+the users call first, and the tests last, to see which behaviour is
+specified, and which is not; `project.md` in this folder may give the
+order for this library.
 
 While reading, note for each member: who calls it, what it costs, and
 what it does that its name does not say.
@@ -153,142 +137,100 @@ npm test
 ```
 
 Check what would be published with `npm pack --dry-run`, and compare
-it with the intention of `.npmignore` and of the `files` field (both
-`dist/` and `src/` are published deliberately).
+it with the intention of `.npmignore` and of the `files` list.
 
 ## Checks
 
 ### 1. Defects
 
-Wrong results, wrong expansions, lost or duplicated items, wrong
-inheritance order, wrong substitutions, exceptions, and unhandled
+Wrong results, lost or duplicated data, exceptions, and unhandled
 cases. Probe each one (see "Confirming Findings with Probes" in
-`.github/skills/review-common.md`). Look in particular at:
+`.github/skills/review-common.md`). Look in particular at the questions
+listed in `project.md` in this folder, and at:
 
-- the two-phase protocol: calling `get()` or an accessor before
-  `initialise()`, calling `initialise()` twice or concurrently, and
-  state left behind by a failed initialisation;
-- matrix expansion: empty and single-value arrays, non-string values,
-  names that collide after expansion, a matrix that refers to another
-  parameter, and the ordering of the combinations;
-- inheritance: circular chains, diamonds (the same parent reached by
-  two paths), a missing parent, an item that inherits from itself, and
-  the merge of properties, arrays, and nested objects;
-- Liquid substitution: strict variables and filters, nested
-  substitutions, values that contain Liquid syntax, escaping, and
-  substitution variables shared or mutated between items;
-- the validation of the JSON input: wrong types, missing or extra
-  properties, empty objects, and the handling of `undefined` and `null`;
-- version policies (`semver` ranges, pre-releases) and platform
-  detection (unusual `process.platform` and `process.arch` values);
-- file system helpers: symbolic links, missing or unreadable folders,
-  Windows path separators, and permissions;
+- the handling of `undefined`, `null`, empty values, and unexpected
+  types, at the boundary of the API;
+- the asynchronous code: promises that are not awaited, errors that are
+  lost, and operations that may run twice or in the wrong order;
 - the `assert()` calls: whether they remain in the published code,
-  whether they validate user data (they must not), and what the caller
-  sees;
-- error classes and messages: whether each error names the item and
-  the property, and whether the same problem always raises the same
-  class.
+  what the caller sees, and whether they validate the parameters
+  completely;
+- the state kept between the calls, and what happens when a method is
+  called twice, out of order, or not at all.
 
 ### 2. Usability
 
 The findings of the newcomer exercise, and:
 
-- the clarity of the names of the classes, methods, and substitution
-  variables, and of the relationship between `Actions`,
-  `BuildConfigurations`, `DataModel`, and `Package`;
-- whether the two-phase initialisation is explained where it is
-  needed, and whether forgetting a step produces a message that tells
-  the caller what to do;
-- the documentation in the TSDoc comments and on the website: accuracy,
-  examples that work, and completeness for the generated reference;
-- the use of the library from TypeScript, with the typings only
-  (exported types and the constructor parameter interfaces).
+- the clarity of the names, and of their relationship to the concepts
+  of the documentation;
+- whether the errors tell the caller what to do;
+- the documentation in the TSDoc comments: accuracy, examples that
+  work, completeness for the generated reference, and the structure of
+  the comments (see `.github/skills/tsdoc-rules.md`);
+- the use of the library from both module systems and from TypeScript.
 
 ### 3. Structure and layering
 
-- The size and the responsibilities of the largest classes
-  (`BuildConfigurations`, `Actions`, `InitTemplateBase`): whether
-  logic shared by the two collections is duplicated or belongs in a
-  common base, and whether a split would simplify them.
+- The size and the responsibilities of the classes and the modules.
 - The visibility of the members (`protected` versus `private`): what a
   subclass may rely on, and whether the protected surface is part of
   the contract.
-- The dependency direction between the folders (`types`, `data`,
-  `functions`, `classes`), and cycles between files.
-- The packaging: the `exports` map (the `types` condition and the
-  `default`), the `files` field, the committed `dist/` and the
-  published `src/`, and the declaration files.
-- The `dependencies`: whether each one (`@xpack/logger`, `liquidjs`,
-  `semver`) is used by `src/`, and whether `liquidjs` listed also in
-  `devDependencies` is needed.
+- The ES module only packaging: the `exports` map (the `types`
+  condition, the `default`), the `files` list, the compiled output, the
+  declaration files, and the consequences for CommonJS consumers
+  (`require()` of an ES module, the minimum Node.js version in
+  `engines`).
+- The `dependencies`: whether each one is used by `src/`, or only by the
+  tests, and so belongs in `devDependencies`.
 - The `engines` field against `@types/node`, the `target` and `lib` of
   the compiler, and the syntax emitted.
-- The exported surface (`export *` from every file in `src/index.ts`):
-  whether it is larger than the consumers (xpm and the xpm enabled
-  projects) need, and whether internal helpers leak.
 
 ### 4. Naming and consistency
 
-- Names of members, types, and files; a consistent vocabulary
-  (configuration, action, template, matrix, substitution, drop,
-  properties) in the code, the comments, and the documentation.
-- Consistency between `Actions` and `BuildConfigurations`: the same
-  treatment of arguments, the same documentation pattern, and the same
-  error classes for the same problems.
-- Consistency of the constructor parameter interfaces, and of the
-  `initialise()` return values.
-- The use of `any`, and of exported type names.
+- Names of members, types, and files; a consistent vocabulary in the
+  code, the comments, and the documentation.
+- Consistency between similar members: the same treatment of
+  arguments, the same documentation pattern, the same conventions.
+- The use of `any`, and of the exported type names.
 
 ### 5. Simplicity and duplication
 
-- The near-identical code in the collections and the items: whether the
-  repetition is justified or removable without changing the behaviour.
+- Near-identical members or functions: whether the repetition is
+  justified or removable without changing the behaviour.
 - Code that is not needed, state that can be derived, and paths that
   can never be taken.
-- Abstractions with a single user.
 
 ### 6. Modern TypeScript
 
 - The compiler options against the current practice (`strict`,
-  `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, and the
-  others in `config/tsconfig-common.json`), and the TypeScript version
+  `exactOptionalPropertyTypes`, and the others in
+  `maintenance/config/tsconfig-common.json`), and the TypeScript version
   pinned in `devDependencies` against the syntax that the code could
   use.
-- Exported constants and static members used as mutable global state:
-  whether they are `readonly`, `as const`, or modifiable by a consumer;
-  the sealing of the base substitution variables.
-- Types that can drift apart (a string union and a separate map or
-  list of the same values).
-- Type guards versus assertions and casts for the validation of the
-  JSON input; discriminated unions for the variants of the `xpack`
-  section.
+- Static members used as mutable global state: whether they are
+  `readonly`, `as const`, or modifiable by a consumer.
+- String unions and separate maps of values that can drift apart.
+- Parameter objects typed inline, and the use of `assert` for argument
+  validation instead of type guards.
 
 ### 7. Performance and resources
 
-- The cost of the expansion of a large matrix, and whether the lazy
-  initialisation really avoids evaluating unused items.
-- Repeated work: Liquid parsing of the same template, deep copies of
-  the substitution variables, and repeated file system access.
-- The cost of loading the module (the imports of `liquidjs`, `semver`,
-  and `@xpack/logger`), and the size of the package.
+- The cost of the work done when it is not needed (formatting,
+  allocations, file system accesses).
+- The memory kept alive, and the work repeated on each call.
+- The cost of loading the module, and the size of the package.
 
-Measure, do not guess: write a probe that expands a matrix with
-thousands of combinations, and report the time and the memory.
+Measure, do not guess: write a probe that repeats the operation many
+times, and report the time.
 
 ### 8. Security
 
-- Liquid templates are evaluated with the data of the user's
-  `package.json`: whether a template can read the file system, run
-  commands, or reach the global object, and which `liquidjs` options
-  (`ownPropertyOnly`, `strictVariables`, root folders for includes)
-  are set.
-- Prototype pollution through the merge of inherited properties, or
-  through keys such as `__proto__` and `constructor` in the JSON input.
-- Path handling in `filterPath()` and `chmodRecursively()`: traversal
-  outside the intended folder, and the following of symbolic links.
-- The environment variables exposed to the templates (`env`), and
-  whether the documentation tells the caller.
+- The handling of untrusted input: paths, file contents, environment
+  variables, and strings that reach a shell, a template engine, or a
+  terminal (control sequences, injection).
+- Prototype pollution, and getter side effects, when objects from the
+  input are merged or formatted.
 - The supply chain: the dependencies, the lock file, the scripts that
   run on install or publish, and the files published in the package.
 
@@ -373,8 +315,8 @@ breaking changes, grouped for one major release.>
 5. Write probes for every suspected defect that can be probed, and
    reproduction steps for the others; record the outcome.
 6. Classify, tag, and number the findings, including those of the
-   newcomer exercise.
-7. Write the report to the new file.
+   newcomer exercise; check them against the restrictions, if any.
+7. Write the report to the new file, and check the numbering.
 8. Give the user a short summary: the counts, the most serious
    problems by number, and the decisions needed. Do not change the
    code unless asked.

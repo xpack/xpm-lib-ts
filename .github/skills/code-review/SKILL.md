@@ -1,15 +1,18 @@
 ---
 name: code-review
-description: 'Perform a thorough, uncompromising code review of a change (uncommitted changes, a set of commits, or a path) in the xPack xpm core library (@xpack/xpm-lib): style, naming, TSDoc documentation, API and packaging, tests, and correctness. Report the problems found in a new numbered report, each with a permanent number. Use when the user asks for a "code review", to "review the code", to "review changes", or to check a file, folder, or diff before a commit.'
+description: 'Perform a thorough, uncompromising code review of a change (uncommitted changes, a set of commits, or a path) in the xpm Core Library project (@xpack/xpm-lib): style, naming, TSDoc documentation, API and packaging, tests, and correctness. Report the problems found in a new numbered report, each with a permanent number. Use when the user asks for a "code review", to "review the code", to "review changes", or to check a file, folder, or diff before a commit.'
 argument-hint: 'Optional: path, commit range, or "staged"; defaults to the uncommitted changes, or to the commits on development not yet on master'
 ---
 
-# Code Review — xPack xpm Core Library
+<!--
+DO NOT EDIT!
+Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/_xpack/code-review/SKILL-liquid.md;
+put the project rules in .github/skills/project.md (all the skills) or
+in .github/skills/code-review/project.md (this skill only);
+see .github/skills/README.md.
+-->
 
-The rules for judging, tagging, numbering, and writing reports are in
-`.github/skills/review-common.md`; read it first. The project
-conventions are in `.github/copilot-instructions.md` and in
-`src/README.md`.
+# Code Review — xpm Core Library
 
 ## When to Use
 
@@ -24,25 +27,30 @@ structure) is reviewed by the `design-review` skill; suggest it when a
 change raises a question of that kind, rather than extending this
 review.
 
+Read `.github/skills/review-common.md` (the rules shared by the review
+skills) and `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
+folder, if it exists (for the checks specific to this library); their
+rules extend these, and take precedence where they differ. The project
+conventions are also in `.github/copilot-instructions.md`.
+
 ## Review Scope
 
 - If the user specifies a path, review that path in full.
 - If the user specifies commits or a range, review their diff
   (`git diff <range>`), reading the changed files in full for context.
 - Otherwise, review the uncommitted changes (`git diff HEAD`); if the
-  working tree is clean, review the commits on `development` that are
-  not on `master` (`git diff master...development`).
+  working tree is clean, review the commits on `development`
+  that are not on `master`
+  (`git diff master...development`).
 
-Include the tests in `tests/tap/` that exercise the changed code, and
-the parts of `package.json` that depend on it (`exports`, `main`,
-`types`, `dependencies`, `scripts`, `engines`).
+Include the tests that exercise the changed code, and the parts of
+`package.json` that depend on it (`exports`, `main`, `types`,
+`dependencies`, `scripts`, `engines`).
 
-Do not review `dist/` (compiled output, committed separately as "dist
-update"), `node_modules/`, `website/`, or the generated common files
+Do not review `dist/` (the compiled output; review the sources that
+produce it), `node_modules/`, `website/`, or the generated common files
 (the workflows, and the `_common` folders under `website/`), which are
-produced by `generate-top-commons`. Do not review `src/README.md`,
-`src/CODE-REVIEW.md`, or `tests/CODE-REVIEW.md` as code, but note when
-a change makes them stale.
+produced by `generate-top-commons`.
 
 State the scope, the branch, and the commit (`git rev-parse --short
 HEAD`) at the top of the report.
@@ -53,118 +61,75 @@ Review every item below, with file and line references.
 
 ### Naming and style
 
-- The code passes `npm run lint` (ESLint with typescript-eslint and
-  prettier, `config/eslint.config.js`) and is formatted by `npm run
-  prettier` (`config/.prettierrc.json`); the repository style is
-  no semicolons and single quotes, as the prettier configuration
-  states.
-- No line exceeds 80 characters in comments, except for URLs.
+- The code passes `npm run lint` (ESLint, with the `typescript-eslint`
+  rules) and is formatted by Prettier with the project configuration
+  (in `maintenance/config/`); no line exceeds 80 characters, including
+  comments, except for URLs.
 - Classes, interfaces, and types are `PascalCase`; functions, methods,
-  properties, and variables are `camelCase`; protected and private
-  members start with an underscore (`_isInitialised`).
-- Interfaces for constructor parameter objects are named
-  `<Class>ConstructorParameters`, as in the existing classes.
+  properties, and variables are `camelCase`; constants follow the style
+  already used in the file.
+- Member names that are not public follow the convention already used
+  in the project (see `project.md` in this folder); flag a new member
+  that does not.
 - Method names start with a verb that states their effect; getters
   have no side effects.
-- Relative imports use the `.js` extension (ES modules).
-- Imports follow the existing layout: `node:` modules first, then
-  packages, each with the URL comment used in the file, then the
-  relative imports.
+- Relative imports use the `.js` extension (Node.js ES module
+  resolution).
 - The sections of a file use the existing separator comments
   (`// ----` and `// ====`).
 - The change follows the patterns already used elsewhere in the code
-  base (the two-phase initialisation, the dependency injection through
-  constructor parameters, the error hierarchy), or has a visible reason
-  not to.
+  base, or has a visible reason not to.
 
 ### Documentation (TSDoc)
 
-- Every class, method, property, parameter, and return value has a
-  TSDoc comment, including `protected` and `private` members.
-- The tags follow `.github/copilot-instructions.md`: `@remarks` after
-  the summary (why the member is useful, how to use it, then notes),
-  `@param` before `@returns`, and a blank line before `@throws {@link
-  Name}` with the description on the next line; no `@public` or
-  `@internal`; no `@throws` for assertions; HTML lists (`<ol>`, `<ul>`,
-  `<li>`, with `<b>`, `<i>`, `<code>`) inside `@remarks` lists.
-- The comments are acceptable to API Extractor (valid `{@link}`
-  targets, no unknown tags).
-- Examples in the comments are valid and still match the signature.
-- Comments use British English spelling ("behaviour", "initialise"),
-  formal wording, no contractions, the Oxford comma, and "folder"
-  rather than "directory".
-- Existing documentation is reviewed: improve it where it is vague,
-  repeats the signature, or is out of date with the change.
-- The file header carries the xPack MIT licence block, with a
-  plausible copyright year range.
+- Check every comment against `.github/skills/tsdoc-rules.md` (coverage,
+  structure, markup, and language), and report each deviation where it
+  is found.
+- The file header carries the xPack MIT licence block, with a plausible
+  copyright year range.
 
 ### API and packaging
 
 - A new public member is exported through `src/index.ts`; nothing that
-  should be private is exported; `liquidjs` is deliberately not
-  re-exported.
-- A change to a name, a signature, an exported type, a substitution
-  variable, a Liquid filter, an inheritance or matrix rule, or an error
-  class is a change of the contract with the users; flag it as
-  **[breaking]**.
-- `package.json` stays consistent with the code: `exports`, `main`,
-  and `typings` point to files that exist after `npm run compile`; a
-  new runtime import in `src/` is in `dependencies`, and a dependency
-  that `src/` no longer imports is removed.
-- The package is ES module only (`"type": "module"`); flag any
-  CommonJS construct (`require`, `__dirname`, `module.exports`).
+  should be private is exported.
+- A change to the contract with the users, as listed under "Breaking
+  Changes" in `.github/skills/project.md`, is flagged **[breaking]**.
+- `package.json` stays consistent with the code: `exports`, `main`, and
+  `types` point to files that exist after `npm run compile`, and the
+  compiled entry point exports everything that `src/index.ts` does.
+- The package is ES module only (`"type": "module"`); flag any CommonJS
+  construct (`require`, `__dirname`, `module.exports`), and any change
+  that reintroduces a CommonJS entry point.
+- A new runtime import in `src/` is in `dependencies`; a dependency
+  that `src/` no longer imports is removed; the tools used only by the
+  tests and the build are in `devDependencies`.
 
 ### Correctness and robustness
 
-- Two-phase protocol: the constructor does no expensive work;
-  `initialise()` is idempotent (guarded by `_isInitialised`), returns
-  `Promise<boolean>`, and a method that needs initialisation fails
-  clearly when called before it. A collection's `initialise()` expands
-  names only; the content of an item is evaluated by the item's own
-  `initialise()`.
-- Matrix expansion: names are unique after expansion, an empty or
-  missing matrix is handled, a duplicate name is reported, and the
-  generated order is deterministic.
-- Inheritance: circular references are detected and reported with the
-  chain; multiple parents are merged in the documented order; a missing
-  parent is an error that names the item.
-- Liquid: unknown variables and filters fail (strict mode) with a
-  `TemplateError` that names the template; the layered substitution
-  variables are not mutated across items; `hasLiquidSyntax()` agrees
-  with what the engine evaluates.
-- Errors: the most specific class of `errors.ts` is used (`JsonSyntaxError`,
-  `ConfigurationError`, `TemplateError`, `InputError`,
-  `PrerequisitesError`, `OutputError`), the message names the offending
-  item, and errors are thrown synchronously where possible, not wrapped
-  in a rejected promise.
-- Input handling: `undefined`, `null`, empty strings and objects, values
-  of the wrong JSON type, and non-string array elements are validated
-  with the type guards in `functions/is-something.ts`.
-- File system and platform code (`chmod-recursively`, `filter-paths`,
-  `platform-detector`): behaviour on Windows paths, symbolic links, and
-  missing folders; no hard-coded path separators.
-- `assert()` is used for programming errors only, never to validate
-  user data.
-- Type safety: no `any` (use `unknown` and guards), no non-null
+- The behaviour of the library (the rules listed in `project.md` in
+  this folder) is preserved, or changed on purpose and documented.
+- Arguments: `undefined`, `null`, empty values, and unexpected types are
+  handled as documented.
+- `assert()` is used for programming errors only, with a message that
+  tells the caller what was wrong.
+- Type safety: no `any` where a type is possible, no non-null
   assertions without justification, and no casts instead of guards.
+- Errors: the exceptions thrown are those documented, with messages
+  that tell the caller what to do; asynchronous errors are not lost
+  (every promise is awaited or returned).
 - The change adds no dead code and does not duplicate logic that
   already exists.
 
 ### Tests
 
-- Every behaviour added or changed has a test in `tests/tap/`, in the
-  file that mirrors the source file; a defect fix has a test that
-  fails without the fix.
-- Tests follow the existing files (`import { test } from 'tap'`, the
-  helpers in `tests/helpers/`, the fixtures in `tests/fixtures/`), and
-  check the exact error class and message, not only that something
-  threw.
-- The coverage stays at 100% for branches, functions, lines, and
-  statements (`.taprc`); `tests/coverage-map.js` is updated when a
-  source file is added or renamed.
+- Every behaviour added or changed has a test; a defect fix has a test
+  that fails without the fix.
+- Tests follow the existing files (the framework, the file names, the
+  helpers), and check the exact results.
 - The tests would still pass if the implementation were wrong in the
-  obvious way (for example, they check both the success and the failure
-  paths of an expansion).
+  obvious way.
+- The coverage required by the project (see "Tests" in
+  `.github/skills/project.md`) still holds.
 
 ## Tooling Verification
 
@@ -176,11 +141,9 @@ npm run lint
 npm test
 ```
 
-`npm test` compiles and lints first, then runs `tap --show-full-coverage`;
-report the failures and every uncovered line. Do not run `npm run fix`,
-`npm run prettier`, or `npm run fix-compile`, which modify the files.
-Do not accept inline `eslint-disable` comments that silence a finding
-without a stated reason, but preserve existing ones.
+Report the failures and every uncovered line. Do not run `npm run fix`,
+which modifies the files. Do not accept inline `eslint-disable` comments
+that silence a finding without a stated reason.
 
 The release notes (`CHANGELOG.md`) are written during the release
 preparation, not with each change; do not report their absence from a
@@ -235,7 +198,7 @@ Summary: <n> problems. <The most serious, by number.>
    findings (file, line, description, why it matters).
 4. Probe the suspected defects that can be probed.
 5. Run the tooling, and include the results.
-6. Write the report to the new file.
+6. Write the report to the new file, and check the numbering.
 7. Give the user a short summary: the counts and the most serious
    problems by number.
 8. Do not fix the issues unless the user asks for that separately; see
