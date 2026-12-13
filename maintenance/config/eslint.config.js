@@ -53,7 +53,7 @@ export default tseslint.config(
         // ask TypeScript's type checking service for each source file's type information
         projectService: true,
         // tells our parser the absolute path of your project's root directory
-        tsconfigRootDir: path.resolve(configFolderPath, '..'),
+        tsconfigRootDir: path.resolve(configFolderPath, '../..'),
       },
     },
   },
