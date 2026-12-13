@@ -17,7 +17,7 @@ For information on how to install and use this project, please refer to the
 
 The source code of the current release is available on
 GitHub as [xpack/xpm-lib-ts](https://github.com/xpack/xpm-lib-ts),
-the [v5.0.0](https://github.com/xpack/xpm-lib-ts/tree/v5.0.0) tree.
+the [v6.0.0](https://github.com/xpack/xpm-lib-ts/tree/v6.0.0) tree.
 
 ## Licence
 

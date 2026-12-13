@@ -38,13 +38,13 @@ https://github.com/xpack/xpm-lib-ts.git xpm-lib-ts.git
 
 The prerequisites are:
 
-- node >= 20.0.0
+- node >= 22.12
 - npm
 
 To ensure compatibility with older node, revert to an older one:
 
 ```sh
-nvm use --lts 20
+nvm use --lts 22
 code
 ```
 
@@ -121,7 +121,7 @@ To manually fix compliance with the style guide (where possible):
 ```console
 % npm run fix
 
-> @xpack/xpm-lib@4.0.0 fix
+> @xpack/xpm-lib@6.0.0 fix
 > ts-standard --fix src && standard --fix test
 ...
 ```
@@ -155,11 +155,11 @@ A typical test result looks like:
 
 
 
-> @xpack/xpm-lib@4.0.0-pre pretest
+> @xpack/xpm-lib@6.0.0-pre pretest
 > npm run compile && npm run lint
 
 
-> @xpack/xpm-lib@4.0.0-pre compile
+> @xpack/xpm-lib@6.0.0-pre compile
 > tsc --build --verbose src
 
 [9:23:13 PM] Projects in this build: 
@@ -168,11 +168,11 @@ A typical test result looks like:
 [9:23:13 PM] Project 'src/tsconfig.json' is up to date because newest input 'src/core/liquid-package.ts' is older than output 'dist/functions/chmod-recursive.js'
 
 
-> @xpack/xpm-lib@4.0.0-pre lint
+> @xpack/xpm-lib@6.0.0-pre lint
 > eslint src
 
 
-> @xpack/xpm-lib@4.0.0-pre test
+> @xpack/xpm-lib@6.0.0-pre test
 > tap run --disable-coverage
 
 
@@ -191,7 +191,7 @@ To run a specific test with more verbose output, use `npm run tap *`:
 
 ```console
 % npm run tap tests/tap/010-functions.ts
-> @xpack/xpm-lib@4.0.0-pre test-one-010
+> @xpack/xpm-lib@6.0.0-pre test-one-010
 > tap run --reporter=tap --disable-coverage tests/tap/010-*.ts
 
 TAP version 14
@@ -279,7 +279,7 @@ kept as a legacy CommonJS dependency.
 Keep:
 
 - [`@types/node`](https://www.npmjs.com/package/@types/node?activeTab=versions)
-  locked to the oldest supported node (^18.11.9)
+  locked to the oldest supported node (^22.12)
   [release](https://nodejs.org/download/release/) available for TypeScript.
 
 To be updated when fully migrated to ESM.
@@ -288,9 +288,9 @@ To be updated when fully migrated to ESM.
 
 As required by npm modules, this one also uses [semver](https://semver.org).
 
-Determine the next version (like `4.0.0`),
+Determine the next version (like `6.0.0`),
 and eventually update the
-`package.json` file; the format is `4.0.0-pre`.
+`package.json` file; the format is `6.0.0-pre`.
 
 ### Fix possible open issues
 
@@ -308,8 +308,8 @@ related to the new version.
 - check the latest commits `npm run git-log`
 - open the `CHANGELOG.md` file
 - check if all previous fixed issues are in
-- add a line _* v4.0.0 released_
-- commit with a message like _prepare v4.0.0_
+- add a line _* v6.0.0 released_
+- commit with a message like _prepare v6.0.0_
 
 ## Prepare to publish
 
@@ -374,7 +374,7 @@ master branch, by a dedicated workflow in GitHub
 When the release is considered stable, promote it as `latest`:
 
 - `npm dist-tag ls @xpack/xpm-lib`
-- `npm dist-tag add @xpack/xpm-lib@4.0.0 latest`
+- `npm dist-tag add @xpack/xpm-lib@6.0.0 latest`
 - `npm dist-tag ls @xpack/xpm-lib`
 
 ## Useful links

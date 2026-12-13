@@ -6,8 +6,143 @@ Please check
 [GitHub](https://github.com/xpack/xpm-liquid-ts/issues)
 and close existing issues and pull requests.
 
+## 2026-12-14
+
+- 8302519 #65: keep the cause of the rethrown errors
+- 8325e55 #64: document that templates read env
+- 2910d38 #63: make more library members read only
+- 7f01987 #62: prefix matrixParameters with an underscore
+- 0eb2603 #61: make the members set by the library read only
+- 2b14d45 #60: correct the types of the substitution variables
+- 63471bd #59: declare the type guards as type predicates
+
+## 2026-12-13
+
+- 122ca9a #58: reject misspelt configuration keys
+- bec14ba eslint.config.js: point tsconfigRootDir at the root
+- ae38c8e #57: include the tests in tests/tsconfig.json
+- 9293f5e #56: show the name in the trace message
+- a7d759b use Node.js 22.12 as the minimum everywhere
+- 0f86170 #55: correct the examples of the user guide
+- 05a9723 #54: copy the substitution variables per instance
+- e7a1000 #53: split lines on LF and CRLF on all hosts
+- 4dffe0c #52: do not evaluate data in matrix values
+- 052fe37 #51: stop runaway templates
+- 20fe612 #50: keep existing files in init templates
+- 3c5f833 #49: make the exposed arrays read only
+- 41d4442 #48: clear jsonPackage when a read fails
+- 9c38da8 #47: handle properties and matrix used as a whole
+- 02fa501 #46: resolve every property name to its value
+- 0ce977f #37: keep the environment case-insensitive
+- 07e3fc0 #43: keep arrays with templates as arrays
+- 341207f #44: return no commands for an empty action
+- a7aeb70 #45: return false from isObject() for null
+- 1ae53c0 #42: pass maxDepth to the recursive chmod calls
+- cf58b94 #41: export only the names of the public API
+- c9b4253 #40: throw errors which describe the failure
+- a5aa0fc #39: throw ConfigurationError for user errors
+- 1f93803 #38: report circular property references
+- 313f6f9 #37: do not evaluate external data as Liquid
+- f1e5cf7 #36: make concurrent initialise() calls safe
+- 35699bb #35: close the readline interface after prompting
+- 72353c2 #34: write init template files to config.cwd
+- 96228d1 #33: accept the 5.0.0 init template names
+- 1dd42b5 #32: reject colliding names in a template
+- 65eff9c #31: reject an invalid minimumXpmRequired
+- f822f00 regenerate top commons
+- c47e17d #30: reject file tags in package.json
+- db8615a #29: parse aliases and reject empty versions
+- f53b7f4 #28: rewrite package.json atomically
+- 3609208 #27: report why package.json is invalid
+- 737452c #26: reject bad package.json input clearly
+- cc61aa4 #25: report where actions are defined
+- a623a68 #24: ignore a parent listed more than once
+- a9464db #23: reset the state of a failed initialisation
+- 9abd3d9 #22: reject actions of the wrong type
+- b5cff9a #21: keep the type of non-string properties
+- 9bac8c6 #20: substitute template actions when used
+- efa0eb8 .gitignore: narrow the build folders pattern
+- 8f3c0e2 #19: substitute strings instead of JSON text
+- 79c8f85 regenerate top commons
+- be18a16 #18: keep false and 0 init template values
+- a351186 #17: ignore a byte order mark in package.json
+- a14ab80 customise the project rules and skills
+- 3fec13a regenerate top commons
+
+## 2026-11-17
+
+- ea0453b link .github/skills to .claude/skills
+- 287c99b move skills to .claude
+- 6acc3f6 remove the .claude/skills link
+- c52d541 re-generate top commons
+- 73c7b0c skills migration
+
+## 2026-11-16
+
+- aecf61a dist update
+- 28cfeb7 re-generate top commons
+- 6f88743 adapt to stricter tsconfig options
+- 257426a website update
+
+## 2026-11-10
+
+- ea44b1e add compile-tests
+- 5f61d6a tests cleanups
+- 943ef1e package.json cleanups
+- 70b8da9 ts 6.0.3 & config
+- 604664f test-ci.yml update
+- db72a29 test-ci.yml update
+- 109da42 test-ci.yml update
+- a524679 bump ts node22
+- 020defa src/README cosmetics
+- 50ac473 maintenance/docs updates
+- 0004d13 json.ts reformat
+- 5f7ab21 re-generate top commons
+- 1fa0272 copilot & claude updates
+
+## 2026-05-18
+
+- ea055b6 package.json update
+- 617fb86 dist update
+- 61b53e3 package*.json update
+- bc963b1 re-generate website
+- 4266633 build-configurations.ts: fix eslint
+- 49ed0f8 re-format tests
+- 2970401 re-generate top commons
+- d012f5f re-format copyright notices
+
+## 2026-03-09
+
+- bc4e419 add tests/tap/other/object-subtitutions.ts
+
+## 2026-02-25
+
+- 0b8ba53 add TODO
+- c04c64e package.json update
+- 1071f98 replace __dirname with context.rootPath
+
+## 2026-02-23
+
+- 4579a8c #16: simplify xpm init messages
+
+## 2026-02-22
+
+- 505358d package*.json update
+- 3c8c0c7 workflows update
+- cccf840 fix eslint.config.js for windows
+- d05a574 package*.json update
+
 ## 2026-02-21
 
+- 7c25b03 package*.json: bump prettier
+- a17e314 temporarily disable windows ci test
+- baebab9 re-generate commons
+- 3df713c test-ci: skip windows
+- caac74a website: blog post release 5.0.0 published
+- 7382152 website update
+- 7c739d9 5.0.0
+- 37d3df9 CHANGELOG: publish npm v5.0.0
+- c6f4fc1 prepare 5.0.0
 * v5.0.0 published on npmjs.com
 * v5.0.0 prepared
 * d2c2480 website update copyright 2026
