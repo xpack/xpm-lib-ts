@@ -18,8 +18,8 @@ skill only; it takes precedence over this file.
 
 ## Tests
 
-- Run `npm run compile` and `npm test` (which runs the lint first, and
-  checks the coverage); both must pass.
+- Run `npm test` (which compiles, type checks the tests, lints, and
+  checks the coverage); it must pass.
 - A defect fix needs a new test in `tests/tap/` (in the file that
   mirrors the changed source file) that fails without the fix, and the
   100% coverage thresholds in `.taprc` must still hold.
@@ -42,6 +42,13 @@ skill only; it takes precedence over this file.
 Do not use `ts-node` or edit the sources to build a probe. For a
 suspected defect that the existing tests could show, prefer reading
 `tests/tap/` and running the single test (see `CLAUDE.md`).
+
+## Generated Files
+
+- `website/docs/api/` and `website/tsdoc/` are generated from the TSDoc
+  comments by `npm run generate-website-tsdoc`, run in `website/`.
+- Some properties of `package.json` are merged from the helper templates
+  (see `maintenance/docs/README-TOP-COMMONS.md`).
 
 ## Files Not to Commit
 
@@ -73,6 +80,9 @@ supported Node.js version.
 
 ## Documentation Updates
 
+- The hand-written website pages are mainly in the `_project/` folders
+  under `website/docs/`.
+
 - Keep the TSDoc comments consistent with the code (see
   `.github/skills/tsdoc-rules.md`).
 - If an exported member, a type, a substitution variable, or the
@@ -81,3 +91,8 @@ supported Node.js version.
   commit.
 - Skip `website/docs/api/` (generated) and the files that start with a
   `DO NOT EDIT!` header.
+
+## Paths
+
+- The source files may be cited from `src/` (for example
+  `classes/actions.ts`), when the context is unambiguous.

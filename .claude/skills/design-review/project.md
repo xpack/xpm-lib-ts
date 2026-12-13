@@ -11,7 +11,8 @@ they differ.
   `data/`, and `types/`);
 
 - the TypeScript configuration (`tsconfig.json`,
-  `config/tsconfig-common.json`, `tests/tsconfig.json`);
+  `tsconfig-declarations.json`,
+  `maintenance/config/tsconfig-common.json`, `tests/tsconfig.json`);
 
 - the tests in `tests/tap/`, as a statement of the intended behaviour
   (`.taprc` for the coverage policy).
@@ -185,7 +186,7 @@ cases. Probe each one (see "Confirming Findings with Probes" in
 
 - The compiler options against the current practice (`strict`,
   `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, and the
-  others in `config/tsconfig-common.json`), and the TypeScript version
+  others in `maintenance/config/tsconfig-common.json`), and the TypeScript version
   pinned in `devDependencies` against the syntax that the code could
   use.
 

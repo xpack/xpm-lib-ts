@@ -20,8 +20,7 @@ against the sources (see below).
   stale: after `npm run compile`, `git status --short dist` must show
   no changes; report stale or missing files once, as a single item.
 
-- `src/README.md`, `src/CODE-REVIEW.md`, `tests/README.md`,
-  `tests/CODE-REVIEW.md`, and `tests/tap/README.md` are reference
+- `src/README.md`, `tests/README.md`, `tests/CODE-REVIEW.md`, and `tests/tap/README.md` are reference
   material that may describe scripts, files, or line counts that no
   longer match; verify what they claim, and report the differences
   once per file.
@@ -29,8 +28,8 @@ against the sources (see below).
 - `xpack-xpm-lib-*.tgz` in the root is an `npm pack` archive; report
   it as a stray file if it does not match the current version.
 
-- `README-long.md`, `README-MAINTAINER.md`, and `TODO.md` are
-  excluded from the npm package by `.npmignore`; check their claims
+- `README-long.md`, `README-MAINTAINER.md`, and `TODO.md`, in
+  `maintenance/docs/`, are not part of the npm package; check their claims
   like any other documentation.
 
 ## 1. Functional consistency
@@ -42,7 +41,9 @@ against the sources (see below).
   everything that the documentation describes.
 
 - **Build:** `tsconfig.json`, `tests/tsconfig.json`, and
-  `config/tsconfig-common.json` agree on the included folders, the
+  `maintenance/config/tsconfig-common.json`,
+  `tsconfig-declarations.json`, and
+  `maintenance/config/tsconfig-tests.json` agree on the included folders, the
   module system, and the output folder (`dist`); the `clean` script
   removes what the build creates; the `compile-watch` script refers to
   an existing project.
@@ -52,29 +53,30 @@ against the sources (see below).
   script names (for example `compile-clean`, `watch`, and `lint-fix`
   do not exist here: `clean`, `compile-watch`, and `fix` do); scripts
   that refer to missing files or packages are reported. The `test-one`
-  script must name an existing test file.
+  script takes the test file as an argument.
 
-- **Lint:** `npm run lint` passes; `config/eslint.config.js` and
-  `config/.prettierrc.json` match the style stated in
-  `.github/copilot-instructions.md` and `CLAUDE.md`.
+- **Lint:** `npm run lint` passes; `maintenance/config/eslint.config.js`
+  and `maintenance/config/.prettierrc.json` match the style stated in
+  `CLAUDE.md` and `.claude/project.md`.
 
 - **Tests:** `npm test` passes with the 100% thresholds of `.taprc`;
   the `files` pattern covers the test files; the tests mirror `src/`
   (each source file has a test file, and the folder layout of
-  `tests/tap/` follows `src/`); `tests/coverage-map.js` lists the
-  current source files; the fixtures in `tests/fixtures/` are all used.
+  `tests/tap/` follows `src/`); the mapping in `tests/coverage-map.js`
+  resolves each test to an existing source file; the fixtures in `tests/fixtures/` are all used.
 
 - **Dependencies:** `dependencies` and `devDependencies` are the ones
   that `src/` and `tests/` actually import (for example, `liquidjs`
   appears in both lists; the `@types/*` packages match the runtime
   dependencies that are used); `engines.node`, `@types/node`, and the
   compiler `target` are mutually compatible; the Node versions in
-  `_topConfig.githubActionsNodeVersions` match `engines`;
+  `githubActionsNodeVersions` in
+  `maintenance/config/top-templates.json` match `engines`;
   `package-lock.json` matches `package.json`.
 
 - **Packaging:** `.npmignore` excludes the development files (`src/`
   is shipped deliberately, see `files`; `tests/`, `website/`,
-  `maintenance/`, `.github/`, `.claude/`, and `config/` are not) and
+  `maintenance/`, `.github/`, and `.claude/` are not) and
   keeps what the package needs; check with `npm pack --dry-run`.
 
 - **Website:** the version, the install instructions, the examples, the

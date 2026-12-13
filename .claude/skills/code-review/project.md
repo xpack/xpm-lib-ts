@@ -11,14 +11,14 @@ Do not review `dist/` (compiled output, committed separately as "dist
 update"), `node_modules/`, `website/`, or the generated common files
 (the workflows, and the `_common` folders under `website/`), which are
 produced by `generate-top-commons`. Do not review `src/README.md`,
-`src/CODE-REVIEW.md`, or `tests/CODE-REVIEW.md` as code, but note when
+or `tests/CODE-REVIEW.md` as code, but note when
 a change makes them stale.
 
 ## Naming and style
 
 - The code passes `npm run lint` (ESLint with typescript-eslint and
-  prettier, `config/eslint.config.js`) and is formatted by `npm run
-  prettier` (`config/.prettierrc.json`); the repository style is
+  prettier, `maintenance/config/eslint.config.js`) and is formatted by `npm run
+  prettier` (`maintenance/config/.prettierrc.json`); the repository style is
   no semicolons and single quotes, as the prettier configuration
   states.
 
@@ -40,7 +40,7 @@ a change makes them stale.
 
 ## Documentation (TSDoc)
 
-- The tags follow `.github/copilot-instructions.md`: `@remarks` after
+- The tags follow "Documentation" in `CLAUDE.md`: `@remarks` after
   the summary (why the member is useful, how to use it, then notes),
   `@param` before `@returns`, and a blank line before `@throws {@link
   Name}` with the description on the next line; no `@public` or
@@ -72,8 +72,8 @@ a change makes them stale.
   chain; multiple parents are merged in the documented order; a missing
   parent is an error that names the item.
 
-- Liquid: unknown variables and filters fail (strict mode) with a
-  `TemplateError` that names the template; the layered substitution
+- Liquid: unknown variables and filters fail (strict mode) with an error
+  from `errors.ts` that names the item; the layered substitution
   variables are not mutated across items; `hasLiquidSyntax()` agrees
   with what the engine evaluates.
 
@@ -115,6 +115,7 @@ a change makes them stale.
 
 ## Tooling Verification
 
-`npm test` compiles and lints first, then runs `tap --show-full-coverage`.
+`npm test` compiles, type checks the tests, and lints first, then runs
+`tap --show-full-coverage`.
 Do not run `npm run prettier` or `npm run fix-compile`, which modify the
 files. Preserve the existing inline `eslint-disable` comments.
