@@ -16,6 +16,7 @@ export class Actions {
     _jsonActionsNamesMap = new Map();
     _isInitialised = false;
     _names = [];
+    _pendingInitialisation;
     constructor({ engine, substitutionsVariables, jsonActions, inheritedActionsMap, buildConfiguration, log, }) {
         assert(log, 'log is required');
         assert(engine, 'engine is required');
@@ -47,6 +48,19 @@ export class Actions {
         }
     }
     async initialise() {
+        if (this._pendingInitialisation !== undefined) {
+            await this._pendingInitialisation;
+            return false;
+        }
+        this._pendingInitialisation = this._performInitialisation();
+        try {
+            return await this._pendingInitialisation;
+        }
+        finally {
+            this._pendingInitialisation = undefined;
+        }
+    }
+    async _performInitialisation() {
         const log = this.log;
         if (this._isInitialised) {
             if (this.buildConfiguration !== undefined) {
@@ -64,6 +78,7 @@ export class Actions {
         else {
             log.trace(`${Actions.name}.initialise()`);
         }
+        this._namesSet.clear();
         for (const [actionName, jsonAction] of Object.entries(this.jsonActions)) {
             const isActionTemplate = hasLiquidSyntax(actionName) &&
                 (this.buildConfiguration?.isTemplate !== true ||

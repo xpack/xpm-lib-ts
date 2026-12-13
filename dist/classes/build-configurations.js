@@ -9,6 +9,7 @@ import { Actions } from './actions.js';
 import { buildFolderRelativePathPropertyName } from './data-model.js';
 import { ConfigurationError } from './errors.js';
 import { TemplateExpander } from './template-expander.js';
+const initialisationQueues = new WeakMap();
 export class BuildConfigurations {
     log;
     engine;
@@ -19,6 +20,7 @@ export class BuildConfigurations {
     _namesSet = new Set();
     _isInitialised = false;
     _names = [];
+    _pendingInitialisation;
     constructor({ engine, substitutionsVariables, jsonBuildConfigurations, log, }) {
         assert(log, 'log is required');
         assert(engine, 'engine is required');
@@ -30,11 +32,25 @@ export class BuildConfigurations {
         this.jsonBuildConfigurations = jsonBuildConfigurations ?? {};
     }
     async initialise() {
+        if (this._pendingInitialisation !== undefined) {
+            await this._pendingInitialisation;
+            return false;
+        }
+        this._pendingInitialisation = this._performInitialisation();
+        try {
+            return await this._pendingInitialisation;
+        }
+        finally {
+            this._pendingInitialisation = undefined;
+        }
+    }
+    async _performInitialisation() {
         const log = this.log;
         if (this._isInitialised) {
             log.trace(`${BuildConfigurations.name}.initialise() again`);
             return false;
         }
+        this._namesSet.clear();
         log.trace(`${BuildConfigurations.name}.initialise()`);
         for (const [buildConfigurationName, jsonBuildConfiguration,] of Object.entries(this.jsonBuildConfigurations)) {
             if (hasLiquidSyntax(buildConfigurationName)) {
@@ -235,6 +251,13 @@ export class BuildConfiguration {
         this.origin = ['xpack', 'buildConfigurations', this.originalName];
     }
     async initialise() {
+        const collection = this.parentBuildConfigurations;
+        const previous = initialisationQueues.get(collection);
+        const result = (previous ?? Promise.resolve()).then(() => this._initialiseInTurn());
+        initialisationQueues.set(collection, result.catch(() => undefined));
+        return result;
+    }
+    async _initialiseInTurn() {
         if (!this._isInitialised && this._activeInitialisations === 0) {
             this._inheritedNamesSet.clear();
             this.properties = {};
@@ -488,7 +511,7 @@ export class BuildConfiguration {
         }
         this._inheritedNamesSet.add(inheritedBuildConfigurationName);
         const inheritedBuildConfiguration = this.parentBuildConfigurations.get(inheritedBuildConfigurationName);
-        await inheritedBuildConfiguration.initialise();
+        await inheritedBuildConfiguration._initialiseInTurn();
         this.properties = {
             ...this.properties,
             ...inheritedBuildConfiguration.properties,

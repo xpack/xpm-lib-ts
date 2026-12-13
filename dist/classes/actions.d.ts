@@ -298,6 +298,10 @@ export declare class Actions {
      */
     protected _names: string[];
     /**
+     * The initialisation in progress, if any.
+     */
+    protected _pendingInitialisation: Promise<boolean> | undefined;
+    /**
      * Constructs an actions collection instance.
      *
      * @remarks
@@ -328,6 +332,15 @@ export declare class Actions {
      * If duplicate action names are detected or if template expansion fails.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Performs the initialisation.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If duplicate names are detected or template expansion fails.
+     */
+    protected _performInitialisation(): Promise<boolean>;
     /**
      * The number of actions in the collection.
      *

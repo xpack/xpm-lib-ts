@@ -371,3 +371,80 @@ await t.test(
     })
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'BuildConfigurations - concurrent initialisations',
+  async (t): Promise<void> => {
+    const shared = {
+      g: { properties: { v: '1' } },
+      b: { inherits: 'g' },
+      a: { inherits: 'b' },
+      c: { inherits: 'b' },
+    }
+    const load = (buildConfigurations: Record<string, object>): xpm.DataModel =>
+      new xpm.DataModel({
+        log,
+        jsonPackage: {
+          name: 'p',
+          version: '1.0.0',
+          xpack: {
+            actions: {
+              plain: 'echo',
+              't-{{ matrix.p }}': { matrix: { p: ['x'] }, template: 'echo' },
+            },
+            buildConfigurations,
+          },
+        },
+      })
+
+    for (const names of [
+      ['a', 'a'],
+      ['a', 'c'],
+      ['a', 'b'],
+    ]) {
+      const { buildConfigurations } = load(shared)
+      await buildConfigurations.initialise()
+      const configurations = names.map((n) => buildConfigurations.get(n))
+      await Promise.all(configurations.map((c) => c.initialise()))
+      for (const configuration of configurations) {
+        t.equal(configuration.properties.v, '1', names.join(' and '))
+      }
+    }
+
+    // A real cycle is still reported, without a deadlock.
+    const cycle = load({ x: { inherits: 'y' }, y: { inherits: 'x' } })
+    await cycle.buildConfigurations.initialise()
+    const results = await Promise.allSettled(
+      ['x', 'y'].map((n) => cycle.buildConfigurations.get(n).initialise())
+    )
+    for (const result of results) {
+      t.match((result as PromiseRejectedResult).reason, {
+        message: /circular reference/,
+      })
+    }
+
+    const model = load(shared)
+    for (const collection of [model.actions, model.buildConfigurations]) {
+      t.same(
+        await Promise.all([collection.initialise(), collection.initialise()]),
+        [true, false]
+      )
+    }
+
+    // A retry after a failure reports the same error.
+    const colliding = load({
+      plain: {},
+      'c-{{ matrix.os }}': {
+        matrix: { os: ['x'], arch: ['p', 'q'] },
+        template: {},
+      },
+    })
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await t.rejects(colliding.buildConfigurations.initialise(), {
+        message: /duplicate name "c-x"/,
+      })
+    }
+  }
+)

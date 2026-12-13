@@ -44,6 +44,17 @@ import { TemplateExpander } from './template-expander.js'
 // ============================================================================
 
 /**
+ * The last initialisation queued for each collection of build
+ * configurations.
+ */
+const initialisationQueues = new WeakMap<
+  BuildConfigurations,
+  Promise<unknown>
+>()
+
+// ============================================================================
+
+/**
  * Configuration parameters for constructing a build configurations collection.
  *
  * @remarks
@@ -321,6 +332,11 @@ export class BuildConfigurations {
    */
   protected _names: string[] = []
 
+  /**
+   * The initialisation in progress, if any.
+   */
+  protected _pendingInitialisation: Promise<boolean> | undefined
+
   // --------------------------------------------------------------------------
   // Constructor and async initialiser.
 
@@ -401,12 +417,38 @@ export class BuildConfigurations {
    * If duplicate names are detected or template expansion fails.
    */
   async initialise(): Promise<boolean> {
+    // Concurrent calls wait for the initialisation in progress.
+    if (this._pendingInitialisation !== undefined) {
+      await this._pendingInitialisation
+      return false
+    }
+
+    this._pendingInitialisation = this._performInitialisation()
+    try {
+      return await this._pendingInitialisation
+    } finally {
+      this._pendingInitialisation = undefined
+    }
+  }
+
+  /**
+   * Performs the initialisation.
+   *
+   * @returns A promise that resolves to false if already initialised.
+   *
+   * @throws {@link ConfigurationError}
+   * If duplicate names are detected or template expansion fails.
+   */
+  protected async _performInitialisation(): Promise<boolean> {
     const log = this.log
 
     if (this._isInitialised) {
       log.trace(`${BuildConfigurations.name}.initialise() again`)
       return false
     }
+
+    // Discard the names left behind by a failed attempt.
+    this._namesSet.clear()
 
     log.trace(`${BuildConfigurations.name}.initialise()`)
 
@@ -1549,6 +1591,34 @@ export class BuildConfiguration {
    * If inheritance references are invalid or circular.
    */
   async initialise(): Promise<boolean> {
+    // The inheritance is checked with the state of each configuration,
+    // so the initialisations of a collection cannot be interleaved.
+    const collection = this.parentBuildConfigurations
+    const previous = initialisationQueues.get(collection)
+    const result = (previous ?? Promise.resolve()).then(() =>
+      this._initialiseInTurn()
+    )
+    initialisationQueues.set(
+      collection,
+      result.catch(() => undefined)
+    )
+    return result
+  }
+
+  /**
+   * Initialises the configuration, without waiting for the other
+   * initialisations of the collection.
+   *
+   * @remarks
+   * Called by <code>initialise()</code>, when its turn comes, and for the
+   * inherited configurations.
+   *
+   * @returns A promise that resolves to false if already initialised.
+   *
+   * @throws {@link ConfigurationError}
+   * If the inheritance or a substitution fails.
+   */
+  protected async _initialiseInTurn(): Promise<boolean> {
     // Discard what a failed attempt may have left behind. Not while other
     // calls are in progress, since they depend on this state.
     if (!this._isInitialised && this._activeInitialisations === 0) {
@@ -2081,7 +2151,8 @@ export class BuildConfiguration {
       inheritedBuildConfigurationName
     )
 
-    await inheritedBuildConfiguration.initialise()
+    // Not initialise(), which would wait for the current initialisation.
+    await inheritedBuildConfiguration._initialiseInTurn()
 
     // Merge properties, dependencies, devDependencies.
     // Later ones override earlier ones.

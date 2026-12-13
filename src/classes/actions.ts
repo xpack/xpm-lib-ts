@@ -363,6 +363,11 @@ export class Actions {
    */
   protected _names: string[] = []
 
+  /**
+   * The initialisation in progress, if any.
+   */
+  protected _pendingInitialisation: Promise<boolean> | undefined
+
   // --------------------------------------------------------------------------
   // Constructor and async initialiser.
 
@@ -444,6 +449,29 @@ export class Actions {
    * If duplicate action names are detected or if template expansion fails.
    */
   async initialise(): Promise<boolean> {
+    // Concurrent calls wait for the initialisation in progress.
+    if (this._pendingInitialisation !== undefined) {
+      await this._pendingInitialisation
+      return false
+    }
+
+    this._pendingInitialisation = this._performInitialisation()
+    try {
+      return await this._pendingInitialisation
+    } finally {
+      this._pendingInitialisation = undefined
+    }
+  }
+
+  /**
+   * Performs the initialisation.
+   *
+   * @returns A promise that resolves to false if already initialised.
+   *
+   * @throws {@link ConfigurationError}
+   * If duplicate names are detected or template expansion fails.
+   */
+  protected async _performInitialisation(): Promise<boolean> {
     const log = this.log
 
     if (this._isInitialised) {
@@ -465,6 +493,9 @@ export class Actions {
     } else {
       log.trace(`${Actions.name}.initialise()`)
     }
+
+    // Discard the names left behind by a failed attempt.
+    this._namesSet.clear()
 
     for (const [actionName, jsonAction] of Object.entries(this.jsonActions)) {
       // In a template configuration, a name with Liquid syntax is that of

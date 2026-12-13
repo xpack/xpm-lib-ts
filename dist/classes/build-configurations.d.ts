@@ -259,6 +259,10 @@ export declare class BuildConfigurations {
      */
     protected _names: string[];
     /**
+     * The initialisation in progress, if any.
+     */
+    protected _pendingInitialisation: Promise<boolean> | undefined;
+    /**
      * Constructs a build configurations collection.
      *
      * @remarks
@@ -316,6 +320,15 @@ export declare class BuildConfigurations {
      * If duplicate names are detected or template expansion fails.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Performs the initialisation.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If duplicate names are detected or template expansion fails.
+     */
+    protected _performInitialisation(): Promise<boolean>;
     /**
      * The number of build configurations in the collection.
      *
@@ -1097,6 +1110,20 @@ export declare class BuildConfiguration {
      * If inheritance references are invalid or circular.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Initialises the configuration, without waiting for the other
+     * initialisations of the collection.
+     *
+     * @remarks
+     * Called by <code>initialise()</code>, when its turn comes, and for the
+     * inherited configurations.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If the inheritance or a substitution fails.
+     */
+    protected _initialiseInTurn(): Promise<boolean>;
     /**
      * Performs the initialisation.
      *
