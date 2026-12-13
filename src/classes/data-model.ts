@@ -19,6 +19,7 @@ import { Logger } from '@xpack/logger'
 // ----------------------------------------------------------------------------
 
 import {
+  LiquidSubstitutionsStrings,
   LiquidSubstitutionsVariables,
   createSubstitutionsVariables,
 } from '../data/substitutions-variables.js'
@@ -312,9 +313,10 @@ export class DataModel {
     }
 
     if (isJsonObject(xpack.properties)) {
+      // The values are not validated; other types are converted by Liquid.
       this.substitutionsVariables.properties = {
         ...xpack.properties,
-      }
+      } as LiquidSubstitutionsStrings
     }
 
     // Prevent adding/removing properties.

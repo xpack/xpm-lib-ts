@@ -648,8 +648,9 @@ export class BuildConfigurations {
     }
 
     const jsonBuildConfigurationContent:
-      JsonBuildConfigurationContent | undefined =
-      this.jsonBuildConfigurations[jsonBuildConfigurationName]
+      JsonBuildConfigurationContent | undefined = this.jsonBuildConfigurations[
+      jsonBuildConfigurationName
+    ] as JsonBuildConfigurationContent | undefined
     assert(
       jsonBuildConfigurationContent,
       'jsonBuildConfigurationContent must be defined for a known name'
@@ -750,7 +751,8 @@ export class BuildConfigurations {
       // between the names map and the configurations object.
       /* c8 ignore start - safety net, they are always defined */
       const jsonBuildConfiguration: JsonBuildConfigurationContent =
-        this.jsonBuildConfigurations[jsonBuildConfigurationName] ?? {}
+        (this.jsonBuildConfigurations[jsonBuildConfigurationName] as
+          JsonBuildConfigurationContent | undefined) ?? {}
       /* c8 ignore stop */
 
       buildConfiguration = new BuildConfiguration({
@@ -1684,10 +1686,11 @@ export class BuildConfiguration {
       localJsonBuildConfiguration
     )
 
+    // The values are not validated; other types are converted by Liquid.
     this.properties = {
       ...this.properties,
       ...localJsonBuildConfiguration.properties,
-    }
+    } as LiquidSubstitutionsStrings
 
     assert(this.name, 'buildConfigurationName missing')
     this._substitutionsVariables = {

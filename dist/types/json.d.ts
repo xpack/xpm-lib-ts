@@ -1,7 +1,7 @@
 /**
  * Represents a JSON property value.
  */
-export type JsonPropertyValue = any;
+export type JsonPropertyValue = unknown;
 /**
  * Represents a JSON map of properties.
  */
@@ -141,9 +141,10 @@ export interface JsonBuildConfigurationContent {
      */
     devDependencies?: JsonDependencies;
     /**
-     * Allows additional configuration properties.
+     * Allows keys starting with <code>$</code>, used for comments. Other
+     * unknown keys are rejected, to catch misspelt names.
      */
-    [key: string]: JsonPropertyValue;
+    [key: `$${string}`]: unknown;
 }
 /**
  * Represents a JSON template build configuration with matrix expansion.
@@ -416,7 +417,7 @@ export interface JsonNpmPackage {
     /**
      * Allows additional `package.json` properties.
      */
-    [key: string]: any;
+    [key: string]: unknown;
 }
 /**
  * Represents a JSON <b>xpm</b> `package.json` structure.

@@ -1,0 +1,50 @@
+/*
+ * This file is part of the xPack project (http://xpack.github.io).
+ * Copyright (c) 2026 Liviu Ionescu. All rights reserved.
+ *
+ * Permission to use, copy, modify, and/or distribute this software
+ * for any purpose is hereby granted, under the terms of the MIT license.
+ *
+ * If a copy of the license was not distributed with this file, it can
+ * be obtained from https://opensource.org/license/mit.
+ */
+
+// ----------------------------------------------------------------------------
+
+// The checks of the types are done by the compiler, with `compile-tests`;
+// a `@ts-expect-error` line which no longer fails is reported as an error.
+
+// https://www.npmjs.com/package/tap
+import t from 'tap'
+
+// ----------------------------------------------------------------------------
+
+import * as xpm from '../../../src/index.js'
+
+// ============================================================================
+
+await t.test('types - build configuration keys', (t) => {
+  const known: xpm.JsonBuildConfigurationContent = {
+    inherits: ['a'],
+    hidden: true,
+    $comment: 'comments are accepted',
+  }
+  // @ts-expect-error -- misspelt inherits
+  const misspeltInherits: xpm.JsonBuildConfigurationContent = { inherts: [] }
+  // @ts-expect-error -- misspelt hidden
+  const misspeltHidden: xpm.JsonBuildConfigurationContent = { hiden: true }
+
+  t.ok(known)
+  t.ok(misspeltInherits)
+  t.ok(misspeltHidden)
+  t.end()
+})
+
+await t.test('types - unknown values', (t) => {
+  const properties: xpm.JsonProperties = { p: 'x' }
+  // @ts-expect-error -- the type of a value must be checked before use
+  const length: number = properties.p.length
+
+  t.equal(length, 1)
+  t.end()
+})

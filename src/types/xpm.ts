@@ -163,8 +163,7 @@ export interface Context {
   /**
    * Allows additional context properties.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any // Allow any additional property
+  [key: string]: unknown // Allow any additional property
 }
 
 // ----------------------------------------------------------------------------

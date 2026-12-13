@@ -14,8 +14,7 @@
 /**
  * Represents a JSON property value.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type JsonPropertyValue = any
+export type JsonPropertyValue = unknown
 
 /**
  * Represents a JSON map of properties.
@@ -171,9 +170,10 @@ export interface JsonBuildConfigurationContent {
   devDependencies?: JsonDependencies
 
   /**
-   * Allows additional configuration properties.
+   * Allows keys starting with <code>$</code>, used for comments. Other
+   * unknown keys are rejected, to catch misspelt names.
    */
-  [key: string]: JsonPropertyValue
+  [key: `$${string}`]: unknown
 }
 
 /**
@@ -460,8 +460,7 @@ export interface JsonNpmPackage {
   /**
    * Allows additional `package.json` properties.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any // Allow any additional property
+  [key: string]: unknown // Allow any additional property
 }
 
 /**

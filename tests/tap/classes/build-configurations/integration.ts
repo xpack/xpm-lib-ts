@@ -383,7 +383,9 @@ await t.test(
       a: { inherits: 'b' },
       c: { inherits: 'b' },
     }
-    const load = (buildConfigurations: Record<string, object>): xpm.DataModel =>
+    const load = (
+      buildConfigurations: xpm.JsonBuildConfigurations
+    ): xpm.DataModel =>
       new xpm.DataModel({
         log,
         jsonPackage: {

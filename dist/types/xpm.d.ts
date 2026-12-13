@@ -140,6 +140,6 @@ export interface Context {
     /**
      * Allows additional context properties.
      */
-    [key: string]: any;
+    [key: string]: unknown;
 }
 //# sourceMappingURL=xpm.d.ts.map
