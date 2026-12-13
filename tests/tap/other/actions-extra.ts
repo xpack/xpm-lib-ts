@@ -88,7 +88,7 @@ await t.test(
     // console.log(topActions.substitutionsVariables.properties)
     t.equal(
       Object.keys(topActions.substitutionsVariables.properties).length,
-      Object.keys(json.xpack.properties as xpm.JsonProperties).length,
+      Object.keys(json.xpack?.properties as xpm.JsonProperties).length,
       'properties length matches'
     )
 

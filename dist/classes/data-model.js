@@ -17,16 +17,17 @@ export class DataModel {
         log.trace(`${DataModel.name}()`);
         this._log = log;
         this._engine = new LiquidEngine();
-        assert(isJsonObject(jsonPackage.xpack), 'xpack section missing in package.json');
+        const xpack = jsonPackage.xpack;
+        assert(xpack !== undefined && isJsonObject(xpack), 'xpack section missing in package.json');
         this._jsonPackage = jsonPackage;
         assert(typeof os.version === 'function', 'Mandatory os.version available only since 12.x');
         this.substitutionsVariables = {
             ...liquidSubstitutionsVariablesBase,
             package: jsonPackage,
         };
-        if (isJsonObject(jsonPackage.xpack.properties)) {
+        if (isJsonObject(xpack.properties)) {
             this.substitutionsVariables.properties = {
-                ...jsonPackage.xpack.properties,
+                ...xpack.properties,
             };
         }
         Object.seal(this.substitutionsVariables);
@@ -34,13 +35,13 @@ export class DataModel {
             log: this._log,
             engine: this._engine,
             substitutionsVariables: this.substitutionsVariables,
-            jsonActions: this._jsonPackage.xpack.actions,
+            jsonActions: xpack.actions,
         });
         this.buildConfigurations = new BuildConfigurations({
             log: this._log,
             engine: this._engine,
             substitutionsVariables: this.substitutionsVariables,
-            jsonBuildConfigurations: this._jsonPackage.xpack.buildConfigurations,
+            jsonBuildConfigurations: xpack.buildConfigurations,
         });
     }
 }

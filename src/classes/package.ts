@@ -303,7 +303,11 @@ export class Package {
       return false
     }
 
-    if (jsonPackage.name === undefined || jsonPackage.version === undefined) {
+    // The content of the file is not validated when read.
+    if (
+      typeof jsonPackage.name !== 'string' ||
+      typeof jsonPackage.version !== 'string'
+    ) {
       return false
     }
     const name = jsonPackage.name.trim()
@@ -375,11 +379,15 @@ export class Package {
       return false
     }
 
+    // Narrow the type.
+    const xpack = jsonPackage?.xpack
+    assert(xpack, 'xpack is checked by isXpmPackage()')
+
     // Since Nov. 2024, `executables` is preferred to `bin`.
-    if (jsonPackage?.xpack.executables ?? jsonPackage?.xpack.bin) {
+    if (xpack.executables ?? xpack.bin) {
       // If it has `executables` or `bin`, it must have `binaries` and
       // `binaries.platforms` too.
-      if (!jsonPackage.xpack.binaries) {
+      if (!xpack.binaries) {
         throw new ConfigurationError(
           "doesn't look like a proper binary xpm package, " +
             'package.json has no "xpack.binaries"'
@@ -387,7 +395,7 @@ export class Package {
       }
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      if (!jsonPackage.xpack.binaries.platforms) {
+      if (!xpack.binaries.platforms) {
         throw new ConfigurationError(
           "doesn't look like a proper binary xpm package, " +
             'package.json has no "xpack.binaries.platforms"'
@@ -395,12 +403,12 @@ export class Package {
       }
       return true
     }
-    if (jsonPackage?.xpack.binaries) {
+    if (xpack.binaries) {
       // If it has `binaries`, it must have `binaries.platforms` and
       // `executables` too.
 
       // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      if (!jsonPackage.xpack.binaries.platforms) {
+      if (!xpack.binaries.platforms) {
         throw new ConfigurationError(
           "doesn't look like a proper binary xpm package, " +
             'package.json has no "xpack.binaries.platforms"'
@@ -511,14 +519,14 @@ export class Package {
 
     try {
       if (
-        json?.xpack.actions !== undefined &&
+        json?.xpack?.actions !== undefined &&
         Object.keys(json.xpack.actions).length > 0
       ) {
         return true
       }
 
       if (
-        json?.xpack.buildConfigurations !== undefined &&
+        json?.xpack?.buildConfigurations !== undefined &&
         Object.keys(json.xpack.buildConfigurations).length > 0
       ) {
         for (const [
@@ -568,7 +576,7 @@ export class Package {
 
     log.trace(`${Package.name}.getMinimumXpmRequired()`)
 
-    const version = jsonPackage?.xpack.minimumXpmRequired
+    const version = jsonPackage?.xpack?.minimumXpmRequired
     if (version === undefined) {
       return undefined
     }
@@ -613,6 +621,9 @@ export class Package {
    * @returns The cleaned minimum required version, or undefined if no check is
    * required.
    *
+   * @throws {@link ConfigurationError}
+   * If <code>minimumXpmRequired</code> is not a valid version.
+   *
    * @throws {@link PrerequisitesError}
    * If the installed <b>xpm</b> version is lower than the required minimum.
    */
@@ -638,6 +649,14 @@ export class Package {
     }
 
     log.trace(`minimumXpmRequired: ${minimumXpmRequired}`)
+
+    if (!semver.valid(minimumXpmRequired)) {
+      // Report the value as written, with the pre-release part.
+      const value = String(jsonPackage?.xpack?.minimumXpmRequired)
+      throw new ConfigurationError(
+        `minimumXpmRequired "${value}" is not a valid version`
+      )
+    }
 
     let jsonXpmCliPackage: JsonXpmPackage | undefined
     try {

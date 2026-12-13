@@ -315,6 +315,9 @@ export declare class Package {
      * @returns The cleaned minimum required version, or undefined if no check is
      * required.
      *
+     * @throws {@link ConfigurationError}
+     * If <code>minimumXpmRequired</code> is not a valid version.
+     *
      * @throws {@link PrerequisitesError}
      * If the installed <b>xpm</b> version is lower than the required minimum.
      */

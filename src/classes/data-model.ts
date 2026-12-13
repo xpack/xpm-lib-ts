@@ -290,8 +290,9 @@ export class DataModel {
     this._log = log
     this._engine = new LiquidEngine()
 
+    const xpack = jsonPackage.xpack
     assert(
-      isJsonObject(jsonPackage.xpack),
+      xpack !== undefined && isJsonObject(xpack),
       'xpack section missing in package.json'
     )
     this._jsonPackage = jsonPackage
@@ -307,9 +308,9 @@ export class DataModel {
       package: jsonPackage,
     }
 
-    if (isJsonObject(jsonPackage.xpack.properties)) {
+    if (isJsonObject(xpack.properties)) {
       this.substitutionsVariables.properties = {
-        ...jsonPackage.xpack.properties,
+        ...xpack.properties,
       }
     }
 
@@ -321,7 +322,7 @@ export class DataModel {
       log: this._log,
       engine: this._engine,
       substitutionsVariables: this.substitutionsVariables,
-      jsonActions: this._jsonPackage.xpack.actions,
+      jsonActions: xpack.actions,
     })
 
     // Empty build configurations.
@@ -329,7 +330,7 @@ export class DataModel {
       log: this._log,
       engine: this._engine,
       substitutionsVariables: this.substitutionsVariables,
-      jsonBuildConfigurations: this._jsonPackage.xpack.buildConfigurations,
+      jsonBuildConfigurations: xpack.buildConfigurations,
     })
   }
 }

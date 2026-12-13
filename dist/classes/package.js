@@ -62,7 +62,8 @@ export class Package {
         if (!jsonPackage) {
             return false;
         }
-        if (jsonPackage.name === undefined || jsonPackage.version === undefined) {
+        if (typeof jsonPackage.name !== 'string' ||
+            typeof jsonPackage.version !== 'string') {
             return false;
         }
         const name = jsonPackage.name.trim();
@@ -90,19 +91,21 @@ export class Package {
         if (!this.isXpmPackage()) {
             return false;
         }
-        if (jsonPackage?.xpack.executables ?? jsonPackage?.xpack.bin) {
-            if (!jsonPackage.xpack.binaries) {
+        const xpack = jsonPackage?.xpack;
+        assert(xpack, 'xpack is checked by isXpmPackage()');
+        if (xpack.executables ?? xpack.bin) {
+            if (!xpack.binaries) {
                 throw new ConfigurationError("doesn't look like a proper binary xpm package, " +
                     'package.json has no "xpack.binaries"');
             }
-            if (!jsonPackage.xpack.binaries.platforms) {
+            if (!xpack.binaries.platforms) {
                 throw new ConfigurationError("doesn't look like a proper binary xpm package, " +
                     'package.json has no "xpack.binaries.platforms"');
             }
             return true;
         }
-        if (jsonPackage?.xpack.binaries) {
-            if (!jsonPackage.xpack.binaries.platforms) {
+        if (xpack.binaries) {
+            if (!xpack.binaries.platforms) {
                 throw new ConfigurationError("doesn't look like a proper binary xpm package, " +
                     'package.json has no "xpack.binaries.platforms"');
             }
@@ -142,11 +145,11 @@ export class Package {
     hasXpmActions() {
         const json = this.jsonPackage;
         try {
-            if (json?.xpack.actions !== undefined &&
+            if (json?.xpack?.actions !== undefined &&
                 Object.keys(json.xpack.actions).length > 0) {
                 return true;
             }
-            if (json?.xpack.buildConfigurations !== undefined &&
+            if (json?.xpack?.buildConfigurations !== undefined &&
                 Object.keys(json.xpack.buildConfigurations).length > 0) {
                 for (const [buildConfigurationName, buildConfiguration,] of Object.entries(json.xpack.buildConfigurations)) {
                     if (hasLiquidSyntax(buildConfigurationName)) {
@@ -175,7 +178,7 @@ export class Package {
         const log = this._log;
         const jsonPackage = this.jsonPackage;
         log.trace(`${Package.name}.getMinimumXpmRequired()`);
-        const version = jsonPackage?.xpack.minimumXpmRequired;
+        const version = jsonPackage?.xpack?.minimumXpmRequired;
         if (version === undefined) {
             return undefined;
         }
@@ -197,6 +200,10 @@ export class Package {
             return undefined;
         }
         log.trace(`minimumXpmRequired: ${minimumXpmRequired}`);
+        if (!semver.valid(minimumXpmRequired)) {
+            const value = String(jsonPackage?.xpack?.minimumXpmRequired);
+            throw new ConfigurationError(`minimumXpmRequired "${value}" is not a valid version`);
+        }
         let jsonXpmCliPackage;
         try {
             const cliXpmPackage = new Package({

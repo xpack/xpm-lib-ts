@@ -74,7 +74,7 @@ await t.test(
     t.ok(buildConfigurations, 'has buildConfigurations')
 
     // console.log(buildConfigurations.substitutionsVariables.properties)
-    assert(json.xpack.properties, 'json.xpack.properties is defined')
+    assert(json.xpack?.properties, 'json.xpack.properties is defined')
     t.equal(
       Object.keys(buildConfigurations.substitutionsVariables.properties).length,
       Object.keys(json.xpack.properties).length,

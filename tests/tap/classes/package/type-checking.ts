@@ -229,3 +229,47 @@ t.test('Package - isBinaryNodeModule', (t): void => {
 
   t.end()
 })
+
+// ----------------------------------------------------------------------------
+
+await t.test('Package - bad input', async (t): Promise<void> => {
+  const read = async (json: object): Promise<xpm.Package> => {
+    const packageFolderPath = t.testdir({
+      'package.json': JSON.stringify(json),
+    })
+    const xpmPackage = new xpm.Package({ log, packageFolderPath })
+    await xpmPackage.readPackageDotJson()
+    return xpmPackage
+  }
+
+  for (const json of [
+    { name: 1, version: '1.0.0' },
+    { name: 'a', version: 1 },
+  ]) {
+    t.equal((await read(json)).isNpmPackage(), false)
+  }
+
+  const npmPackage = await read({ name: 'a', version: '1.0.0' })
+  t.equal(npmPackage.getMinimumXpmRequired(), undefined)
+
+  // A configuration template without the `template` property.
+  const incomplete = await read({
+    name: 'a',
+    version: '1.0.0',
+    xpack: { buildConfigurations: { 'c-{{ matrix.p }}': {} } },
+  })
+  t.equal(incomplete.hasXpmActions(), false)
+
+  const xpmPackage = await read({
+    name: 'a',
+    version: '1.0.0',
+    xpack: { minimumXpmRequired: '0.20-pre' },
+  })
+  await t.rejects(
+    xpmPackage.checkMinimumXpmRequired({ xpmRootFolderPath: 'unused' }),
+    {
+      constructor: xpm.ConfigurationError,
+      message: /minimumXpmRequired "0.20-pre" is not a valid version/,
+    }
+  )
+})

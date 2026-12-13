@@ -491,8 +491,11 @@ export interface JsonNpmPackage {
 export interface JsonXpmPackage extends JsonNpmPackage {
   /**
    * The xpm-specific configuration section.
+   *
+   * @remarks
+   * Absent in plain npm packages.
    */
-  xpack: JsonXpack
+  xpack?: JsonXpack
 }
 
 // --------------------------------------------------------------------------
