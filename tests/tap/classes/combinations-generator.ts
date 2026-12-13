@@ -19,6 +19,7 @@ import { Logger } from '@xpack/logger'
 // ----------------------------------------------------------------------------
 
 import * as xpm from '../../../src/index.js'
+import { CombinationsGenerator } from '../../../src/classes/combinations-generator.js'
 
 // ============================================================================
 
@@ -29,7 +30,7 @@ const log = new Logger({ level: 'info' })
 await t.test(
   'CombinationsGenerator - empty matrix',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: [],
       matrixValues: [],
       log,
@@ -43,7 +44,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - single parameter with single value',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch'],
       matrixValues: [['x64']],
       log,
@@ -58,7 +59,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - single parameter with multiple values',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch'],
       matrixValues: [['x64', 'arm64', 'ia32']],
       log,
@@ -75,7 +76,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - two parameters',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch', 'optimise'],
       matrixValues: [
         ['x64', 'arm64'],
@@ -112,7 +113,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - three parameters',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['platform', 'arch', 'buildType'],
       matrixValues: [
         ['linux', 'darwin'],
@@ -149,7 +150,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - parameter with empty values array',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch'],
       matrixValues: [[]],
       log,
@@ -163,7 +164,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - mixed empty and non-empty arrays',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch', 'optimise'],
       matrixValues: [['x64', 'arm64'], []],
       log,
@@ -177,7 +178,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - generator pattern yields one at a time',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch', 'optimise'],
       matrixValues: [
         ['x64', 'arm64'],
@@ -204,7 +205,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - each combination is independent',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['arch'],
       matrixValues: [['x64', 'arm64']],
       log,
@@ -225,7 +226,7 @@ await t.test(
   async (t): Promise<void> => {
     // Create a matrix that would generate 100,000 combinations
     // 10 parameters with 10 values each = 10^10 combinations
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: Array.from({ length: 10 }, (_, i) => `param${String(i)}`),
       matrixValues: Array.from({ length: 10 }, () =>
         Array.from({ length: 10 }, (_, i) => `value${String(i)}`)
@@ -253,7 +254,7 @@ await t.test(
   'CombinationsGenerator - custom maximum combinations limit',
   async (t): Promise<void> => {
     // Create a matrix that would generate 8 combinations
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['a', 'b', 'c'],
       matrixValues: [
         ['1', '2'],
@@ -283,7 +284,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - within custom maximum limit',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['a', 'b'],
       matrixValues: [
         ['1', '2'],
@@ -302,7 +303,7 @@ await t.test(
   'CombinationsGenerator - large matrix within limits',
   async (t): Promise<void> => {
     // 5 parameters with 4 values each = 1024 combinations
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['p1', 'p2', 'p3', 'p4', 'p5'],
       matrixValues: [
         ['a', 'b', 'c', 'd'],
@@ -331,7 +332,7 @@ await t.test(
 await t.test(
   'CombinationsGenerator - verify Cartesian product correctness',
   async (t): Promise<void> => {
-    const generator = new xpm.CombinationsGenerator({
+    const generator = new CombinationsGenerator({
       matrixKeys: ['x', 'y'],
       matrixValues: [
         ['a', 'b'],

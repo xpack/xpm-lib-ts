@@ -80,6 +80,9 @@ src/
 
 ## Key Components
 
+Only the names listed in `index.ts` are part of the public API; the other
+classes and functions described here are internal.
+
 ### Classes
 
 #### Core Domain Classes

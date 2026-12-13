@@ -26,6 +26,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log, testIdempotentInitialisation } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -94,7 +95,7 @@ await t.test('BuildConfigurations - templates', async (t): Promise<void> => {
   const buildConfigurations = new xpm.BuildConfigurations({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonBuildConfigurations,
   })
 
@@ -188,7 +189,7 @@ await t.test(
   'BuildConfigurations templates matrix',
   async (t): Promise<void> => {
     const substitutionsVariables = {
-      ...xpm.liquidSubstitutionsVariablesBase,
+      ...liquidSubstitutionsVariablesBase,
       properties: {
         alfa2: 'a2',
       },

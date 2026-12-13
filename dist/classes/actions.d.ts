@@ -479,7 +479,7 @@ export declare class Actions {
      * Expands a template action into multiple concrete actions.
      *
      * @remarks
-     * This method uses the {@link TemplateExpander} to compute the Cartesian
+     * This method uses the `TemplateExpander` to compute the Cartesian
      * product of all matrix parameter values and creates a separate action for
      * each combination, substituting matrix values into both the action name
      * and command templates.

@@ -22,6 +22,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -32,7 +33,7 @@ const engine = new xpm.LiquidEngine()
 
 await t.test('Actions - template', async (t): Promise<void> => {
   const substitutionsVariables = {
-    ...xpm.liquidSubstitutionsVariablesBase,
+    ...liquidSubstitutionsVariablesBase,
     properties: {
       ab: ['a', 'b'],
       ot: ['1', '2'].join(os.EOL),
@@ -124,7 +125,7 @@ await t.test(
     const actions = new xpm.Actions({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       jsonActions: {
         'one-1': 'echo "one"',
         'one-{{matrix.alfa}}': {
@@ -153,7 +154,7 @@ await t.test(
     const actions = new xpm.Actions({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       jsonActions: {
         'one-{{matrix.alfa}}': {
           matrix: {

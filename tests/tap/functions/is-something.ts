@@ -19,6 +19,13 @@ import t from 'tap'
 // ----------------------------------------------------------------------------
 
 import * as xpm from '../../../src/index.js'
+import {
+  isBoolean,
+  isJsonArray,
+  isJsonObject,
+  isNonEmptyJsonObject,
+  isPrimitive,
+} from '../../../src/functions/is-something.js'
 
 // ============================================================================
 
@@ -58,9 +65,9 @@ t.test('isPrimitive - type checking', (t): void => {
   for (const { value, type } of testValues) {
     const expected = primitiveTypes.includes(type)
     if (expected) {
-      t.ok(xpm.isPrimitive(value), `${type} is primitive`)
+      t.ok(isPrimitive(value), `${type} is primitive`)
     } else {
-      t.notOk(xpm.isPrimitive(value), `${type} is not primitive`)
+      t.notOk(isPrimitive(value), `${type} is not primitive`)
     }
   }
 
@@ -96,9 +103,9 @@ t.test('isObject - type checking', (t): void => {
 t.test('isBoolean - type checking', (t): void => {
   for (const { value, type } of testValues) {
     if (type === 'boolean') {
-      t.ok(xpm.isBoolean(value), `${type} is boolean`)
+      t.ok(isBoolean(value), `${type} is boolean`)
     } else {
-      t.notOk(xpm.isBoolean(value), `${type} is not boolean`)
+      t.notOk(isBoolean(value), `${type} is not boolean`)
     }
   }
 
@@ -137,9 +144,9 @@ t.test('isJsonObject - type checking', (t): void => {
 
   for (const { value, type } of jsonTestValues) {
     if (jsonObjectTypes.includes(type)) {
-      t.ok(xpm.isJsonObject(value), `${type} is JSON object`)
+      t.ok(isJsonObject(value), `${type} is JSON object`)
     } else {
-      t.notOk(xpm.isJsonObject(value), `${type} is not JSON object`)
+      t.notOk(isJsonObject(value), `${type} is not JSON object`)
     }
   }
 
@@ -149,9 +156,9 @@ t.test('isJsonObject - type checking', (t): void => {
 t.test('isJsonArray - type checking', (t): void => {
   for (const { value, type } of jsonTestValues) {
     if (type === 'array') {
-      t.ok(xpm.isJsonArray(value), `${type} is JSON array`)
+      t.ok(isJsonArray(value), `${type} is JSON array`)
     } else {
-      t.notOk(xpm.isJsonArray(value), `${type} is not JSON array`)
+      t.notOk(isJsonArray(value), `${type} is not JSON array`)
     }
   }
 
@@ -161,10 +168,10 @@ t.test('isJsonArray - type checking', (t): void => {
 t.test('isNonEmptyJsonObject - type checking', (t): void => {
   for (const { value, type } of jsonTestValues) {
     if (type === 'object') {
-      t.ok(xpm.isNonEmptyJsonObject(value), `${type} is non-empty JSON object`)
+      t.ok(isNonEmptyJsonObject(value), `${type} is non-empty JSON object`)
     } else {
       t.notOk(
-        xpm.isNonEmptyJsonObject(value),
+        isNonEmptyJsonObject(value),
         `${type} is not non-empty JSON object`
       )
     }

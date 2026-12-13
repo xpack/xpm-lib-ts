@@ -281,17 +281,18 @@ await test('ClassName - lazy initialisation', async (t): Promise<void> => {
 
 ### Testing Template Expansion
 
-For classes that expand Liquid templates:
+For classes that expand Liquid templates (the internal names are imported
+from their modules, since they are not exported by `src/index.ts`):
 
 ```typescript
 await test('template expansion with matrix', async (t): Promise<void> => {
   const liquidEngine = new xpm.LiquidEngine()
   const substitutionsVariables = {
-    ...xpm.liquidSubstitutionsVariablesBase,
+    ...liquidSubstitutionsVariablesBase,
     matrix: { arch: 'x64', platform: 'linux' },
   }
 
-  const result = await xpm.performSubstitutions({
+  const result = await performSubstitutions({
     engine: liquidEngine,
     variables: substitutionsVariables,
     template: 'build-{{ matrix.platform }}-{{ matrix.arch }}',

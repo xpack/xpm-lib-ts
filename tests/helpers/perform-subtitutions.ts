@@ -14,6 +14,8 @@
 
 import * as xpm from '../../src/index.js'
 import { log } from './log.js'
+import { liquidSubstitutionsVariablesBase } from '../../src/data/substitutions-variables.js'
+import { performSubstitutions } from '../../src/functions/perform-substitutions.js'
 
 const engine = new xpm.LiquidEngine()
 
@@ -23,12 +25,12 @@ export async function performSubstitutionsHelper(
   input: string,
   substitutionsVariables: Record<string, unknown>
 ): Promise<string> {
-  return await xpm.performSubstitutions({
+  return await performSubstitutions({
     log,
     engine,
     input,
     substitutionsVariables: {
-      ...xpm.liquidSubstitutionsVariablesBase,
+      ...liquidSubstitutionsVariablesBase,
       ...substitutionsVariables,
     },
   })

@@ -16,7 +16,11 @@ import t from 'tap'
 
 // ----------------------------------------------------------------------------
 
-import * as xpm from '../../../src/index.js'
+import {
+  filterPath,
+  filterPosixPath,
+  filterWin32Path,
+} from '../../../src/functions/filter-paths.js'
 
 // ============================================================================
 
@@ -29,17 +33,17 @@ t.test('filterPath - platform-agnostic tests', (t): void => {
     configurable: true,
   })
   t.equal(
-    xpm.filterPath('a\\b'),
+    filterPath('a\\b'),
     'a\\b',
     'preserves windows path separator \\ (mocked win32)'
   )
   t.equal(
-    xpm.filterPath('C:\\path'),
+    filterPath('C:\\path'),
     'C:\\path',
     'preserves drive letter and paths (mocked win32)'
   )
   t.equal(
-    xpm.filterPath('a/b'),
+    filterPath('a/b'),
     'a-b',
     'replaces forward slash on Windows (mocked win32)'
   )
@@ -50,12 +54,12 @@ t.test('filterPath - platform-agnostic tests', (t): void => {
     configurable: true,
   })
   t.equal(
-    xpm.filterPath('a/b'),
+    filterPath('a/b'),
     'a/b',
     'preserves posix path separator / (mocked linux)'
   )
   t.equal(
-    xpm.filterPath('a\\b'),
+    filterPath('a\\b'),
     'a-b',
     'replaces backslash on POSIX (mocked linux)'
   )
@@ -71,27 +75,23 @@ t.test('filterPath - platform-agnostic tests', (t): void => {
 
 t.test('filterPath - platform-specific functions', (t): void => {
   t.equal(
-    xpm.filterWin32Path('a\\b'),
+    filterWin32Path('a\\b'),
     'a\\b',
     'preserves windows path separator \\'
   )
-  t.equal(xpm.filterPosixPath('a/b'), 'a/b', 'preserves posix path separator /')
+  t.equal(filterPosixPath('a/b'), 'a/b', 'preserves posix path separator /')
 
-  t.equal(xpm.filterWin32Path('a/b'), 'a-b', 'replaces by dash')
-  t.equal(xpm.filterPosixPath('a\\b'), 'a-b', 'replaces by dash')
+  t.equal(filterWin32Path('a/b'), 'a-b', 'replaces by dash')
+  t.equal(filterPosixPath('a\\b'), 'a-b', 'replaces by dash')
 
   t.end()
 })
 
 t.test('filterPath - common behaviour', (t): void => {
-  t.equal(xpm.filterPath('A!B'), 'A-B', 'replaces special characters')
-  t.equal(xpm.filterPath('A--B'), 'A-B', 'replaces two dashes')
-  t.equal(xpm.filterPath('A---B'), 'A-B', 'replaces three dashes')
-  t.equal(
-    xpm.filterPath('foo!!bar'),
-    'foo-bar',
-    'replaces multiple special chars'
-  )
+  t.equal(filterPath('A!B'), 'A-B', 'replaces special characters')
+  t.equal(filterPath('A--B'), 'A-B', 'replaces two dashes')
+  t.equal(filterPath('A---B'), 'A-B', 'replaces three dashes')
+  t.equal(filterPath('foo!!bar'), 'foo-bar', 'replaces multiple special chars')
 
   t.end()
 })

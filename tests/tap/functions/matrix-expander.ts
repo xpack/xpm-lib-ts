@@ -20,6 +20,8 @@ import t from 'tap'
 
 import * as xpm from '../../../src/index.js'
 import { log } from '../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../src/data/substitutions-variables.js'
+import { processMatrixForExpansion } from '../../../src/functions/matrix-expander.js'
 
 // ============================================================================
 
@@ -31,12 +33,12 @@ await t.test('processMatrixForExpansion - basic', async (t): Promise<void> => {
     os: ['linux', 'darwin'],
   }
 
-  const result = await xpm.processMatrixForExpansion({
+  const result = await processMatrixForExpansion({
     matrix,
     templateName: 'test-template',
     templateType: 'action',
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     log,
   })
 
@@ -61,12 +63,12 @@ await t.test(
       version: ['{{ 1 }}{{ 2 }}', '{{ 1 }}{{ 3 }}'],
     }
 
-    const result = await xpm.processMatrixForExpansion({
+    const result = await processMatrixForExpansion({
       matrix,
       templateName: 'test-template',
       templateType: 'buildConfiguration',
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       log,
     })
 
@@ -91,12 +93,12 @@ await t.test(
       values: [`{% for i in (1..3) %}value{{ i }}${os.EOL}{% endfor %}`],
     }
 
-    const result = await xpm.processMatrixForExpansion({
+    const result = await processMatrixForExpansion({
       matrix,
       templateName: 'test-template',
       templateType: 'action',
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       log,
     })
 
@@ -125,12 +127,12 @@ await t.test(
 
     await t.rejects(
       async () => {
-        await xpm.processMatrixForExpansion({
+        await processMatrixForExpansion({
           matrix,
           templateName: 'test-template',
           templateType: 'action',
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           log,
         })
       },
@@ -157,12 +159,12 @@ await t.test(
 
     await t.rejects(
       async () => {
-        await xpm.processMatrixForExpansion({
+        await processMatrixForExpansion({
           matrix,
           templateName: 'test-template',
           templateType: 'buildConfiguration',
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           log,
         })
       },
@@ -189,12 +191,12 @@ await t.test(
 
     await t.rejects(
       async () => {
-        await xpm.processMatrixForExpansion({
+        await processMatrixForExpansion({
           matrix,
           templateName: 'my-action',
           templateType: 'action',
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           log,
         })
       },
@@ -220,12 +222,12 @@ await t.test(
       mixed: ['e', '{{ "f" }}'],
     }
 
-    const result = await xpm.processMatrixForExpansion({
+    const result = await processMatrixForExpansion({
       matrix,
       templateName: 'test-template',
       templateType: 'action',
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       log,
     })
 
@@ -246,12 +248,12 @@ await t.test(
 
     const matrix = {}
 
-    const result = await xpm.processMatrixForExpansion({
+    const result = await processMatrixForExpansion({
       matrix,
       templateName: 'test-template',
       templateType: 'action',
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       log,
     })
 
@@ -272,12 +274,12 @@ await t.test(
       templated: ['{{ "also-one" }}'],
     }
 
-    const result = await xpm.processMatrixForExpansion({
+    const result = await processMatrixForExpansion({
       matrix,
       templateName: 'test-template',
       templateType: 'buildConfiguration',
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       log,
     })
 

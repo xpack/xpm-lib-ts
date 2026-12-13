@@ -26,6 +26,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log, testIdempotentInitialisation } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -40,7 +41,7 @@ await t.test(
     const buildConfigurations = new xpm.BuildConfigurations({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       jsonBuildConfigurations: undefined,
     })
 
@@ -104,7 +105,7 @@ await t.test('BuildConfigurations - undefined', async (t): Promise<void> => {
   const buildConfigurations = new xpm.BuildConfigurations({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonBuildConfigurations: undefined,
   })
 
@@ -159,7 +160,7 @@ await t.test(
     const buildConfigurations = new xpm.BuildConfigurations({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       jsonBuildConfigurations,
     })
 
@@ -248,7 +249,7 @@ await t.test(
   'BuildConfigurations buildFolderRelativePath',
   async (t): Promise<void> => {
     const substitutionsVariables = {
-      ...xpm.liquidSubstitutionsVariablesBase,
+      ...liquidSubstitutionsVariablesBase,
       properties: {
         buildFolderRelativePath:
           "{{ 'topBuild' | path_join: configuration.name | to_filename | downcase }}",

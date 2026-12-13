@@ -19,14 +19,14 @@ import t from 'tap'
 
 // ----------------------------------------------------------------------------
 
-import * as xpm from '../../../src/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
 t.test(
   'liquidSubstitutionsVariablesBase - substitution variables',
   (t): void => {
-    const sv = xpm.liquidSubstitutionsVariablesBase
+    const sv = liquidSubstitutionsVariablesBase
 
     t.equal(
       Object.keys(sv.env).length,

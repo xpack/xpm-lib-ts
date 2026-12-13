@@ -25,6 +25,7 @@ import { Logger } from '@xpack/logger'
 
 import * as xpm from '../../../../src/index.js'
 import { policies } from '../../../helpers/policies.js'
+import { isBoolean, isNumber } from '../../../../src/functions/is-something.js'
 
 // ============================================================================
 
@@ -174,12 +175,12 @@ await t.test(
           'stringProp is string'
         )
         t.equal(
-          xpm.isNumber(config.properties!.numberProp),
+          isNumber(config.properties!.numberProp),
           true,
           'numberProp is number'
         )
         t.equal(
-          xpm.isBoolean(config.properties!.booleanProp),
+          isBoolean(config.properties!.booleanProp),
           true,
           'booleanProp is boolean'
         )
@@ -241,7 +242,7 @@ await t.test(
           )
 
           t.equal(
-            xpm.isNumber(config.properties!.numberProp),
+            isNumber(config.properties!.numberProp),
             true,
             'numberProp is number'
           )
@@ -252,7 +253,7 @@ await t.test(
           )
 
           t.equal(
-            xpm.isBoolean(config.properties!.booleanProp),
+            isBoolean(config.properties!.booleanProp),
             true,
             'booleanProp is boolean'
           )
@@ -263,7 +264,7 @@ await t.test(
           )
 
           t.equal(
-            xpm.isBoolean(config.properties!.booleanPropTrue),
+            isBoolean(config.properties!.booleanPropTrue),
             true,
             'booleanPropTrue is boolean'
           )

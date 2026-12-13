@@ -19,29 +19,30 @@ import t from 'tap'
 // ----------------------------------------------------------------------------
 
 import * as xpm from '../../../src/index.js'
+import { getErrorMessage } from '../../../src/functions/utils.js'
 
 // ============================================================================
 
 t.test('getErrorMessage - error message extraction', (t): void => {
   t.equal(
-    xpm.getErrorMessage(new Error('test')),
+    getErrorMessage(new Error('test')),
     'test',
     'extracts message from Error'
   )
   t.equal(
-    xpm.getErrorMessage('simple string'),
+    getErrorMessage('simple string'),
     'simple string',
     'string remains string'
   )
-  t.equal(xpm.getErrorMessage(42), '42', 'number converted to string')
-  t.equal(xpm.getErrorMessage(null), 'null', 'null converted to string')
+  t.equal(getErrorMessage(42), '42', 'number converted to string')
+  t.equal(getErrorMessage(null), 'null', 'null converted to string')
   t.equal(
-    xpm.getErrorMessage(undefined),
+    getErrorMessage(undefined),
     'undefined',
     'undefined converted to string'
   )
   t.equal(
-    xpm.getErrorMessage({ toString: () => 'custom object' }),
+    getErrorMessage({ toString: () => 'custom object' }),
     'custom object',
     'object with toString()'
   )

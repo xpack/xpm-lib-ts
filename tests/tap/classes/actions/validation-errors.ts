@@ -22,6 +22,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -37,7 +38,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-1': 'echo "one"',
           'one-{{matrix.alfa}}': {
@@ -63,7 +64,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-1': 'echo "one"',
           'one-{{matrix.alfa}}': {
@@ -90,7 +91,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-1': 'echo "one"',
           'one-{{matrix.alfa}}': {
@@ -118,7 +119,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-1': 'echo "one"',
           'one-{{matrix.alfa}}': {
@@ -147,7 +148,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-{{matrix.alfa}}': {
             matrix: {
@@ -176,7 +177,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-{{matrix.alfa}}': {
             matrix: {
@@ -205,7 +206,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-{{matrix.alfa}}': {
             matrix: {
@@ -234,7 +235,7 @@ await t.test('Actions - template errors', async (t): Promise<void> => {
       const actions = new xpm.Actions({
         log,
         engine,
-        substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+        substitutionsVariables: liquidSubstitutionsVariablesBase,
         jsonActions: {
           'one-{{matrix.undefined}}': {
             matrix: {
@@ -262,7 +263,7 @@ await t.test('Action - errors', async (t): Promise<void> => {
   const actions = new xpm.Actions({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonActions: {
       one: 'echo "{{ properties.one }}"',
       two: 'echo "two"',

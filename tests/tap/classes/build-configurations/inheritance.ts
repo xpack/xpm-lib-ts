@@ -22,6 +22,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log, testIdempotentInitialisation } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -32,7 +33,7 @@ const engine = new xpm.LiquidEngine()
 
 await t.test('BuildConfigurations - inheritance', async (t): Promise<void> => {
   const substitutionsVariables = {
-    ...xpm.liquidSubstitutionsVariablesBase,
+    ...liquidSubstitutionsVariablesBase,
     properties: {
       package3version: '3.2.1',
       inherits: 'configOne',

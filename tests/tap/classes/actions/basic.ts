@@ -21,6 +21,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log, testIdempotentInitialisation } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -33,7 +34,7 @@ await t.test('Actions - uninitialised', async (t): Promise<void> => {
   const actions = new xpm.Actions({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonActions: undefined,
   })
 
@@ -72,7 +73,7 @@ await t.test('Actions - undefined', async (t): Promise<void> => {
   const actions = new xpm.Actions({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonActions: undefined,
   })
 
@@ -96,7 +97,7 @@ await t.test('Actions - at top level', async (t): Promise<void> => {
   const actions = new xpm.Actions({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonActions: {
       one: 'echo "one"',
       two: ['echo "two-1"', 'echo "two-2"'],
@@ -156,7 +157,7 @@ await t.test('Actions - in configuration', async (t): Promise<void> => {
   const buildConfigurations = new xpm.BuildConfigurations({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonBuildConfigurations: buildConfigurationsJson,
   })
   await buildConfigurations.initialise()
@@ -185,7 +186,7 @@ await t.test('Actions - inheritance', async (t): Promise<void> => {
   const inheritedActions = new xpm.Actions({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonActions: {
       one: 'echo "one"',
       two: 'echo "two"',
@@ -202,7 +203,7 @@ await t.test('Actions - inheritance', async (t): Promise<void> => {
   const actions = new xpm.Actions({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
     jsonActions: {
       two: ['echo "two-1"', 'echo "two-2"'],
       three: 'echo "three"',

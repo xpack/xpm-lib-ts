@@ -26,6 +26,7 @@ import t from 'tap'
 
 import * as xpm from '../../../../src/index.js'
 import { log } from '../../../helpers/index.js'
+import { liquidSubstitutionsVariablesBase } from '../../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -59,7 +60,7 @@ await t.test(
     const buildConfigurations = new xpm.BuildConfigurations({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
       jsonBuildConfigurations,
     })
     await t.rejects(
@@ -101,7 +102,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(
@@ -140,7 +141,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(
@@ -179,7 +180,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(
@@ -214,7 +215,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(
@@ -250,7 +251,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(
@@ -294,7 +295,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(
@@ -333,7 +334,7 @@ await t.test(
         const buildConfigurations = new xpm.BuildConfigurations({
           log,
           engine,
-          substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+          substitutionsVariables: liquidSubstitutionsVariablesBase,
           jsonBuildConfigurations,
         })
         await t.rejects(

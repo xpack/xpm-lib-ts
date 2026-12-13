@@ -856,7 +856,7 @@ export class BuildConfigurations {
    * Expands a template build configuration into multiple configurations.
    *
    * @remarks
-   * This method uses the {@link TemplateExpander} to compute the Cartesian
+   * This method uses the `TemplateExpander` to compute the Cartesian
    * product of matrix parameter values and creates a configuration for each
    * combination, substituting matrix values into both the configuration name
    * and content.

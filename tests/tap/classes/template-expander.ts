@@ -18,6 +18,8 @@ import t from 'tap'
 
 import * as xpm from '../../../src/index.js'
 import { log } from '../../helpers/index.js'
+import { TemplateExpander } from '../../../src/classes/template-expander.js'
+import { liquidSubstitutionsVariablesBase } from '../../../src/data/substitutions-variables.js'
 
 // ============================================================================
 
@@ -39,10 +41,10 @@ await t.test(
       originalName: string
     }
 
-    const expander = new xpm.TemplateExpander<TestTemplate, TestInstance>({
+    const expander = new TemplateExpander<TestTemplate, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = 'test-{{ matrix.arch }}'
@@ -102,10 +104,10 @@ await t.test(
       combination: Record<string, string>
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = 'build-{{ matrix.platform }}-{{ matrix.arch }}'
@@ -154,10 +156,10 @@ await t.test(
       name: string
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = '{{ matrix.os }}-{{ matrix.arch }}-{{ matrix.config }}'
@@ -191,11 +193,11 @@ await t.test(
       combination: Record<string, string>
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
       substitutionsVariables: {
-        ...xpm.liquidSubstitutionsVariablesBase,
+        ...liquidSubstitutionsVariablesBase,
         configuration: {
           name: 'test-config',
         },
@@ -238,10 +240,10 @@ await t.test(
       name: string
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = 'variant-{{ matrix.type }}'
@@ -272,10 +274,10 @@ await t.test(
       name: string
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName =
@@ -306,10 +308,10 @@ await t.test(
       name: string
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = 'test-{{ matrix.platform }}'
@@ -343,10 +345,10 @@ await t.test(
       name: string
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = 'test-{{ matrix.arch | invalid_filter }}'
@@ -379,10 +381,10 @@ await t.test(
       name: string
     }
 
-    const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+    const expander = new TemplateExpander<unknown, TestInstance>({
       log,
       engine,
-      substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+      substitutionsVariables: liquidSubstitutionsVariablesBase,
     })
 
     const templateName = 'simple-{{ matrix.param }}'
@@ -413,10 +415,10 @@ await t.test('TemplateExpander - preserves order', async (t): Promise<void> => {
     name: string
   }
 
-  const expander = new xpm.TemplateExpander<unknown, TestInstance>({
+  const expander = new TemplateExpander<unknown, TestInstance>({
     log,
     engine,
-    substitutionsVariables: xpm.liquidSubstitutionsVariablesBase,
+    substitutionsVariables: liquidSubstitutionsVariablesBase,
   })
 
   const templateName = '{{ matrix.a }}-{{ matrix.b }}'

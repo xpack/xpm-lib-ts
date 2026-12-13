@@ -131,7 +131,7 @@ export function isBoolean(value: unknown): boolean {
  * Returns `false` for: arrays, primitives, and functions.
  *
  * Note: Arrays in JavaScript are objects, so this function explicitly
- * excludes them using `Array.isArray()`. Use {@link isJsonObject} for
+ * excludes them using `Array.isArray()`. Use `isJsonObject` for
  * stricter JSON object validation that also excludes `undefined` and `null`.
  *
  * @param value - The value to test.
