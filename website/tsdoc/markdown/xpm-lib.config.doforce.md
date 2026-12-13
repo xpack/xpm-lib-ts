@@ -4,7 +4,7 @@
 
 ## Config.doForce property
 
-Whether to force operations even when safeguards would prevent them.
+Whether to force operations even when safeguards would prevent them. For init templates, existing files are overwritten.
 
 **Signature:**
 

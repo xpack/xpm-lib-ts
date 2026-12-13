@@ -160,7 +160,7 @@ Map of expanded action names to their original JSON action names.
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -189,6 +189,27 @@ Set&lt;string&gt;
 </td><td>
 
 Set of all action names for quick lookup.
+
+
+</td></tr>
+<tr><td>
+
+[\_pendingInitialisation](./xpm-lib.actions._pendinginitialisation.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Promise&lt;boolean&gt; \| undefined
+
+
+</td><td>
+
+The initialisation in progress, if any.
 
 
 </td></tr>
@@ -309,7 +330,7 @@ The logger instance for output and diagnostics.
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -398,6 +419,38 @@ Expands a template action into multiple concrete actions.
 </td></tr>
 <tr><td>
 
+[\_getOrigin(jsonActionName)](./xpm-lib.actions._getorigin.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Computes the JSON path of the definition of an action.
+
+
+</td></tr>
+<tr><td>
+
+[\_performInitialisation()](./xpm-lib.actions._performinitialisation.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Performs the initialisation.
+
+
+</td></tr>
+<tr><td>
+
 [\_processTemplate({ actionName, jsonActionTemplate, }, input)](./xpm-lib.actions._processtemplate.md)
 
 
@@ -409,6 +462,22 @@ Expands a template action into multiple concrete actions.
 </td><td>
 
 Processes a template action by expanding it and registering the generated actions.
+
+
+</td></tr>
+<tr><td>
+
+[\_substituteName(actionName)](./xpm-lib.actions._substitutename.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Substitutes the variables in the name of an action.
 
 
 </td></tr>

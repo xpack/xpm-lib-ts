@@ -19,7 +19,7 @@ The JSON build configuration content from package metadata.
 ## Signature
 
 ```typescript
-jsonBuildConfiguration: JsonBuildConfigurationContent;
+readonly jsonBuildConfiguration: JsonBuildConfigurationContent;
 ```
 
 ## Remarks

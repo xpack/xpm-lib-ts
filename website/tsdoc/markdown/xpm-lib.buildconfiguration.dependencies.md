@@ -9,7 +9,7 @@ The resolved dependencies after substitutions.
 **Signature:**
 
 ```typescript
-dependencies: JsonDependencies;
+get dependencies(): Readonly<JsonDependencies>;
 ```
 
 ## Remarks

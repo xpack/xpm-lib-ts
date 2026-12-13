@@ -9,7 +9,7 @@ Cached array of all build configuration names in the collection.
 **Signature:**
 
 ```typescript
-protected _names: string[];
+protected _names: readonly string[];
 ```
 
 ## Remarks

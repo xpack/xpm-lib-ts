@@ -9,5 +9,10 @@ The xpm-specific configuration section.
 **Signature:**
 
 ```typescript
-xpack: JsonXpack;
+xpack?: JsonXpack;
 ```
+
+## Remarks
+
+Absent in plain npm packages.
+

@@ -19,7 +19,7 @@ Indicates whether `xpm init` templates accept a single parameter.
 ## Signature
 
 ```typescript
-singleParameterXpmInitTemplate: boolean;
+readonly singleParameterXpmInitTemplate: boolean;
 ```
 
 ## Remarks

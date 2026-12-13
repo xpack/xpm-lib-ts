@@ -55,15 +55,6 @@ A collection of <b>xpm</b> build configurations.
 </td></tr>
 <tr><td>
 
-[CombinationsGenerator](/docs/api/xpm-lib/classes/combinationsgenerator)
-
-</td><td>
-
-Generates all possible combinations from a matrix of parameters.
-
-</td></tr>
-<tr><td>
-
 [ConfigurationError](/docs/api/xpm-lib/classes/configurationerror)
 
 </td><td>
@@ -118,24 +109,6 @@ Liquid engine configured for <b>xpm</b> templates.
 </td></tr>
 <tr><td>
 
-[LiquidMatrixDrop](/docs/api/xpm-lib/classes/liquidmatrixdrop)
-
-</td><td>
-
-Liquid drop that resolves `matrix` parameter values for templates.
-
-</td></tr>
-<tr><td>
-
-[LiquidPropertiesDrop](/docs/api/xpm-lib/classes/liquidpropertiesdrop)
-
-</td><td>
-
-Liquid drop that resolves `property` values for template substitutions.
-
-</td></tr>
-<tr><td>
-
 [OutputError](/docs/api/xpm-lib/classes/outputerror)
 
 </td><td>
@@ -186,15 +159,6 @@ Error indicating that required prerequisites are not met.
 </td><td>
 
 Error indicating a template evaluation failure.
-
-</td></tr>
-<tr><td>
-
-[TemplateExpander](/docs/api/xpm-lib/classes/templateexpander)
-
-</td><td>
-
-A generic template expansion engine for matrix-based template processing.
 
 </td></tr>
 </tbody></table><hr/>

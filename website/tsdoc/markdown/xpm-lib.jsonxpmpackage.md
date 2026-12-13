@@ -48,7 +48,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-[xpack](./xpm-lib.jsonxpmpackage.xpack.md)
+[xpack?](./xpm-lib.jsonxpmpackage.xpack.md)
 
 
 </td><td>
@@ -61,7 +61,7 @@ Description
 
 </td><td>
 
-The xpm-specific configuration section.
+_(Optional)_ The xpm-specific configuration section.
 
 
 </td></tr>

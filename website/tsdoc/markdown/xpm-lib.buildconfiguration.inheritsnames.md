@@ -9,7 +9,7 @@ The list of inherited configuration names.
 **Signature:**
 
 ```typescript
-inheritsNames: string[];
+get inheritsNames(): readonly string[];
 ```
 
 ## Remarks

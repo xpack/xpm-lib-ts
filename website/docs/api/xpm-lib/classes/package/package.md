@@ -122,7 +122,7 @@ The logger instance for output and diagnostics.
 
 </td><td>
 
-[JsonXpmPackage](/xpm-lib-ts/docs/api/xpm-lib/interfaces/jsonxpmpackage)
+[JsonXpmPackage](/xpm-lib-ts/docs/api/xpm-lib/interfaces/jsonxpmpackage) \| undefined
 
 
 </td><td>
@@ -137,6 +137,8 @@ _(Optional)_ The parsed `package.json` content, when available.
 
 
 </td><td>
+
+`readonly`
 
 
 </td><td>

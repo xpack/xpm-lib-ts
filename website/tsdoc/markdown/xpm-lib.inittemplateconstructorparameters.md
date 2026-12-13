@@ -43,6 +43,25 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[\_\_dirname?](./xpm-lib.inittemplateconstructorparameters.__dirname.md)
+
+
+</td><td>
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+_(Optional)_ The absolute path to the module folder.
+
+
+</td></tr>
+<tr><td>
+
 [context](./xpm-lib.inittemplateconstructorparameters.context.md)
 
 
@@ -138,7 +157,7 @@ Definitions of all properties supported by this template.
 </td></tr>
 <tr><td>
 
-[templatesFolderPath](./xpm-lib.inittemplateconstructorparameters.templatesfolderpath.md)
+[templatesFolderPath?](./xpm-lib.inittemplateconstructorparameters.templatesfolderpath.md)
 
 
 </td><td>
@@ -151,7 +170,26 @@ string
 
 </td><td>
 
-The absolute path to the templates folder.
+_(Optional)_ The absolute path to the templates folder.
+
+
+</td></tr>
+<tr><td>
+
+[templatesPath?](./xpm-lib.inittemplateconstructorparameters.templatespath.md)
+
+
+</td><td>
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+_(Optional)_ The former name of <code>templatesFolderPath</code>, ignored when that is defined.
 
 
 </td></tr>

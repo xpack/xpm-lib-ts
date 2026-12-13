@@ -15,5 +15,5 @@ export declare class OutputError extends Error
 
 ## Remarks
 
-This error is thrown when file generation, Liquid template rendering, or other output operations fail. Common scenarios include template evaluation errors, file system write failures, or variable substitution problems. This error indicates that the input was valid but the transformation or output process encountered a problem during execution.
+This error is thrown when file generation or other output operations fail, for example when a template cannot be read or a file cannot be written. Template evaluation errors raise [TemplateError](./xpm-lib.templateerror.md)<!-- -->. This error indicates that the input was valid but the transformation or output process encountered a problem during execution.
 

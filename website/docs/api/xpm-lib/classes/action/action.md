@@ -52,7 +52,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-[(constructor)({ actionName, jsonAction, parentActions, matrixParameters, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/action/constructor)
+[(constructor)({ actionName, jsonAction, parentActions, matrixParameters, origin, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/action/constructor)
 
 
 </td><td>
@@ -101,7 +101,7 @@ Description
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -133,7 +133,7 @@ Flag indicating whether the action has been initialised.
 </td></tr>
 <tr><td>
 
-[\_matrixParameters?](/xpm-lib-ts/docs/api/xpm-lib/classes/action/_matrixparameters)
+[\_matrixParameters](/xpm-lib-ts/docs/api/xpm-lib/classes/action/_matrixparameters)
 
 
 </td><td>
@@ -150,7 +150,7 @@ Flag indicating whether the action has been initialised.
 
 </td><td>
 
-_(Optional)_ The matrix parameter values for template-generated actions.
+The matrix parameter values for template-generated actions.
 
 
 </td></tr>
@@ -166,7 +166,7 @@ _(Optional)_ The matrix parameter values for template-generated actions.
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -198,6 +198,27 @@ The JSON definition of the action commands.
 </td></tr>
 <tr><td>
 
+[matrixParameters](/xpm-lib-ts/docs/api/xpm-lib/classes/action/matrixparameters)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+Readonly&lt;[LiquidSubstitutionsStrings](/xpm-lib-ts/docs/api/xpm-lib/typealiases/liquidsubstitutionsstrings)<!-- -->&gt;
+
+
+</td><td>
+
+The values of the matrix parameters used to substitute the commands.
+
+
+</td></tr>
+<tr><td>
+
 [name](/xpm-lib-ts/docs/api/xpm-lib/classes/action/name)
 
 
@@ -214,6 +235,48 @@ string
 </td><td>
 
 The name of the action.
+
+
+</td></tr>
+<tr><td>
+
+[origin](/xpm-lib-ts/docs/api/xpm-lib/classes/action/origin)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+readonly string\[\]
+
+
+</td><td>
+
+The JSON path of the definition of the action.
+
+
+</td></tr>
+<tr><td>
+
+[originalName](/xpm-lib-ts/docs/api/xpm-lib/classes/action/originalname)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+The name of the action as written in <code>package.json</code>.
 
 
 </td></tr>
@@ -259,6 +322,22 @@ Description
 
 </th></tr></thead>
 <tbody><tr><td>
+
+[\_validateJsonAction(jsonAction)](/xpm-lib-ts/docs/api/xpm-lib/classes/action/_validatejsonaction)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Checks the type of the JSON definition of the action.
+
+
+</td></tr>
+<tr><td>
 
 [initialise()](/xpm-lib-ts/docs/api/xpm-lib/classes/action/initialise)
 

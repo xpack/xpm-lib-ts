@@ -25,6 +25,10 @@ protected _validatePropertiesDefinitions(): void;
 
 void
 
+## Exceptions
+
+[ConfigurationError](/xpm-lib-ts/docs/api/xpm-lib/classes/configurationerror) If a property definition is invalid.
+
 ## Remarks
 
 This internal method performs comprehensive validation of the property definitions object during template construction, ensuring all definitions are well-formed and internally consistent before the template is used.
@@ -33,7 +37,7 @@ Validation steps:
 
 <ol> <li><b>Overall structure:</b>  <ul>  <li>Verifies that <code>propertiesDefinitions</code> is an object.</li>  <li>Ensures at least one property is defined (not empty).</li>  </ul> </li> <li><b>Common property fields:</b>  <ul>  <li><code>label</code>: Must be a non-empty string.</li>  <li><code>description</code>: Must be a non-empty string.</li>  <li><code>isMandatory</code>: Must be a boolean if present.</li>  <li><code>type</code>: Must be defined and one of: <code>select</code>,  <code>string</code>, <code>number</code>, <code>boolean</code>.</li>  </ul> </li> <li><b>Type-specific validation:</b>  <ul>  <li><b>Select properties:</b>  <ul>  <li>Must have an <code>items</code> object with at least one  entry.</li>  <li>Each item must be either a string (description) or an object with  <code>platforms</code> array and <code>message</code> string.</li>  <li>Non-mandatory properties must have a default value.</li>  <li>Default values must be non-empty strings present in the items  list.</li>  </ul>  </li>  <li><b>String properties:</b> Default value must be a non-empty string  if present.</li>  <li><b>Number properties:</b> Default value must be a number if  present.</li>  <li><b>Boolean properties:</b> Default value must be a boolean if  present.</li>  </ul> </li> </ol>
 
-This validation ensures that templates are correctly configured before use, preventing runtime errors during property processing and interactive prompting. Any validation failure triggers an assertion error with a descriptive message indicating the specific problem.
+This validation ensures that templates are correctly configured before use, preventing runtime errors during property processing and interactive prompting. Any validation failure throws a configuration error with a descriptive message indicating the specific problem.
 
 <hr/>
 

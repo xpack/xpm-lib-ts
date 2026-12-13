@@ -75,7 +75,7 @@ A promise that resolves to a map of expanded action names to their corresponding
 
 ## Remarks
 
-This method uses the [TemplateExpander](./xpm-lib.templateexpander.md) to compute the Cartesian product of all matrix parameter values and creates a separate action for each combination, substituting matrix values into both the action name and command templates.
+This method uses the `TemplateExpander` to compute the Cartesian product of all matrix parameter values and creates a separate action for each combination, substituting matrix values into both the action name and command templates.
 
 Processing steps:
 

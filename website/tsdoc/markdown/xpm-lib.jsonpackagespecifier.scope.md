@@ -9,5 +9,5 @@ The package scope, if present.
 **Signature:**
 
 ```typescript
-scope?: string;
+scope?: string | undefined;
 ```

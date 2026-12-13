@@ -82,13 +82,19 @@ A promise that resolves when the file has been rendered and written.
 
 ## Exceptions
 
-[OutputError](/xpm-lib-ts/docs/api/xpm-lib/classes/outputerror) If template rendering fails.
+[TemplateError](/xpm-lib-ts/docs/api/xpm-lib/classes/templateerror) If the template cannot be evaluated.
+
+[OutputError](/xpm-lib-ts/docs/api/xpm-lib/classes/outputerror) If the template cannot be read, the destination file exists, or the file cannot be written.
 
 ## Remarks
 
 This method processes a template file through the Liquid templating engine with the provided substitution variables, generating the final output file. Parent directories are created automatically if they do not exist. The template file should be located in the templates folder and use Liquid syntax for variable references (e.g., `{{ variableName }}`<!-- -->).
 
 The substitution variables include all project properties plus additional context like the current year. If substitutionsVariables is not provided, the instance's substitutionsVariables property is used.
+
+A relative <code>destinationFilePath</code> is resolved against <code>config.cwd</code>, the folder of the project.
+
+An existing file is not overwritten, unless <code>config.doForce</code> is set; the files generated before the failure are not removed. With <code>config.isDryRun</code>, the template is evaluated, but nothing is written.
 
 <hr/>
 

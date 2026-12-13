@@ -1,6 +1,33 @@
 import * as liquidjs from 'liquidjs';
 import { Logger } from '@xpack/logger';
 import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
+import type { JsonProperties } from '../types/json.js';
+/**
+ * Returns the names of the values, if the input is the view of a drop.
+ *
+ * @remarks
+ * Filters receive the view when a template uses <code>properties</code> or
+ * <code>matrix</code> as a whole.
+ *
+ * @param input - The input of a filter.
+ * @returns The names, or undefined if the input is not a view of a drop.
+ */
+export declare function getDropNames(input: unknown): string[] | undefined;
+/**
+ * Makes all the names of a drop resolve to the values it gives access to.
+ *
+ * @remarks
+ * Liquid reads the members of a drop object before calling
+ * <code>liquidMethodMissing()</code>, so names like
+ * <code>constructor</code>, <code>toString</code>, or the names of the
+ * members of the class would never reach the values. The returned view
+ * shows only <code>liquidMethodMissing()</code>.
+ *
+ * @param drop - The properties or matrix drop.
+ * @param names - The names of the values the drop gives access to.
+ * @returns A view of the drop, to be passed to the Liquid context.
+ */
+export declare function hideDropMembers<T extends liquidjs.Drop>(drop: T, names: string[]): T;
 /**
  * Configuration parameters for constructing a properties drop instance.
  *
@@ -20,7 +47,7 @@ export interface LiquidPropertiesDropConstructorParameters {
     /**
      * The properties map used for substitutions.
      */
-    properties: LiquidSubstitutionsStrings;
+    properties: JsonProperties;
     /**
      * The logger instance for output and diagnostics.
      */
@@ -58,7 +85,7 @@ export declare class LiquidPropertiesDrop extends liquidjs.Drop {
     /**
      * The properties map used for substitutions.
      */
-    protected readonly _properties: LiquidSubstitutionsStrings;
+    protected readonly _properties: JsonProperties;
     /**
      * The Liquid engine used to render nested substitutions.
      */
@@ -84,8 +111,10 @@ export declare class LiquidPropertiesDrop extends liquidjs.Drop {
      * <ol>
      * <li>Validate the property exists, throw <code>InputError</code> if
      * not.</li>
-     * <li>Retrieve the property value (string, array, or object).</li>
-     * <li>If object, return as-is for Liquid to access nested properties.</li>
+     * <li>Retrieve the property value (any JSON value).</li>
+     * <li>If neither a string nor an array, return as-is: objects, for Liquid
+     *    to access nested properties, and numbers, booleans, and
+     *    <code>null</code>, for Liquid to render and test them.</li>
      * <li>If array, join elements into a single string for processing.</li>
      * <li>If the value contains Liquid syntax, recursively render it with the
      *    current context to resolve nested references.</li>

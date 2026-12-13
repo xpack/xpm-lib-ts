@@ -19,7 +19,7 @@ The parsed `package.json` content, when available.
 ## Signature
 
 ```typescript
-jsonPackage?: JsonXpmPackage;
+jsonPackage?: JsonXpmPackage | undefined;
 ```
 
 ## Remarks

@@ -11,7 +11,7 @@ The build configuration exposed to Liquid templates.
 ```typescript
 configuration?: {
         name: string;
-        [key: string]: any;
+        [key: string]: unknown;
     };
 ```
 

@@ -10,6 +10,11 @@ import { LiquidSubstitutionsVariables } from '../data/substitutions-variables.js
  * The iterative approach supports nested substitutions where one property
  * references another.
  *
+ * Only the templates are substituted repeatedly. The values of the
+ * environment variables, the <code>package.json</code> fields outside the
+ * <code>xpack</code> section, and the content of the <code>raw</code> blocks
+ * are inserted as they are, even when they contain Liquid syntax.
+ *
  * Processing workflow:
  *
  * <ol>
@@ -48,10 +53,10 @@ import { LiquidSubstitutionsVariables } from '../data/substitutions-variables.js
  * @param input - The input string, possibly containing substitutions.
  * @param substitutionsVariables - The variables available for substitution.
  * @param maxIterations - Optional maximum number of substitution iterations
- * to prevent infinite loops from circular references. Defaults to 420.
- * @param maxOutputSize - Optional maximum output size in bytes to prevent
- * memory exhaustion from exponentially expanding templates. Defaults to 43008
- * bytes (42KB).
+ * to prevent infinite loops from circular references. Defaults to 42.
+ * @param maxOutputSize - Optional maximum output size in characters, to
+ * prevent memory exhaustion from exponentially expanding templates.
+ * Defaults to 43008.
  * @returns The fully substituted string.
  *
  * @throws {@link TemplateError}

@@ -24,7 +24,7 @@ options?: LiquidOptions;
 
 ## Remarks
 
-These options customise the behaviour of the Liquid template engine used for rendering template files. The options are merged with the required `root` property (set to `templatesPath`<!-- -->) when initialising the engine. Common options include `strictFilters`<!-- -->, `strictVariables`<!-- -->, and `trimOutputLeft`<!-- -->/`trimOutputRight` for controlling whitespace handling.
+These options customise the behaviour of the Liquid template engine used for rendering template files. The options are merged with the required `root` property (set to `templatesFolderPath`<!-- -->) when initialising the engine. Common options include `strictFilters`<!-- -->, `strictVariables`<!-- -->, and `trimOutputLeft`<!-- -->/`trimOutputRight` for controlling whitespace handling.
 
 Refer to the Liquid documentation for the complete list of available configuration options: &lt;<!-- -->https://liquidjs.com/tutorials/options.html<!-- -->&gt;
 

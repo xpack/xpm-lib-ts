@@ -70,6 +70,8 @@ The cleaned minimum required version, or undefined if no check is required.
 
 ## Exceptions
 
+[ConfigurationError](./xpm-lib.configurationerror.md) If <code>minimumXpmRequired</code> is not a valid version.
+
 [PrerequisitesError](./xpm-lib.prerequisiteserror.md) If the installed <b>xpm</b> version is lower than the required minimum.
 
 ## Remarks

@@ -19,7 +19,7 @@ The properties map used for substitutions.
 ## Signature
 
 ```typescript
-properties: LiquidSubstitutionsStrings;
+properties: JsonProperties;
 ```
 
 ## Remarks

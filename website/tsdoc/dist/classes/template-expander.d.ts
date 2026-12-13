@@ -160,7 +160,8 @@ export declare class TemplateExpander<TTemplate, TInstance> {
      *
      * @throws {@link ConfigurationError}
      * If the matrix structure is invalid, template name substitution fails,
-     * or the factory callback throws an error.
+     * two combinations expand to the same name, or the factory callback
+     * throws an error.
      */
     expandTemplate({ templateName, matrix, templateContent, templateType, instanceFactory, }: {
         templateName: string;

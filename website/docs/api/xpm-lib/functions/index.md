@@ -28,101 +28,11 @@ Recursively changes file permissions within a folder tree.
 </td></tr>
 <tr><td>
 
-[filterPath()](/docs/api/xpm-lib/functions/filterpath)
-
-</td><td>
-
-Replaces non-alphanumeric characters with dashes to make paths
-
-</td></tr>
-<tr><td>
-
-[filterPosixPath()](/docs/api/xpm-lib/functions/filterposixpath)
-
-</td><td>
-
-Replaces non-alphanumeric characters with dashes to make paths
-
-</td></tr>
-<tr><td>
-
-[filterWin32Path()](/docs/api/xpm-lib/functions/filterwin32path)
-
-</td><td>
-
-Replaces non-alphanumeric characters with dashes to make paths
-
-</td></tr>
-<tr><td>
-
-[getErrorMessage()](/docs/api/xpm-lib/functions/geterrormessage)
-
-</td><td>
-
-Extracts an error message string from an unknown error value.
-
-</td></tr>
-<tr><td>
-
 [getPlatformKey()](/docs/api/xpm-lib/functions/getplatformkey)
 
 </td><td>
 
 Builds a unique key using the current platform and architecture.
-
-</td></tr>
-<tr><td>
-
-[hasLiquidSyntax()](/docs/api/xpm-lib/functions/hasliquidsyntax)
-
-</td><td>
-
-Checks whether a string contains Liquid template syntax.
-
-</td></tr>
-<tr><td>
-
-[isBoolean()](/docs/api/xpm-lib/functions/isboolean)
-
-</td><td>
-
-Determines whether a value is a boolean.
-
-</td></tr>
-<tr><td>
-
-[isJsonArray()](/docs/api/xpm-lib/functions/isjsonarray)
-
-</td><td>
-
-Determines whether a value is a JSON array.
-
-</td></tr>
-<tr><td>
-
-[isJsonObject()](/docs/api/xpm-lib/functions/isjsonobject)
-
-</td><td>
-
-Determines whether a value is a JSON object.
-
-</td></tr>
-<tr><td>
-
-[isNonEmptyJsonObject()](/docs/api/xpm-lib/functions/isnonemptyjsonobject)
-
-</td><td>
-
-Determines whether a value is a non-empty JSON object.
-
-</td></tr>
-<tr><td>
-
-[isNumber()](/docs/api/xpm-lib/functions/isnumber)
-
-</td><td>
-
-Determines whether a value is a finite number.
 
 </td></tr>
 <tr><td>
@@ -136,38 +46,11 @@ Determines whether a value is a non-array object.
 </td></tr>
 <tr><td>
 
-[isPrimitive()](/docs/api/xpm-lib/functions/isprimitive)
-
-</td><td>
-
-Determines whether a value is a JavaScript primitive.
-
-</td></tr>
-<tr><td>
-
 [isString()](/docs/api/xpm-lib/functions/isstring)
 
 </td><td>
 
 Determines whether a value is a string.
-
-</td></tr>
-<tr><td>
-
-[performSubstitutions()](/docs/api/xpm-lib/functions/performsubstitutions)
-
-</td><td>
-
-Performs substitutions on an input string using Liquid.
-
-</td></tr>
-<tr><td>
-
-[processMatrixForExpansion()](/docs/api/xpm-lib/functions/processmatrixforexpansion)
-
-</td><td>
-
-Validates and processes a matrix object for template expansion.
 
 </td></tr>
 </tbody></table><hr/>

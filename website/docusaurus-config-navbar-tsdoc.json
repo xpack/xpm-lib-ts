@@ -16,10 +16,6 @@
       "to": "/docs/api/xpm-lib/interfaces"
     },
     {
-      "label": "Variables",
-      "to": "/docs/api/xpm-lib/variables"
-    },
-    {
       "label": "Functions",
       "to": "/docs/api/xpm-lib/functions"
     }

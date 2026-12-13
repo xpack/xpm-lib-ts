@@ -45,7 +45,7 @@ Description
 
 </td><td>
 
-string
+string \| undefined
 
 
 </td><td>
@@ -64,7 +64,7 @@ _(Optional)_ The package name.
 
 </td><td>
 
-string
+string \| undefined
 
 
 </td><td>
@@ -83,7 +83,7 @@ _(Optional)_ The package scope, if present.
 
 </td><td>
 
-string
+string \| undefined
 
 
 </td><td>

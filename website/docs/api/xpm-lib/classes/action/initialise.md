@@ -29,7 +29,7 @@ A promise that resolves to `true` if initialisation was performed, or `false` if
 
 ## Exceptions
 
-[ConfigurationError](/xpm-lib-ts/docs/api/xpm-lib/classes/configurationerror) If command substitution fails.
+[ConfigurationError](/xpm-lib-ts/docs/api/xpm-lib/classes/configurationerror) If the action is neither a string nor an array, or if command substitution fails.
 
 ## Remarks
 

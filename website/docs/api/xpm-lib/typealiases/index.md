@@ -64,15 +64,6 @@ Represents the supported property types for `xpm init` template
 </td></tr>
 <tr><td>
 
-[InstanceFactoryCallback](/docs/api/xpm-lib/typealiases/instancefactorycallback)
-
-</td><td>
-
-Callback function type for creating instances from template expansions.
-
-</td></tr>
-<tr><td>
-
 [JsonAction](/docs/api/xpm-lib/typealiases/jsonaction)
 
 </td><td>
@@ -204,15 +195,6 @@ Represents a JSON map of binaries platforms.
 </td><td>
 
 Represents a map of substitution values used by Liquid templates.
-
-</td></tr>
-<tr><td>
-
-[MatrixCombination](/docs/api/xpm-lib/typealiases/matrixcombination)
-
-</td><td>
-
-A matrix combination mapping parameter names to their values.
 
 </td></tr>
 </tbody></table><hr/>

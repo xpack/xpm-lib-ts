@@ -9,5 +9,10 @@ The absolute path to the templates folder.
 **Signature:**
 
 ```typescript
-templatesFolderPath: string;
+templatesFolderPath?: string;
 ```
+
+## Remarks
+
+Mandatory, unless the deprecated <code>templatesPath</code> is used.
+

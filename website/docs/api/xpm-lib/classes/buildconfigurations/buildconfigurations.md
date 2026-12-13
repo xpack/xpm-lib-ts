@@ -168,7 +168,7 @@ Map of expanded build configuration names to their JSON source names.
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -197,6 +197,27 @@ Set&lt;string&gt;
 </td><td>
 
 Set of all build configuration names for duplicate detection.
+
+
+</td></tr>
+<tr><td>
+
+[\_pendingInitialisation](/xpm-lib-ts/docs/api/xpm-lib/classes/buildconfigurations/_pendinginitialisation)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Promise&lt;boolean&gt; \| undefined
+
+
+</td><td>
+
+The initialisation in progress, if any.
 
 
 </td></tr>
@@ -296,7 +317,7 @@ The logger instance for output and diagnostics.
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -380,6 +401,22 @@ Description
 </td><td>
 
 Expands a template build configuration into multiple configurations.
+
+
+</td></tr>
+<tr><td>
+
+[\_performInitialisation()](/xpm-lib-ts/docs/api/xpm-lib/classes/buildconfigurations/_performinitialisation)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Performs the initialisation.
 
 
 </td></tr>

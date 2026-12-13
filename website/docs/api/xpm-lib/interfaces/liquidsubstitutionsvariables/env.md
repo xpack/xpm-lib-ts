@@ -26,6 +26,8 @@ env: NodeJS.ProcessEnv;
 
 Provides access to all environment variables via `env.VARIABLE_NAME` in templates. Common uses include accessing `PATH`<!-- -->, `HOME`<!-- -->, `USER`<!-- -->, or custom variables set by build scripts.
 
+The variables are not filtered, so a template can also read tokens, passwords, and other secrets stored in them, and write them to commands or generated files.
+
 See [Node.js process.env documentation](https://nodejs.org/dist/latest-v16.x/docs/api/process.html#process_process_env)
 
 <hr/>

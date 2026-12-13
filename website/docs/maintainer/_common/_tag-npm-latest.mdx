@@ -18,7 +18,7 @@ npm dist-tag ls @xpack/xpm-lib
 When the release is considered stable, promote it as `latest`:
 
 <CodeBlock language="sh"> {
-`npm dist-tag add @xpack/xpm-lib@5.0.0 latest
+`npm dist-tag add @xpack/xpm-lib@6.0.0 latest
 `} </CodeBlock>
 
 Check the result:
@@ -31,12 +31,12 @@ Should the release prove problematic, deprecate it, so that the users get a
 warning when they install it; the version remains available:
 
 <CodeBlock language="sh"> {
-`npm deprecate @xpack/xpm-lib@5.0.0 "<reason>"
+`npm deprecate @xpack/xpm-lib@6.0.0 "<reason>"
 `} </CodeBlock>
 
 npm allows unpublishing a version only within 72 hours of its publication, so
 this should be used only for a release published by mistake:
 
 <CodeBlock language="sh"> {
-`npm unpublish @xpack/xpm-lib@5.0.0
+`npm unpublish @xpack/xpm-lib@6.0.0
 `} </CodeBlock>

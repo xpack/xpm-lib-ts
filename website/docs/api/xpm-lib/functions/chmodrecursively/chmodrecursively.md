@@ -84,7 +84,7 @@ A promise that resolves when all permissions have been updated.
 
 ## Exceptions
 
-[ConfigurationError](/xpm-lib-ts/docs/api/xpm-lib/classes/configurationerror) If recursion depth exceeds the maximum limit.
+[InputError](/xpm-lib-ts/docs/api/xpm-lib/classes/inputerror) If recursion depth exceeds the maximum limit.
 
 ## Remarks
 

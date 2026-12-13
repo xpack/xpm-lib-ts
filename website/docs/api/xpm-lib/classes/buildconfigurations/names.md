@@ -19,7 +19,7 @@ The names of all build configurations.
 ## Signature
 
 ```typescript
-get names(): string[];
+get names(): readonly string[];
 ```
 
 ## Remarks

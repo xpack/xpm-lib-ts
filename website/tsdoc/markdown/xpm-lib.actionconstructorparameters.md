@@ -100,6 +100,25 @@ _(Optional)_ Optional matrix parameter values for template-generated actions.
 </td></tr>
 <tr><td>
 
+[origin?](./xpm-lib.actionconstructorparameters.origin.md)
+
+
+</td><td>
+
+
+</td><td>
+
+readonly string\[\]
+
+
+</td><td>
+
+_(Optional)_ The keys leading to the definition of the action in <code>package.json</code>.
+
+
+</td></tr>
+<tr><td>
+
 [parentActions](./xpm-lib.actionconstructorparameters.parentactions.md)
 
 

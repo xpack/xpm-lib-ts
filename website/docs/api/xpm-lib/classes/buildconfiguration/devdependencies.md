@@ -19,7 +19,7 @@ The resolved development dependencies after substitutions.
 ## Signature
 
 ```typescript
-devDependencies: JsonDependencies;
+get devDependencies(): Readonly<JsonDependencies>;
 ```
 
 ## Remarks

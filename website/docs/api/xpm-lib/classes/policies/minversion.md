@@ -19,7 +19,7 @@ The minimum <b>xpm</b> version used to derive policy flags.
 ## Signature
 
 ```typescript
-minVersion: string;
+readonly minVersion: string;
 ```
 <hr/>
 

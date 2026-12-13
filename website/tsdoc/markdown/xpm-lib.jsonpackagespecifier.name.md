@@ -9,5 +9,5 @@ The package name.
 **Signature:**
 
 ```typescript
-name?: string;
+name?: string | undefined;
 ```

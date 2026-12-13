@@ -54,7 +54,13 @@ Promise&lt;void&gt;
 
 A promise that resolves when the file has been written.
 
+## Exceptions
+
+Error If the file cannot be written, for example because it is read-only.
+
 ## Remarks
 
 The JSON content is passed explicitly rather than using the cached value.
+
+To avoid a damaged file after a crash or with a full disk, the content is written to a temporary file, which then replaces `package.json`<!-- -->; this requires write access to the folder. The indentation, the line endings, the permissions, and a symbolic link are preserved.
 

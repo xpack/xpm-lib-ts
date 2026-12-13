@@ -9,7 +9,7 @@ Indicates whether `xpm init` templates expose top-level properties.
 **Signature:**
 
 ```typescript
-topPropertiesXpmInitTemplate: boolean;
+readonly topPropertiesXpmInitTemplate: boolean;
 ```
 
 ## Remarks

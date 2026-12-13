@@ -19,7 +19,7 @@ Cached array of all action names in the collection.
 ## Signature
 
 ```typescript
-protected _names: string[];
+protected _names: readonly string[];
 ```
 
 ## Remarks

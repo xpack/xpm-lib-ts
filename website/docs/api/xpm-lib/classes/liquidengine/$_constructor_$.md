@@ -22,6 +22,7 @@ Constructs a Liquid engine instance with xpm-specific settings and filters.
 constructor(input?: {
         platformDetector?: PlatformDetector;
         options?: liquidjs.LiquidOptions;
+        isFileAccessDisabled?: boolean;
     });
 ```
 
@@ -45,7 +46,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-{ platformDetector, options, }
+{ platformDetector, options, isFileAccessDisabled, }
 
 
 </td><td>
@@ -66,7 +67,7 @@ input
 
 </td><td>
 
-{ platformDetector?: [PlatformDetector](/xpm-lib-ts/docs/api/xpm-lib/classes/platformdetector)<!-- -->; options?: liquidjs.LiquidOptions; }
+{ platformDetector?: [PlatformDetector](/xpm-lib-ts/docs/api/xpm-lib/classes/platformdetector)<!-- -->; options?: liquidjs.LiquidOptions; isFileAccessDisabled?: boolean; }
 
 
 </td><td>
@@ -83,7 +84,7 @@ The constructor configures strict parsing options and registers filters for path
 
 Configuration options:
 
-<ul> <li><b>strictFilters:</b> Throw errors for undefined filters rather than  silently ignoring them.</li> <li><b>strictVariables:</b> Throw errors for undefined variables rather  than  rendering empty strings.</li> <li><b>trimTagLeft/Right:</b> Preserve whitespace around template  tags.</li> <li><b>trimOutputLeft/Right:</b> Preserve whitespace around output expressions.</li> <li><b>greedy:</b> Use non-greedy matching for better template  compatibility.</li> <li><b>lenientIf:</b> Allow flexible truthiness in conditional  expressions.</li> </ul>
+<ul> <li><b>strictFilters:</b> Throw errors for undefined filters rather than  silently ignoring them.</li> <li><b>strictVariables:</b> Throw errors for undefined variables rather  than  rendering empty strings.</li> <li><b>trimTagLeft/Right:</b> Preserve whitespace around template  tags.</li> <li><b>trimOutputLeft/Right:</b> Preserve whitespace around output expressions.</li> <li><b>greedy:</b> Use non-greedy matching for better template  compatibility.</li> <li><b>lenientIf:</b> Allow flexible truthiness in conditional  expressions.</li> <li><b>renderLimit and memoryLimit:</b> Stop runaway templates, after  1000 ms, respectively 1,000,000 units of memory, as counted by  <code>liquidjs</code>. For substitutions, the limits apply to all  the passes over one string.</li> </ul>
 
 Filter registration:
 

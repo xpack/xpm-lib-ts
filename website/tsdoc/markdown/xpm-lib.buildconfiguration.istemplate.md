@@ -9,7 +9,7 @@ Indicates whether this configuration originates from a template.
 **Signature:**
 
 ```typescript
-isTemplate: boolean;
+readonly isTemplate: boolean;
 ```
 
 ## Remarks

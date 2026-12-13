@@ -53,7 +53,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-[(constructor)({ platformDetector, options, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/liquidengine/constructor)
+[(constructor)({ platformDetector, options, isFileAccessDisabled, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/liquidengine/constructor)
 
 
 </td><td>
@@ -62,6 +62,58 @@ Description
 </td><td>
 
 Constructs a Liquid engine instance with xpm-specific settings and filters.
+
+
+</td></tr>
+</tbody></table>
+
+## Methods
+
+<table><thead><tr><th>
+
+Method
+
+
+</th><th>
+
+Modifiers
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[\_registerJsonFilters()](/xpm-lib-ts/docs/api/xpm-lib/classes/liquidengine/_registerjsonfilters)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Makes the JSON filters reject the whole properties or matrix object.
+
+
+</td></tr>
+<tr><td>
+
+[\_registerRawTag()](/xpm-lib-ts/docs/api/xpm-lib/classes/liquidengine/_registerrawtag)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Replaces the <code>raw</code> tag, so that its content is not evaluated by a later substitution pass.
 
 
 </td></tr>

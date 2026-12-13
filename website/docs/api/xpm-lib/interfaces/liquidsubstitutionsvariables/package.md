@@ -19,7 +19,7 @@ The package metadata exposed to Liquid templates.
 ## Signature
 
 ```typescript
-package?: any;
+package?: JsonXpmPackage;
 ```
 
 ## Remarks

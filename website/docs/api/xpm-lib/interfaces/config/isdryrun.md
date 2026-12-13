@@ -14,7 +14,7 @@ custom_edit_url: null
 
 
 
-Whether to perform a dry run without making changes.
+Whether to perform a dry run without making changes. For init templates, the files are not written.
 
 ## Signature
 

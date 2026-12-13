@@ -19,7 +19,7 @@ The policy flags instance that governs template behaviour.
 ## Signature
 
 ```typescript
-policies: Policies;
+readonly policies: Policies;
 ```
 
 ## Remarks

@@ -19,7 +19,7 @@ The version specifier, if present.
 ## Signature
 
 ```typescript
-version?: string;
+version?: string | undefined;
 ```
 <hr/>
 

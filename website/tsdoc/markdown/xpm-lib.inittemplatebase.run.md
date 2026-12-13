@@ -19,7 +19,7 @@ A promise that resolves to 0 on success.
 
 ## Exceptions
 
-[JsonSyntaxError](./xpm-lib.jsonsyntaxerror.md) If property validation fails or interactive mode is required but not available (non-TTY environment).
+[InputError](./xpm-lib.inputerror.md) If property validation fails or interactive mode is required but not available (non-TTY environment).
 
 ## Remarks
 

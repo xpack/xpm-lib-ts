@@ -19,8 +19,13 @@ The variables to be used for template substitutions.
 ## Signature
 
 ```typescript
-substitutionsVariables?: InitTemplateSubstitutionsVariables;
+get substitutionsVariables(): InitTemplateSubstitutionsVariables | undefined;
 ```
+
+## Remarks
+
+Set by [InitTemplateBase.run()](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/run)<!-- -->. The member cannot be assigned, but templates may add entries to the object.
+
 <hr/>
 
 <p class="tsdocGeneratedBy">Generated via <a href="https://xpack.github.io/tsdoc2docusaurus">tsdoc2docusaurus</a> 1.3.2 by <a href="https://api-extractor.com">API Extractor/Documenter</a> 7.60.1.</p>

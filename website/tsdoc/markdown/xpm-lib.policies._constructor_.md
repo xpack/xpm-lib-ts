@@ -60,13 +60,17 @@ input
 </td></tr>
 </tbody></table>
 
+## Exceptions
+
+[ConfigurationError](./xpm-lib.configurationerror.md) If <code>minVersion</code> is not empty and not a valid version.
+
 ## Remarks
 
 The constructor evaluates each policy flag by comparing the provided minimum version against threshold versions where behavior changed.
 
 Evaluation process:
 
-<ol> <li>Validate that <code>minVersion</code> is a valid semver string.</li> <li>If invalid, retain default values (all flags false = modern behavior).</li> <li>For each policy, use <code>semver.lt()</code> to check if  <code>minVersion</code> is less than  the threshold version.</li> <li>If <code>minVersion</code> &lt; threshold, enable legacy behavior  (flag = <code>true</code>).</li> <li>If <code>minVersion</code> &gt;<!-- -->= threshold, use modern behavior  (flag = <code>false</code>).</li> </ol>
+<ol> <li>If <code>minVersion</code> is not defined or empty, retain the  default values (all flags false = modern behavior).</li> <li>Otherwise check that it is a valid semver string, and store the  normalised version.</li> <li>For each policy, use <code>semver.lt()</code> to check if  <code>minVersion</code> is less than  the threshold version.</li> <li>If <code>minVersion</code> &lt; threshold, enable legacy behavior  (flag = <code>true</code>).</li> <li>If <code>minVersion</code> &gt;<!-- -->= threshold, use modern behavior  (flag = <code>false</code>).</li> </ol>
 
-This ensures that packages explicitly declaring their minimum version get the behavior that was current at that version, while packages without a valid minimum version default to the most modern behavior.
+This ensures that packages explicitly declaring their minimum version get the behavior that was current at that version, while packages without a minimum version default to the most modern behavior.
 

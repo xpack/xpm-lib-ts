@@ -55,15 +55,6 @@ Configuration parameters for constructing a build configurations collection.
 </td></tr>
 <tr><td>
 
-[CombinationsGeneratorConstructorParameters](/docs/api/xpm-lib/interfaces/combinationsgeneratorconstructorparameters)
-
-</td><td>
-
-Configuration parameters for constructing a combinations generator instance.
-
-</td></tr>
-<tr><td>
-
 [Config](/docs/api/xpm-lib/interfaces/config)
 
 </td><td>
@@ -217,24 +208,6 @@ Represents a JSON platform-specific binary file definition.
 </td></tr>
 <tr><td>
 
-[LiquidMatrixDropConstructorParameters](/docs/api/xpm-lib/interfaces/liquidmatrixdropconstructorparameters)
-
-</td><td>
-
-Configuration parameters for constructing a matrix drop instance.
-
-</td></tr>
-<tr><td>
-
-[LiquidPropertiesDropConstructorParameters](/docs/api/xpm-lib/interfaces/liquidpropertiesdropconstructorparameters)
-
-</td><td>
-
-Configuration parameters for constructing a properties drop instance.
-
-</td></tr>
-<tr><td>
-
 [LiquidSubstitutionsVariables](/docs/api/xpm-lib/interfaces/liquidsubstitutionsvariables)
 
 </td><td>
@@ -276,24 +249,6 @@ Options for platform information retrieval.
 </td><td>
 
 Configuration parameters for constructing a policies instance.
-
-</td></tr>
-<tr><td>
-
-[ProcessedMatrix](/docs/api/xpm-lib/interfaces/processedmatrix)
-
-</td><td>
-
-Result of matrix validation and processing.
-
-</td></tr>
-<tr><td>
-
-[TemplateExpanderConstructorParameters](/docs/api/xpm-lib/interfaces/templateexpanderconstructorparameters)
-
-</td><td>
-
-Configuration parameters for constructing a template expander instance.
 
 </td></tr>
 </tbody></table><hr/>

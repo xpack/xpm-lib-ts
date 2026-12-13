@@ -1,0 +1,170 @@
+---
+
+title:  v6.0.0 released
+seo_title: Version 6.0.0 released
+description: Version v6.0.0 is a new release
+keywords:
+  - xpack
+  - xpm
+  - xpm-lib
+  - release
+
+date: 2026-12-14 01:15:36 +0200
+
+authors: ilg-ul
+
+# To be listed in the Releases page.
+tags:
+  - releases
+
+# ----- Custom properties -----------------------------------------------------
+
+version: "6.0.0"
+
+release_tag_url: "https://github.com/xpack/xpm-lib-ts/tree/v6.0.0"
+
+---
+
+import {PageMetadata} from '@docusaurus/theme-common';
+import Image from '@theme/IdealImage';
+import CodeBlock from '@theme/CodeBlock';
+import Link from '@docusaurus/Link';
+
+import CommonPrerequisites from './_common/_prerequisites.mdx';
+import CommonDownloadAnalytics from './_common/_download-analytics.mdx';
+
+Version **6.0.0** is a new major release; it requires Node.js 22.12 or later,
+fixes many bugs in substitutions, inheritance, and `xpm init` templates,
+makes the handling of `package.json` content safer, and tidies the public
+API, with breaking changes listed in the
+[compatibility notes](#compatibility-notes) below.
+
+<!-- truncate -->
+
+<PageMetadata title={frontMatter.seo_title} />
+
+The [xpm Core lib](https://xpack.github.io/xpm-lib-ts/)
+project is a TypeScript Node.js module.
+
+<CommonPrerequisites nodeVersion="22.12"/>
+
+## Installation
+
+For installation instructions, please refer to the
+[Installation Guide](/docs/install/)
+page.
+
+## Import
+
+To include this module within TypeScript and ECMAScript modules, utilise `import`:
+
+```typescript
+import * as xpmLib from '@xpack/xpm-lib'
+```
+
+## Source code
+
+- <Link to={frontMatter.release_tag_url}>GitHub tag v{frontMatter.version} tree</Link>
+
+## Bug fixes
+
+- [[#17](https://github.com/xpack/xpm-lib-ts/issues/17)]: A package.json with a byte order mark cannot be read
+- [[#18](https://github.com/xpack/xpm-lib-ts/issues/18)]: InitTemplateBase replaces `false` and `0` with the default values
+- [[#19](https://github.com/xpack/xpm-lib-ts/issues/19)]: Backslashes and quotes corrupt template build configurations
+- [[#20](https://github.com/xpack/xpm-lib-ts/issues/20)]: Actions in template configurations cannot use their properties
+- [[#21](https://github.com/xpack/xpm-lib-ts/issues/21)]: Numeric, boolean, and null properties fail to substitute
+- [[#22](https://github.com/xpack/xpm-lib-ts/issues/22)]: An action of the wrong type fails with a raw TypeError
+- [[#23](https://github.com/xpack/xpm-lib-ts/issues/23)]: A retried initialisation reports a false circular reference
+- [[#24](https://github.com/xpack/xpm-lib-ts/issues/24)]: A parent listed twice is reported as a circular reference
+- [[#26](https://github.com/xpack/xpm-lib-ts/issues/26)]: `Package` methods fail with a `TypeError` on bad input
+- [[#28](https://github.com/xpack/xpm-lib-ts/issues/28)]: Rewriting `package.json` can damage or reformat the file
+- [[#29](https://github.com/xpack/xpm-lib-ts/issues/29)]: `parsePackageSpecifier()` mishandles aliases and empty versions
+- [[#30](https://github.com/xpack/xpm-lib-ts/issues/30)]: `package.json` substitutions can read files
+- [[#31](https://github.com/xpack/xpm-lib-ts/issues/31)]: `Policies` silently accepts an invalid `minimumXpmRequired`
+- [[#32](https://github.com/xpack/xpm-lib-ts/issues/32)]: Colliding names in a template silently drop combinations
+- [[#33](https://github.com/xpack/xpm-lib-ts/issues/33)]: Init templates written for 5.0.0 fail with `InitTemplateBase`
+- [[#34](https://github.com/xpack/xpm-lib-ts/issues/34)]: Init template files are written to the process folder
+- [[#35](https://github.com/xpack/xpm-lib-ts/issues/35)]: The interactive prompt never closes its `readline` interface
+- [[#36](https://github.com/xpack/xpm-lib-ts/issues/36)]: Concurrent `initialise()` calls fail with false errors
+- [[#37](https://github.com/xpack/xpm-lib-ts/issues/37)]: The substitution output is evaluated again as Liquid
+- [[#38](https://github.com/xpack/xpm-lib-ts/issues/38)]: A circular property reference crashes with out of memory
+- [[#39](https://github.com/xpack/xpm-lib-ts/issues/39)]: Errors in user files are reported as AssertionError
+- [[#40](https://github.com/xpack/xpm-lib-ts/issues/40)]: The error classes thrown do not describe the failure
+- [[#42](https://github.com/xpack/xpm-lib-ts/issues/42)]: The maxDepth limit of chmodRecursively() is not passed down
+- [[#43](https://github.com/xpack/xpm-lib-ts/issues/43)]: An array property with Liquid is returned as a single string
+- [[#44](https://github.com/xpack/xpm-lib-ts/issues/44)]: An empty action has one empty command
+- [[#45](https://github.com/xpack/xpm-lib-ts/issues/45)]: isObject() returns true for null
+- [[#46](https://github.com/xpack/xpm-lib-ts/issues/46)]: Inherited object names are accepted as properties
+- [[#47](https://github.com/xpack/xpm-lib-ts/issues/47)]: Using properties as a whole exposes internal members
+- [[#48](https://github.com/xpack/xpm-lib-ts/issues/48)]: A failed read keeps the previous package.json content
+- [[#49](https://github.com/xpack/xpm-lib-ts/issues/49)]: Changing the array returned by names changes the collection
+- [[#50](https://github.com/xpack/xpm-lib-ts/issues/50)]: `InitTemplateBase` overwrites existing files without warning
+- [[#51](https://github.com/xpack/xpm-lib-ts/issues/51)]: The substitution limits do not stop a runaway template
+- [[#52](https://github.com/xpack/xpm-lib-ts/issues/52)]: Data used as a matrix value is evaluated as a template
+- [[#53](https://github.com/xpack/xpm-lib-ts/issues/53)]: Command lists are split differently on Windows
+- [[#54](https://github.com/xpack/xpm-lib-ts/issues/54)]: Data models share the same substitution variables
+- [[#56](https://github.com/xpack/xpm-lib-ts/issues/56)]: A trace message prints a placeholder instead of the name
+- [[#57](https://github.com/xpack/xpm-lib-ts/issues/57)]: `tests/tsconfig.json` includes no files
+- [[#60](https://github.com/xpack/xpm-lib-ts/issues/60)]: The declared types of `properties` do not match their values
+- [[#64](https://github.com/xpack/xpm-lib-ts/issues/64)]: The documentation does not say templates can read the environment
+
+## Enhancements
+
+- [[#16](https://github.com/xpack/xpm-lib-ts/issues/16)]: Simplify xpm init messages
+- [[#25](https://github.com/xpack/xpm-lib-ts/issues/25)]: The definition of an action or build configuration cannot be found
+- [[#27](https://github.com/xpack/xpm-lib-ts/issues/27)]: An invalid `package.json` is reported without the reason
+- [[#41](https://github.com/xpack/xpm-lib-ts/issues/41)]: Internal helpers and classes are exported as public API
+- [[#55](https://github.com/xpack/xpm-lib-ts/issues/55)]: The user guide shows code that does not compile
+- [[#58](https://github.com/xpack/xpm-lib-ts/issues/58)]: Misspelt configuration keys are accepted by the types
+- [[#59](https://github.com/xpack/xpm-lib-ts/issues/59)]: The type guards do not narrow the type of the value
+- [[#61](https://github.com/xpack/xpm-lib-ts/issues/61)]: Consumers can assign members which only the library should set
+- [[#62](https://github.com/xpack/xpm-lib-ts/issues/62)]: `matrixParameters` is a protected member without an underscore
+- [[#63](https://github.com/xpack/xpm-lib-ts/issues/63)]: Some members set by the library are still writable
+- [[#65](https://github.com/xpack/xpm-lib-ts/issues/65)]: Rethrown errors lose the original error and its stack
+
+## Known problems
+
+- none
+
+## CI tests
+
+Before publishing, a set of tests were performed.
+The results are available from:
+
+- [GitHub Actions](https://github.com/xpack/xpm-lib-ts/actions)
+
+## Compatibility notes
+
+Requirements and exports:
+
+- Node.js 22.12 or later is required.
+- Only the documented names are exported; the internal helpers and classes
+  are not.
+
+Substitutions:
+
+- The `include`, `render`, and `layout` tags are rejected in `package.json`.
+- Environment values, `package.json` fields outside `xpack`, and `raw`
+  blocks are no longer evaluated as Liquid.
+- Arrays with templates remain arrays.
+- An empty action has no commands.
+- Runaway templates are stopped by render and memory limits.
+
+Errors and validation:
+
+- User errors are reported as `ConfigurationError`, `InputError`, or
+  `TemplateError`, not as assertion errors.
+- Colliding template names and invalid `minimumXpmRequired` values are
+  errors.
+
+API:
+
+- The members set by the library, and the returned arrays, are read only.
+- The JSON types and the type guards are stricter.
+- `isObject(null)` returns `false`.
+- The protected `matrixParameters` was renamed to `_matrixParameters`.
+
+`xpm init` templates:
+
+- Existing files are not overwritten, unless `doForce` is set.
+- Nothing is written when `isDryRun` is set.

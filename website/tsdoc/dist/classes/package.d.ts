@@ -75,7 +75,7 @@ export declare class Package {
      * The path is set during construction and used by all methods that access
      * or modify `package.json`.
      */
-    packageFolderPath: string;
+    readonly packageFolderPath: string;
     /**
      * The parsed `package.json` content, when available.
      *
@@ -103,7 +103,7 @@ export declare class Package {
      * The cached content improves performance for packages that perform
      * multiple validation checks without file system access overhead.
      */
-    jsonPackage?: JsonXpmPackage;
+    jsonPackage?: JsonXpmPackage | undefined;
     /**
      * The logger instance for output and diagnostics.
      *
@@ -153,12 +153,19 @@ export declare class Package {
      * `withThrow` is true, errors are thrown as {@link InputError} for
      * consistent error handling across the application.
      *
+     * A leading byte order mark, as written by some editors, is ignored.
+     *
+     * After a failed read, <code>jsonPackage</code> is undefined, even if an
+     * earlier read was successful.
+     *
      * @param withThrow - Whether to throw on missing or invalid `package.json`.
      * @returns The parsed `package.json` content, or undefined when missing or
      * invalid and `withThrow` is false.
      *
      * @throws {@link InputError}
-     * If `package.json` is missing or invalid and `withThrow` is true.
+     * If `package.json` is missing or invalid and `withThrow` is true. For an
+     * invalid file, the message includes the reason given by the parser, and
+     * `cause` is the original error.
      */
     readPackageDotJson({ withThrow, }?: {
         withThrow?: boolean;
@@ -170,8 +177,16 @@ export declare class Package {
      * The JSON content is passed explicitly rather than using the cached
      * value.
      *
+     * To avoid a damaged file after a crash or with a full disk, the content
+     * is written to a temporary file, which then replaces `package.json`;
+     * this requires write access to the folder. The indentation, the line
+     * endings, the permissions, and a symbolic link are preserved.
+     *
      * @param jsonPackage - The `package.json` content to write.
      * @returns A promise that resolves when the file has been written.
+     *
+     * @throws Error
+     * If the file cannot be written, for example because it is read-only.
      */
     rewritePackageDotJson(jsonPackage: JsonXpmPackage): Promise<void>;
     /**
@@ -313,6 +328,9 @@ export declare class Package {
      * @returns The cleaned minimum required version, or undefined if no check is
      * required.
      *
+     * @throws {@link ConfigurationError}
+     * If <code>minimumXpmRequired</code> is not a valid version.
+     *
      * @throws {@link PrerequisitesError}
      * If the installed <b>xpm</b> version is lower than the required minimum.
      */
@@ -336,24 +354,24 @@ export declare class Package {
      * Parsing strategy:
      *
      * <ol>
-     * <li>If specifier starts with <code>\@</code>, extract scope and handle
-     *   scoped format.</li>
-     * <li>Split on <code>/</code> to separate scope from name\@version.</li>
-     * <li>Split the second part on <code>\@</code> to separate name from
-     *   version.</li>
-     * <li>For unscoped packages, split directly on <code>\@</code> to separate
-     *    name from version.</li>
+     * <li>If the specifier starts with <code>\@</code>, the scope is the part
+     *   before the first <code>/</code>.</li>
+     * <li>The name is separated from the version at the first
+     *   <code>\@</code> which follows the scope.</li>
+     * <li>All that follows is the version, which is not validated, so that
+     *   aliases (like <code>npm:other\@1.2.3</code>) and URLs are preserved.
+     *   </li>
      * </ol>
      *
-     * The parser handles all valid npm package specifier formats and returns
-     * structured components for downstream processing. Invalid formats with
-     * multiple slashes are rejected.
+     * A scope alone is accepted, and returned without a name. An empty scope,
+     * name, or version, and a scoped name with several slashes, are rejected.
      *
      * @param npmPackageSpecifier - The npm package specifier to parse.
      * @returns The parsed package specifier components.
      *
      * @throws {@link InputError}
-     * If the specifier is not a valid package name format.
+     * If the specifier is not a valid package name format, or has an empty
+     * part.
      */
     parsePackageSpecifier({ npmPackageSpecifier, }: {
         npmPackageSpecifier: string;

@@ -24,8 +24,24 @@ export interface InitTemplateConstructorParameters {
     context: Context;
     /**
      * The absolute path to the templates folder.
+     *
+     * @remarks
+     * Mandatory, unless the deprecated <code>templatesPath</code> is used.
      */
-    templatesFolderPath: string;
+    templatesFolderPath?: string;
+    /**
+     * The former name of <code>templatesFolderPath</code>, ignored when that
+     * is defined.
+     *
+     * @deprecated Use <code>templatesFolderPath</code>.
+     */
+    templatesPath?: string;
+    /**
+     * The absolute path to the module folder.
+     *
+     * @deprecated Compute it in the template.
+     */
+    __dirname?: string;
     /**
      * Definitions of all properties supported by this template.
      */
@@ -42,7 +58,8 @@ export interface InitTemplateConstructorParameters {
      * @remarks
      * These options customise the behaviour of the Liquid template engine
      * used for rendering template files. The options are merged with the
-     * required `root` property (set to `templatesPath`) when initialising
+     * required `root` property (set to `templatesFolderPath`) when
+     * initialising
      * the engine. Common options include `strictFilters`,
      * `strictVariables`, and `trimOutputLeft`/`trimOutputRight` for
      * controlling whitespace handling.
@@ -117,13 +134,26 @@ export declare abstract class InitTemplateBase {
      */
     readonly templatesFolderPath: string;
     /**
+     * The absolute path to the module folder, or an empty string if not
+     * passed to the constructor.
+     *
+     * @deprecated Compute it in the template.
+     */
+    readonly __dirname: string;
+    /**
      * The Liquid templating engine instance.
      */
     readonly engine: Liquid;
     /**
      * The variables to be used for template substitutions.
+     *
+     * @remarks
+     * Set by {@link InitTemplateBase.run}. The member cannot be assigned,
+     * but templates may add entries to the object.
+     *
+     * @returns The variables, or undefined before `run()`.
      */
-    substitutionsVariables?: InitTemplateSubstitutionsVariables;
+    get substitutionsVariables(): InitTemplateSubstitutionsVariables | undefined;
     /**
      * Flag indicating whether the template is running in interactive mode.
      *
@@ -146,8 +176,10 @@ export declare abstract class InitTemplateBase {
      * When interactive mode is activated, the context start time is reset
      * after user input to exclude interactive time from performance metrics,
      * ensuring accurate measurement of the template processing duration.
+     *
+     * @returns True if the user was asked for values.
      */
-    isInteractive: boolean;
+    get isInteractive(): boolean;
     /**
      * The Node.js process object for accessing runtime environment information.
      *
@@ -195,17 +227,38 @@ export declare abstract class InitTemplateBase {
      *    <code>substitutionsVariables.properties</code>.</li>
      * </ul>
      */
-    policies: Policies;
+    readonly policies: Policies;
+    /**
+     * The former name of `templatesFolderPath`.
+     *
+     * @returns The absolute path to the templates folder.
+     *
+     * @deprecated Use `templatesFolderPath`.
+     */
+    get templatesPath(): string;
+    /**
+     * The value of {@link InitTemplateBase.substitutionsVariables}.
+     */
+    protected _substitutionsVariables?: InitTemplateSubstitutionsVariables;
+    /**
+     * The value of {@link InitTemplateBase.isInteractive}.
+     */
+    protected _isInteractive: boolean;
     /**
      * Constructs an `xpm init` template instance.
      *
      * @param context - The <b>xpm</b> context containing configuration and
      *    logging.
-     * @param __dirname - The absolute path to the module folder.
      * @param templatesFolderPath - The absolute path to the templates folder.
+     * @param templatesPath - Deprecated name of
+     *    <code>templatesFolderPath</code>.
+     * @param __dirname - Deprecated, the absolute path to the module folder.
      * @param propertiesDefinitions - The definitions of all supported properties.
+     *
+     * @throws {@link ConfigurationError}
+     * If a property definition is invalid.
      */
-    constructor({ context, templatesFolderPath, propertiesDefinitions, process: _process, options, policies, }: InitTemplateConstructorParameters);
+    constructor({ context, templatesFolderPath, templatesPath, __dirname, propertiesDefinitions, process: _process, options, policies, }: InitTemplateConstructorParameters);
     /**
      * Executes the template initialisation process.
      *
@@ -223,7 +276,7 @@ export declare abstract class InitTemplateBase {
      *
      * @returns A promise that resolves to 0 on success.
      *
-     * @throws {@link JsonSyntaxError}
+     * @throws {@link InputError}
      * If property validation fails or interactive mode is required but not
      * available (non-TTY environment).
      */
@@ -242,6 +295,17 @@ export declare abstract class InitTemplateBase {
      *
      * The implementation must be <b>asynchronous</b> to allow for file system
      * operations.
+     *
+     * Implementations which access the project files directly, for example
+     * with `fs.rm()`, must build the paths with
+     * `path.join(this.context.config.cwd, ...)`. Node.js resolves a relative
+     * path against the folder of the process, which is not necessarily
+     * `config.cwd`, the folder of the project. The two are the same when run
+     * by <b>xpm</b>.
+     *
+     * Direct accesses are not protected by these methods, so such
+     * implementations must honour <code>config.doForce</code> and
+     * <code>config.isDryRun</code> themselves.
      *
      * @returns A promise that resolves when generation is complete.
      */
@@ -274,11 +338,22 @@ export declare abstract class InitTemplateBase {
      * {@link InitTemplateBase.render} instead if variable substitution
      * is needed.
      *
+     * A relative <code>destinationFilePath</code> is resolved against
+     * <code>config.cwd</code>, the folder of the project.
+     *
+     * An existing file is not overwritten, unless
+     * <code>config.doForce</code> is set; the files generated before the
+     * failure are not removed. With <code>config.isDryRun</code>, nothing
+     * is written.
+     *
      * @param sourceFileRelativePath - The relative path to the source file
      * within the templates folder.
      * @param destinationFilePath - The destination file path (defaults to
      * the same relative path as the source).
      * @returns A promise that resolves when the file has been copied.
+     *
+     * @throws {@link OutputError}
+     * If the destination file exists.
      */
     copyFile({ sourceFileRelativePath, destinationFilePath, }: {
         sourceFileRelativePath: string;
@@ -295,11 +370,22 @@ export declare abstract class InitTemplateBase {
      * modifications; use {@link InitTemplateBase.render} for
      * individual files that require variable substitution.
      *
+     * A relative <code>destinationFolderPath</code> is resolved against
+     * <code>config.cwd</code>, the folder of the project.
+     *
+     * Existing folders are reused, but an existing file is not overwritten,
+     * unless <code>config.doForce</code> is set; the files copied before the
+     * failure are not removed. With <code>config.isDryRun</code>, nothing
+     * is written.
+     *
      * @param sourceFolderRelativePath - The relative path to the source folder
      * within the templates folder.
      * @param destinationFolderPath - The destination folder path (defaults to the
      * same relative path as the source).
      * @returns A promise that resolves when the folder has been copied.
+     *
+     * @throws {@link OutputError}
+     * If a destination file exists.
      */
     copyFolder({ sourceFolderRelativePath, destinationFolderPath, }: {
         sourceFolderRelativePath: string;
@@ -321,6 +407,14 @@ export declare abstract class InitTemplateBase {
      * is not provided, the instance's substitutionsVariables property is
      * used.
      *
+     * A relative <code>destinationFilePath</code> is resolved against
+     * <code>config.cwd</code>, the folder of the project.
+     *
+     * An existing file is not overwritten, unless
+     * <code>config.doForce</code> is set; the files generated before the
+     * failure are not removed. With <code>config.isDryRun</code>, the
+     * template is evaluated, but nothing is written.
+     *
      * @param sourceFilePath - The absolute path to the template
      * file within the templates folder.
      * @param destinationFilePath - The destination path for the rendered
@@ -330,8 +424,12 @@ export declare abstract class InitTemplateBase {
      * @returns A promise that resolves when the file has been rendered and
      * written.
      *
+     * @throws {@link TemplateError}
+     * If the template cannot be evaluated.
+     *
      * @throws {@link OutputError}
-     * If template rendering fails.
+     * If the template cannot be read, the destination file exists, or the
+     * file cannot be written.
      */
     render({ sourceFilePath, destinationFilePath, substitutionsVariables, }: {
         sourceFilePath: string;
@@ -393,6 +491,33 @@ export declare abstract class InitTemplateBase {
      * collected.
      */
     protected _askForMoreValues(): Promise<void>;
+    /**
+     * Checks whether a property has no value.
+     *
+     * @remarks
+     * Testing for truthiness is not suitable, since <code>false</code> and
+     * <code>0</code> are valid values.
+     *
+     * @param value - The property value.
+     * @returns True if the value is undefined or an empty string.
+     */
+    protected _isMissing(value: string | boolean | number | undefined): boolean;
+    /**
+     * Refuses to overwrite an existing file.
+     *
+     * @remarks
+     * Files in the project folder may contain the work of the user, so they
+     * are replaced only when <code>config.doForce</code> is set. Call it
+     * before writing each file. A symbolic link counts as an existing file,
+     * even when its target is missing.
+     *
+     * @param destinationPath - The absolute path of the file to be written.
+     * @returns A promise that resolves if the file may be written.
+     *
+     * @throws {@link OutputError}
+     * If the file exists.
+     */
+    protected _checkDestination(destinationPath: string): Promise<void>;
     /**
      * Recursively copies all contents of a source folder to a destination folder.
      *
@@ -460,8 +585,11 @@ export declare abstract class InitTemplateBase {
      *
      * This validation ensures that templates are correctly configured before
      * use, preventing runtime errors during property processing and interactive
-     * prompting. Any validation failure triggers an assertion error with a
+     * prompting. Any validation failure throws a configuration error with a
      * descriptive message indicating the specific problem.
+     *
+     * @throws {@link ConfigurationError}
+     * If a property definition is invalid.
      */
     protected _validatePropertiesDefinitions(): void;
 }

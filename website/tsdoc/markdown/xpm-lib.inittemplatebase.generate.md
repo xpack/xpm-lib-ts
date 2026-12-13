@@ -23,3 +23,7 @@ This abstract method must be implemented by derived classes to define the specif
 
 The implementation must be <b>asynchronous</b> to allow for file system operations.
 
+Implementations which access the project files directly, for example with `fs.rm()`<!-- -->, must build the paths with `path.join(this.context.config.cwd, ...)`<!-- -->. Node.js resolves a relative path against the folder of the process, which is not necessarily `config.cwd`<!-- -->, the folder of the project. The two are the same when run by <b>xpm</b>.
+
+Direct accesses are not protected by these methods, so such implementations must honour <code>config.doForce</code> and <code>config.isDryRun</code> themselves.
+

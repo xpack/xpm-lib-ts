@@ -9,7 +9,7 @@ The matrix parameter values for template-generated actions.
 **Signature:**
 
 ```typescript
-protected readonly _matrixParameters?: LiquidSubstitutionsStrings;
+protected readonly _matrixParameters: LiquidSubstitutionsStrings;
 ```
 
 ## Remarks

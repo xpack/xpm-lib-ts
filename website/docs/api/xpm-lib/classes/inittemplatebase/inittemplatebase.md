@@ -52,7 +52,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-[(constructor)({ context, templatesFolderPath, propertiesDefinitions, process: \_process, options, policies, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/constructor)
+[(constructor)({ context, templatesFolderPath, templatesPath, \_\_dirname, propertiesDefinitions, process: \_process, options, policies, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/constructor)
 
 
 </td><td>
@@ -90,6 +90,69 @@ Description
 
 </th></tr></thead>
 <tbody><tr><td>
+
+[\_\_dirname](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/__dirname)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+The absolute path to the module folder, or an empty string if not passed to the constructor.
+
+
+</td></tr>
+<tr><td>
+
+[\_isInteractive](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/_isinteractive)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+boolean
+
+
+</td><td>
+
+The value of [InitTemplateBase.isInteractive](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/isinteractive)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[\_substitutionsVariables?](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/_substitutionsvariables)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+[InitTemplateSubstitutionsVariables](/xpm-lib-ts/docs/api/xpm-lib/interfaces/inittemplatesubstitutionsvariables)
+
+
+</td><td>
+
+_(Optional)_ The value of [InitTemplateBase.substitutionsVariables](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/substitutionsvariables)<!-- -->.
+
+
+</td></tr>
+<tr><td>
 
 [context](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/context)
 
@@ -138,6 +201,8 @@ The Liquid templating engine instance.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
@@ -177,6 +242,8 @@ The logger instance for output and diagnostics.
 
 
 </td><td>
+
+`readonly`
 
 
 </td><td>
@@ -234,20 +301,22 @@ Definitions of all properties supported by this template.
 </td></tr>
 <tr><td>
 
-[substitutionsVariables?](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/substitutionsvariables)
+[substitutionsVariables](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/substitutionsvariables)
 
 
 </td><td>
 
-
-</td><td>
-
-[InitTemplateSubstitutionsVariables](/xpm-lib-ts/docs/api/xpm-lib/interfaces/inittemplatesubstitutionsvariables)
+`readonly`
 
 
 </td><td>
 
-_(Optional)_ The variables to be used for template substitutions.
+[InitTemplateSubstitutionsVariables](/xpm-lib-ts/docs/api/xpm-lib/interfaces/inittemplatesubstitutionsvariables) \| undefined
+
+
+</td><td>
+
+The variables to be used for template substitutions.
 
 
 </td></tr>
@@ -269,6 +338,27 @@ string
 </td><td>
 
 The absolute path to the templates folder.
+
+
+</td></tr>
+<tr><td>
+
+[templatesPath](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/templatespath)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+The former name of `templatesFolderPath`<!-- -->.
 
 
 </td></tr>
@@ -310,6 +400,22 @@ Prompts the user interactively for missing property values.
 </td></tr>
 <tr><td>
 
+[\_checkDestination(destinationPath)](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/_checkdestination)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Refuses to overwrite an existing file.
+
+
+</td></tr>
+<tr><td>
+
 [\_copyFolderRecursively({ sourceFolderPath, destinationFolderPath, }, input)](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/_copyfolderrecursively)
 
 
@@ -321,6 +427,22 @@ Prompts the user interactively for missing property values.
 </td><td>
 
 Recursively copies all contents of a source folder to a destination folder.
+
+
+</td></tr>
+<tr><td>
+
+[\_isMissing(value)](/xpm-lib-ts/docs/api/xpm-lib/classes/inittemplatebase/_ismissing)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Checks whether a property has no value.
 
 
 </td></tr>

@@ -102,6 +102,27 @@ The actions associated with this build configuration.
 </td></tr>
 <tr><td>
 
+[\_activeInitialisations](./xpm-lib.buildconfiguration._activeinitialisations.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+number
+
+
+</td><td>
+
+The number of calls to [BuildConfiguration.initialise()](./xpm-lib.buildconfiguration.initialise.md) in progress.
+
+
+</td></tr>
+<tr><td>
+
 [\_buildFolderRelativePath?](./xpm-lib.buildconfiguration._buildfolderrelativepath.md)
 
 
@@ -123,6 +144,48 @@ _(Optional)_ The resolved build folder relative path.
 </td></tr>
 <tr><td>
 
+[\_dependencies](./xpm-lib.buildconfiguration._dependencies.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+[JsonDependencies](./xpm-lib.jsondependencies.md)
+
+
+</td><td>
+
+The value of [BuildConfiguration.dependencies](./xpm-lib.buildconfiguration.dependencies.md)<!-- -->, assigned only by the library.
+
+
+</td></tr>
+<tr><td>
+
+[\_devDependencies](./xpm-lib.buildconfiguration._devdependencies.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+[JsonDependencies](./xpm-lib.jsondependencies.md)
+
+
+</td><td>
+
+The value of [BuildConfiguration.devDependencies](./xpm-lib.buildconfiguration.devdependencies.md)<!-- -->, assigned only by the library.
+
+
+</td></tr>
+<tr><td>
+
 [\_inheritedNamesSet](./xpm-lib.buildconfiguration._inheritednamesset.md)
 
 
@@ -139,6 +202,27 @@ Set&lt;string&gt;
 </td><td>
 
 Set of inherited configuration names for circular reference detection.
+
+
+</td></tr>
+<tr><td>
+
+[\_inheritsNames](./xpm-lib.buildconfiguration._inheritsnames.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+readonly string\[\]
+
+
+</td><td>
+
+The names of the inherited configurations.
 
 
 </td></tr>
@@ -183,6 +267,50 @@ Logger
 </td><td>
 
 The logger instance for output and diagnostics.
+
+
+</td></tr>
+<tr><td>
+
+[\_matrixParameters?](./xpm-lib.buildconfiguration._matrixparameters.md)
+
+
+</td><td>
+
+`protected`
+
+`readonly`
+
+
+</td><td>
+
+[LiquidSubstitutionsStrings](./xpm-lib.liquidsubstitutionsstrings.md)
+
+
+</td><td>
+
+_(Optional)_ The matrix parameter values for template-generated configurations.
+
+
+</td></tr>
+<tr><td>
+
+[\_properties](./xpm-lib.buildconfiguration._properties.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+[JsonProperties](./xpm-lib.jsonproperties.md)
+
+
+</td><td>
+
+The value of [BuildConfiguration.properties](./xpm-lib.buildconfiguration.properties.md)<!-- -->, assigned only by the library.
 
 
 </td></tr>
@@ -256,10 +384,12 @@ Retrieves the build folder relative path for this configuration.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
-[JsonDependencies](./xpm-lib.jsondependencies.md)
+Readonly&lt;[JsonDependencies](./xpm-lib.jsondependencies.md)<!-- -->&gt;
 
 
 </td><td>
@@ -275,10 +405,12 @@ The resolved dependencies after substitutions.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
-[JsonDependencies](./xpm-lib.jsondependencies.md)
+Readonly&lt;[JsonDependencies](./xpm-lib.jsondependencies.md)<!-- -->&gt;
 
 
 </td><td>
@@ -294,10 +426,12 @@ The resolved development dependencies after substitutions.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
-string\[\]
+readonly string\[\]
 
 
 </td><td>
@@ -334,6 +468,8 @@ Indicates whether the configuration is hidden.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
@@ -353,6 +489,8 @@ Indicates whether this configuration originates from a template.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
@@ -362,29 +500,6 @@ Indicates whether this configuration originates from a template.
 </td><td>
 
 The JSON build configuration content from package metadata.
-
-
-</td></tr>
-<tr><td>
-
-[matrixParameters?](./xpm-lib.buildconfiguration.matrixparameters.md)
-
-
-</td><td>
-
-`protected`
-
-`readonly`
-
-
-</td><td>
-
-[LiquidSubstitutionsStrings](./xpm-lib.liquidsubstitutionsstrings.md)
-
-
-</td><td>
-
-_(Optional)_ The matrix parameter values for template-generated configurations.
 
 
 </td></tr>
@@ -406,6 +521,48 @@ string
 </td><td>
 
 The build configuration name after substitution.
+
+
+</td></tr>
+<tr><td>
+
+[origin](./xpm-lib.buildconfiguration.origin.md)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+readonly string\[\]
+
+
+</td><td>
+
+The JSON path of the definition of the build configuration.
+
+
+</td></tr>
+<tr><td>
+
+[originalName](./xpm-lib.buildconfiguration.originalname.md)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+string
+
+
+</td><td>
+
+The name of the build configuration as written in <code>package.json</code>.
 
 
 </td></tr>
@@ -437,10 +594,12 @@ The parent build configurations collection.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
-[LiquidSubstitutionsStrings](./xpm-lib.liquidsubstitutionsstrings.md)
+Readonly&lt;[JsonProperties](./xpm-lib.jsonproperties.md)<!-- -->&gt;
 
 
 </td><td>
@@ -508,6 +667,38 @@ Computes the build folder relative path for this configuration.
 </td></tr>
 <tr><td>
 
+[\_initialiseInTurn()](./xpm-lib.buildconfiguration._initialiseinturn.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Initialises the configuration, without waiting for the other initialisations of the collection.
+
+
+</td></tr>
+<tr><td>
+
+[\_performInitialisation()](./xpm-lib.buildconfiguration._performinitialisation.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Performs the initialisation.
+
+
+</td></tr>
+<tr><td>
+
 [\_processInherits(localJsonBuildConfiguration)](./xpm-lib.buildconfiguration._processinherits.md)
 
 
@@ -535,6 +726,22 @@ Processes inheritance for a build configuration.
 </td><td>
 
 Performs selective substitution on the inherits field only.
+
+
+</td></tr>
+<tr><td>
+
+[\_substituteStrings({ value, substitutionsVariables, }, input)](./xpm-lib.buildconfiguration._substitutestrings.md)
+
+
+</td><td>
+
+`protected`
+
+
+</td><td>
+
+Performs substitutions on all the strings of a JSON value.
 
 
 </td></tr>

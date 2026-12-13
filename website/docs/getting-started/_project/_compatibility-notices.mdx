@@ -1,17 +1,33 @@
 {/* ------------------------------------------------------------------------ */}
 
-### v4.0.0 (2026-01-??)
+### v6.0 (2026-12-14)
+
+This major release requires Node.js 22.12 or later, exports only the
+documented names, evaluates less external data as Liquid, reports user errors
+with specific classes, and has stricter types and read only members. `xpm init`
+templates no longer overwrite existing files by default. For the full list,
+see the
+[v6.0.0 release post](/blog/2026/12/14/xpm-lib-v6-0-0-released#compatibility-notes).
+
+### v5.0 (2026-02-21)
+
+- `xpm init` templates use the common substitution variables, with the
+  template values in `matrix`.
+- Packages which require an `xpm` older than 0.23.0 keep the values at the
+  top level.
+
+### v4.0 (2026-02-17)
 
 The API was updated following the implementation of template instantiation.
 Only `initialise()` is now asynchronous for actions and build configurations.
 
-### v3.0.0 (2026-01-03)
+### v3.0 (2026-01-03)
 
 The API was significantly extended to use `XpmPackage` and `XpmLiquid*` classes.
 The project was renamed to **xpm-lib**, and support for CommonJS was dropped. 
 The project is now ESM-only.
 
-### v2.0.0 (2024-03-07)
+### v2.0 (2024-03-07)
 
 The project was updated to support both ESM and CommonJS (dual mode).
 

@@ -9,5 +9,10 @@ The variables to be used for template substitutions.
 **Signature:**
 
 ```typescript
-substitutionsVariables?: InitTemplateSubstitutionsVariables;
+get substitutionsVariables(): InitTemplateSubstitutionsVariables | undefined;
 ```
+
+## Remarks
+
+Set by [InitTemplateBase.run()](./xpm-lib.inittemplatebase.run.md)<!-- -->. The member cannot be assigned, but templates may add entries to the object.
+

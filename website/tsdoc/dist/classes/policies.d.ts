@@ -56,7 +56,7 @@ export declare class Policies {
     /**
      * The minimum <b>xpm</b> version used to derive policy flags.
      */
-    minVersion: string;
+    readonly minVersion: string;
     /**
      * Indicates whether npm dependencies are shared across installations.
      *
@@ -70,7 +70,7 @@ export declare class Policies {
      *
      * Set to `true` for packages with minimumXpmRequired \< 0.14.0.
      */
-    shareNpmDependencies: boolean;
+    readonly shareNpmDependencies: boolean;
     /**
      * Indicates whether local `xpacks` folders are non-hierarchical.
      *
@@ -84,7 +84,7 @@ export declare class Policies {
      *
      * Set to `true` for packages with minimumXpmRequired \< 0.16.0.
      */
-    nonHierarchicalLocalXpacksFolder: boolean;
+    readonly nonHierarchicalLocalXpacksFolder: boolean;
     /**
      * Indicates whether dependencies are restricted to string-only notation.
      *
@@ -98,7 +98,7 @@ export declare class Policies {
      *
      * Set to `true` for packages with minimumXpmRequired \< 0.16.0.
      */
-    onlyStringDependencies: boolean;
+    readonly onlyStringDependencies: boolean;
     /**
      * Indicates whether `xpm init` templates accept a single parameter.
      *
@@ -111,7 +111,7 @@ export declare class Policies {
      *
      * Set to `true` for packages with minimumXpmRequired \< 0.22.0.
      */
-    singleParameterXpmInitTemplate: boolean;
+    readonly singleParameterXpmInitTemplate: boolean;
     /**
      * Indicates whether `xpm init` templates expose top-level properties.
      *
@@ -126,7 +126,7 @@ export declare class Policies {
      *
      * Set to `true` for packages with minimumXpmRequired \< 0.23.0.
      */
-    topPropertiesXpmInitTemplate: boolean;
+    readonly topPropertiesXpmInitTemplate: boolean;
     /**
      * Constructs policy flags based on a minimum <b>xpm</b> version.
      *
@@ -137,9 +137,10 @@ export declare class Policies {
      * Evaluation process:
      *
      * <ol>
-     * <li>Validate that <code>minVersion</code> is a valid semver string.</li>
-     * <li>If invalid, retain default values (all flags false = modern
-     * behavior).</li>
+     * <li>If <code>minVersion</code> is not defined or empty, retain the
+     *    default values (all flags false = modern behavior).</li>
+     * <li>Otherwise check that it is a valid semver string, and store the
+     *    normalised version.</li>
      * <li>For each policy, use <code>semver.lt()</code> to check if
      *    <code>minVersion</code> is less than
      *    the threshold version.</li>
@@ -151,10 +152,13 @@ export declare class Policies {
      *
      * This ensures that packages explicitly declaring their minimum version
      * get the behavior that was current at that version, while packages
-     * without a valid minimum version default to the most modern behavior.
+     * without a minimum version default to the most modern behavior.
      *
      * @param minVersion - The minimum <b>xpm</b> version to evaluate.
      * @param log - The logger instance for output and diagnostics.
+     *
+     * @throws {@link ConfigurationError}
+     * If <code>minVersion</code> is not empty and not a valid version.
      */
     constructor({ minVersion, log }: PoliciesConstructorParameters);
 }

@@ -19,7 +19,7 @@ Determines whether a value is a string.
 ## Signature
 
 ```typescript
-export declare function isString(value: unknown): boolean;
+export declare function isString(value: unknown): value is string;
 ```
 
 ## Parameters
@@ -60,7 +60,7 @@ The value to test.
 
 ## Returns
 
-boolean
+value is string
 
 `true` if the value is a string, `false` otherwise.
 

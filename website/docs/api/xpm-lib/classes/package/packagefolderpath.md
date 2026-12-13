@@ -19,7 +19,7 @@ The absolute path to the package folder.
 ## Signature
 
 ```typescript
-packageFolderPath: string;
+readonly packageFolderPath: string;
 ```
 
 ## Remarks

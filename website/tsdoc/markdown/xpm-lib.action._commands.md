@@ -9,7 +9,7 @@ The array of command strings after variable substitution.
 **Signature:**
 
 ```typescript
-protected _commands?: string[];
+protected _commands?: readonly string[];
 ```
 
 ## Remarks

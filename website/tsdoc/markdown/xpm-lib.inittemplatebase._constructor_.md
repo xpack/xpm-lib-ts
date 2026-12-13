@@ -32,7 +32,7 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
-{ context, templatesFolderPath, propertiesDefinitions, process: \_process, options, policies, }
+{ context, templatesFolderPath, templatesPath, \_\_dirname, propertiesDefinitions, process: \_process, options, policies, }
 
 
 </td><td>
@@ -59,4 +59,8 @@ input
 
 </td></tr>
 </tbody></table>
+
+## Exceptions
+
+[ConfigurationError](./xpm-lib.configurationerror.md) If a property definition is invalid.
 

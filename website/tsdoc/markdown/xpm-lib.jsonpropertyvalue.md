@@ -9,5 +9,5 @@ Represents a JSON property value.
 **Signature:**
 
 ```typescript
-export type JsonPropertyValue = any;
+export type JsonPropertyValue = unknown;
 ```

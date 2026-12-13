@@ -75,7 +75,7 @@ A promise that resolves to a map of expanded configuration names to their corres
 
 ## Remarks
 
-This method uses the [TemplateExpander](./xpm-lib.templateexpander.md) to compute the Cartesian product of matrix parameter values and creates a configuration for each combination, substituting matrix values into both the configuration name and content.
+This method uses the `TemplateExpander` to compute the Cartesian product of matrix parameter values and creates a configuration for each combination, substituting matrix values into both the configuration name and content.
 
 Processing steps:
 

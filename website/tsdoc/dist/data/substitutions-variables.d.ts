@@ -1,3 +1,4 @@
+import type { JsonProperties, JsonXpmPackage } from '../types/json.js';
 import * as os from 'node:os';
 /**
  * Represents a map of substitution values used by Liquid templates.
@@ -65,8 +66,10 @@ export type LiquidSubstitutionsStrings = Record<string, string | string[]>;
  * </li>
  * </ul>
  *
- * This ensures templates have access to appropriate
- * context without exposing unrelated data.
+ * The templates are not isolated from the host: <code>env</code> gives them
+ * all the environment variables, including any secrets stored there. Review
+ * the packages and the init templates from untrusted sources before using
+ * them.
  */
 export interface LiquidSubstitutionsVariables {
     /**
@@ -76,6 +79,10 @@ export interface LiquidSubstitutionsVariables {
      * Provides access to all environment variables via `env.VARIABLE_NAME`
      * in templates. Common uses include accessing `PATH`, `HOME`, `USER`, or
      * custom variables set by build scripts.
+     *
+     * The variables are not filtered, so a template can also read tokens,
+     * passwords, and other secrets stored in them, and write them to commands
+     * or generated files.
      *
      * See {@link https://nodejs.org/dist/latest-v16.x/docs/api/process.html#process_process_env | Node.js process.env documentation}
      */
@@ -247,7 +254,7 @@ export interface LiquidSubstitutionsVariables {
      *
      * Undefined when processing templates outside of a package context.
      */
-    package?: any;
+    package?: JsonXpmPackage;
     /**
      * The build configuration exposed to Liquid templates.
      *
@@ -271,7 +278,7 @@ export interface LiquidSubstitutionsVariables {
      */
     configuration?: {
         name: string;
-        [key: string]: any;
+        [key: string]: unknown;
     };
     /**
      * The properties map used for substitutions.
@@ -288,7 +295,7 @@ export interface LiquidSubstitutionsVariables {
      *
      * Access via `{{ properties.key }}` in templates.
      */
-    properties: LiquidSubstitutionsStrings;
+    properties: JsonProperties;
     /**
      * Optional matrix parameters used for template expansion.
      *
@@ -330,4 +337,20 @@ export interface LiquidSubstitutionsVariables {
  * than mutated, preserving the original snapshot.
  */
 export declare const liquidSubstitutionsVariablesBase: LiquidSubstitutionsVariables;
+/**
+ * Creates the substitution variables of one instance.
+ *
+ * @remarks
+ * The base variables are shared by the whole application, so each user needs
+ * its own copy, otherwise a value written by one is visible to all the
+ * others. Use it instead of spreading
+ * {@link liquidSubstitutionsVariablesBase}.
+ *
+ * The <code>env</code> property is not copied, it remains
+ * <code>process.env</code>, which ignores the case of the names on Windows,
+ * unlike a copy of it.
+ *
+ * @returns A copy of the base variables.
+ */
+export declare function createSubstitutionsVariables(): LiquidSubstitutionsVariables;
 //# sourceMappingURL=substitutions-variables.d.ts.map

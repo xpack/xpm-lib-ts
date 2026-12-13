@@ -35,26 +35,27 @@
  *
  * @packageDocumentation
  */
-export * from './functions/chmod-recursively.js';
-export * from './functions/filter-paths.js';
-export * from './functions/is-something.js';
-export * from './functions/matrix-expander.js';
-export * from './functions/perform-substitutions.js';
-export * from './functions/utils.js';
-export * from './classes/errors.js';
-export * from './classes/init-template-base.js';
-export * from './classes/actions.js';
-export * from './classes/build-configurations.js';
-export * from './classes/combinations-generator.js';
-export * from './classes/liquid-drop.js';
-export * from './classes/liquid-engine.js';
-export * from './classes/data-model.js';
-export * from './classes/package.js';
-export * from './classes/platform-detector.js';
-export * from './classes/policies.js';
-export * from './classes/template-expander.js';
-export * from './data/substitutions-variables.js';
-export * from './types/json.js';
-export * from './types/xpm-init-template.js';
-export * from './types/xpm.js';
+export { chmodRecursively } from './functions/chmod-recursively.js';
+export { isObject, isString } from './functions/is-something.js';
+export { ConfigurationError, InputError, JsonSyntaxError, OutputError, PrerequisitesError, TemplateError, } from './classes/errors.js';
+export { InitTemplateBase } from './classes/init-template-base.js';
+export type { InitTemplateConstructorParameters } from './classes/init-template-base.js';
+export { Action, Actions } from './classes/actions.js';
+export type { ActionConstructorParameters, ActionsConstructorParameters, } from './classes/actions.js';
+export { BuildConfiguration, BuildConfigurations, } from './classes/build-configurations.js';
+export type { BuildConfigurationConstructorParameters, BuildConfigurationsConstructorParameters, } from './classes/build-configurations.js';
+export { LiquidEngine } from './classes/liquid-engine.js';
+export { DataModel } from './classes/data-model.js';
+export type { DataModelConstructorParameters } from './classes/data-model.js';
+export { Package } from './classes/package.js';
+export type { PackageConstructorParameters } from './classes/package.js';
+export { PlatformDetector } from './classes/platform-detector.js';
+export type { PlatformInfo, PlatformInfoOptions, } from './classes/platform-detector.js';
+export { Policies } from './classes/policies.js';
+export type { PoliciesConstructorParameters } from './classes/policies.js';
+export { getPlatformKey } from './functions/utils.js';
+export type { LiquidSubstitutionsStrings, LiquidSubstitutionsVariables, } from './data/substitutions-variables.js';
+export type { JsonAction, JsonActionContent, JsonActionTemplate, JsonActions, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonBuildConfigurationInherits, JsonBuildConfigurationTemplate, JsonBuildConfigurations, JsonDependencies, JsonDependenciesContent, JsonDependencyExtended, JsonNpmPackage, JsonPackageSpecifier, JsonProperties, JsonPropertyValue, JsonScripts, JsonTemplateMatrix, JsonTemplateMatrixContent, JsonXpack, JsonXpmBinaries, JsonXpmBinariesPlatforms, JsonXpmPackage, JsonXpmPlatformFile, } from './types/json.js';
+export type { InitTemplateItemValue, InitTemplateItems, InitTemplatePlatform, InitTemplatePropertiesDefinition, InitTemplatePropertiesDefinitions, InitTemplateSubstitutionsVariables, InitTemplateType, } from './types/xpm-init-template.js';
+export type { ActionCommands, Config, Context } from './types/xpm.js';
 //# sourceMappingURL=index.d.ts.map

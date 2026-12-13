@@ -34,7 +34,7 @@ Variables are inherited and extended through the hierarchy:
 
 <ul> <li>package actions use package properties</li> <li>configuration actions use:  <ul>  <li>package actions</li>  <li>actions inherited from parent configurations, recursively,  in order of inheritance</li>  <li>configuration properties</li>  </ul> </li> </ul>
 
-This ensures templates have access to appropriate context without exposing unrelated data.
+The templates are not isolated from the host: <code>env</code> gives them all the environment variables, including any secrets stored there. Review the packages and the init templates from untrusted sources before using them.
 
 ## Properties
 
@@ -69,7 +69,7 @@ Description
 
 </td><td>
 
-{ name: string; \[key: string\]: any; }
+{ name: string; \[key: string\]: unknown; }
 
 
 </td><td>
@@ -145,7 +145,7 @@ Operating system information from Node.js os module.
 
 </td><td>
 
-any
+[JsonXpmPackage](/xpm-lib-ts/docs/api/xpm-lib/interfaces/jsonxpmpackage)
 
 
 </td><td>
@@ -183,7 +183,7 @@ Path separators and delimiters from Node.js path module.
 
 </td><td>
 
-[LiquidSubstitutionsStrings](/xpm-lib-ts/docs/api/xpm-lib/typealiases/liquidsubstitutionsstrings)
+[JsonProperties](/xpm-lib-ts/docs/api/xpm-lib/typealiases/jsonproperties)
 
 
 </td><td>

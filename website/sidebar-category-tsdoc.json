@@ -70,9 +70,27 @@
                 },
                 {
                   "type": "doc",
+                  "label": "matrixParameters",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/action/matrixparameters"
+                },
+                {
+                  "type": "doc",
                   "label": "name",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/action/name"
+                },
+                {
+                  "type": "doc",
+                  "label": "origin",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/action/origin"
+                },
+                {
+                  "type": "doc",
+                  "label": "originalName",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/action/originalname"
                 },
                 {
                   "type": "doc",
@@ -82,15 +100,21 @@
                 },
                 {
                   "type": "doc",
-                  "label": "(constructor)",
+                  "label": "_validateJsonAction()",
                   "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/action/$_constructor_$"
+                  "id": "api/xpm-lib/classes/action/$_validatejsonaction$"
                 },
                 {
                   "type": "doc",
                   "label": "initialise()",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/action/initialise"
+                },
+                {
+                  "type": "doc",
+                  "label": "(constructor)",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/action/$_constructor_$"
                 }
               ]
             },
@@ -133,6 +157,12 @@
                   "label": "_namesSet",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/actions/$_namesset$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_pendingInitialisation",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/actions/$_pendinginitialisation$"
                 },
                 {
                   "type": "doc",
@@ -190,9 +220,27 @@
                 },
                 {
                   "type": "doc",
+                  "label": "_getOrigin()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/actions/$_getorigin$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_performInitialisation()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/actions/$_performinitialisation$"
+                },
+                {
+                  "type": "doc",
                   "label": "_processTemplate()",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/actions/$_processtemplate$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_substituteName()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/actions/$_substitutename$"
                 },
                 {
                   "type": "doc",
@@ -238,15 +286,39 @@
                 },
                 {
                   "type": "doc",
+                  "label": "_activeInitialisations",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_activeinitialisations$"
+                },
+                {
+                  "type": "doc",
                   "label": "_buildFolderRelativePath",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfiguration/$_buildfolderrelativepath$"
                 },
                 {
                   "type": "doc",
+                  "label": "_dependencies",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_dependencies$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_devDependencies",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_devdependencies$"
+                },
+                {
+                  "type": "doc",
                   "label": "_inheritedNamesSet",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfiguration/$_inheritednamesset$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_inheritsNames",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_inheritsnames$"
                 },
                 {
                   "type": "doc",
@@ -259,6 +331,18 @@
                   "label": "_log",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfiguration/$_log$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_matrixParameters",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_matrixparameters$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_properties",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_properties$"
                 },
                 {
                   "type": "doc",
@@ -316,15 +400,21 @@
                 },
                 {
                   "type": "doc",
-                  "label": "matrixParameters",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/buildconfiguration/matrixparameters"
-                },
-                {
-                  "type": "doc",
                   "label": "name",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfiguration/name"
+                },
+                {
+                  "type": "doc",
+                  "label": "origin",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/origin"
+                },
+                {
+                  "type": "doc",
+                  "label": "originalName",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/originalname"
                 },
                 {
                   "type": "doc",
@@ -352,6 +442,18 @@
                 },
                 {
                   "type": "doc",
+                  "label": "_initialiseInTurn()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_initialiseinturn$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_performInitialisation()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_performinitialisation$"
+                },
+                {
+                  "type": "doc",
                   "label": "_processInherits()",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfiguration/$_processinherits$"
@@ -361,6 +463,12 @@
                   "label": "_substituteInherits()",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfiguration/$_substituteinherits$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_substituteStrings()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfiguration/$_substitutestrings$"
                 },
                 {
                   "type": "doc",
@@ -424,6 +532,12 @@
                 },
                 {
                   "type": "doc",
+                  "label": "_pendingInitialisation",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfigurations/$_pendinginitialisation$"
+                },
+                {
+                  "type": "doc",
                   "label": "engine",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfigurations/engine"
@@ -469,6 +583,12 @@
                   "label": "_expandTemplateBuildConfigurations()",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfigurations/$_expandtemplatebuildconfigurations$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_performInitialisation()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/buildconfigurations/$_performinitialisation$"
                 },
                 {
                   "type": "doc",
@@ -523,60 +643,6 @@
                   "label": "(constructor)",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/buildconfigurations/$_constructor_$"
-                }
-              ]
-            },
-            {
-              "type": "category",
-              "label": "CombinationsGenerator",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/classes/combinationsgenerator/combinationsgenerator"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "_generateRecursively()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/$_generaterecursively$"
-                },
-                {
-                  "type": "doc",
-                  "label": "generate()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/generate"
-                },
-                {
-                  "type": "doc",
-                  "label": "_log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/$_log$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_matrixKeys",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/$_matrixkeys$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_matrixValues",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/$_matrixvalues$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_maxCombinations",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/$_maxcombinations$"
-                },
-                {
-                  "type": "doc",
-                  "label": "(constructor)",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/combinationsgenerator/$_constructor_$"
                 }
               ]
             },
@@ -657,69 +723,21 @@
               "items": [
                 {
                   "type": "doc",
-                  "label": "_askForMoreValues()",
+                  "label": "__dirname",
                   "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/$_askformorevalues$"
+                  "id": "api/xpm-lib/classes/inittemplatebase/$__dirname$"
                 },
                 {
                   "type": "doc",
-                  "label": "_copyFolderRecursively()",
+                  "label": "_isInteractive",
                   "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/$_copyfolderrecursively$"
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_isinteractive$"
                 },
                 {
                   "type": "doc",
-                  "label": "_validatePropertiesDefinitions()",
+                  "label": "_substitutionsVariables",
                   "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/$_validatepropertiesdefinitions$"
-                },
-                {
-                  "type": "doc",
-                  "label": "copyFile()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/copyfile"
-                },
-                {
-                  "type": "doc",
-                  "label": "copyFolder()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/copyfolder"
-                },
-                {
-                  "type": "doc",
-                  "label": "generate()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/generate"
-                },
-                {
-                  "type": "doc",
-                  "label": "isPlatformSupported()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/isplatformsupported"
-                },
-                {
-                  "type": "doc",
-                  "label": "render()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/render"
-                },
-                {
-                  "type": "doc",
-                  "label": "run()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/run"
-                },
-                {
-                  "type": "doc",
-                  "label": "validatePropertyValue()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/validatepropertyvalue"
-                },
-                {
-                  "type": "doc",
-                  "label": "(constructor)",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/inittemplatebase/$_constructor_$"
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_substitutionsvariables$"
                 },
                 {
                   "type": "doc",
@@ -774,6 +792,90 @@
                   "label": "templatesFolderPath",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/inittemplatebase/templatesfolderpath"
+                },
+                {
+                  "type": "doc",
+                  "label": "templatesPath",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/templatespath"
+                },
+                {
+                  "type": "doc",
+                  "label": "_askForMoreValues()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_askformorevalues$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_checkDestination()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_checkdestination$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_copyFolderRecursively()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_copyfolderrecursively$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_isMissing()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_ismissing$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_validatePropertiesDefinitions()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_validatepropertiesdefinitions$"
+                },
+                {
+                  "type": "doc",
+                  "label": "copyFile()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/copyfile"
+                },
+                {
+                  "type": "doc",
+                  "label": "copyFolder()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/copyfolder"
+                },
+                {
+                  "type": "doc",
+                  "label": "generate()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/generate"
+                },
+                {
+                  "type": "doc",
+                  "label": "isPlatformSupported()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/isplatformsupported"
+                },
+                {
+                  "type": "doc",
+                  "label": "render()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/render"
+                },
+                {
+                  "type": "doc",
+                  "label": "run()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/run"
+                },
+                {
+                  "type": "doc",
+                  "label": "validatePropertyValue()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/validatepropertyvalue"
+                },
+                {
+                  "type": "doc",
+                  "label": "(constructor)",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/inittemplatebase/$_constructor_$"
                 }
               ]
             },
@@ -811,93 +913,21 @@
               "items": [
                 {
                   "type": "doc",
+                  "label": "_registerJsonFilters()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/liquidengine/$_registerjsonfilters$"
+                },
+                {
+                  "type": "doc",
+                  "label": "_registerRawTag()",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/classes/liquidengine/$_registerrawtag$"
+                },
+                {
+                  "type": "doc",
                   "label": "(constructor)",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/classes/liquidengine/$_constructor_$"
-                }
-              ]
-            },
-            {
-              "type": "category",
-              "label": "LiquidMatrixDrop",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/classes/liquidmatrixdrop/liquidmatrixdrop"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "_engine",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidmatrixdrop/$_engine$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidmatrixdrop/$_log$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_matrix",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidmatrixdrop/$_matrix$"
-                },
-                {
-                  "type": "doc",
-                  "label": "(constructor)",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidmatrixdrop/$_constructor_$"
-                },
-                {
-                  "type": "doc",
-                  "label": "liquidMethodMissing()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidmatrixdrop/liquidmethodmissing"
-                }
-              ]
-            },
-            {
-              "type": "category",
-              "label": "LiquidPropertiesDrop",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/classes/liquidpropertiesdrop/liquidpropertiesdrop"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "_engine",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidpropertiesdrop/$_engine$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidpropertiesdrop/$_log$"
-                },
-                {
-                  "type": "doc",
-                  "label": "_properties",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidpropertiesdrop/$_properties$"
-                },
-                {
-                  "type": "doc",
-                  "label": "(constructor)",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidpropertiesdrop/$_constructor_$"
-                },
-                {
-                  "type": "doc",
-                  "label": "liquidMethodMissing()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/liquidpropertiesdrop/liquidmethodmissing"
                 }
               ]
             },
@@ -1125,54 +1155,6 @@
               "className": "tsdocEllipsis",
               "collapsed": true,
               "items": []
-            },
-            {
-              "type": "category",
-              "label": "TemplateExpander",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/classes/templateexpander/templateexpander"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "_expandName()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/templateexpander/$_expandname$"
-                },
-                {
-                  "type": "doc",
-                  "label": "expandTemplate()",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/templateexpander/expandtemplate"
-                },
-                {
-                  "type": "doc",
-                  "label": "(constructor)",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/templateexpander/$_constructor_$"
-                },
-                {
-                  "type": "doc",
-                  "label": "engine",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/templateexpander/engine"
-                },
-                {
-                  "type": "doc",
-                  "label": "log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/templateexpander/log"
-                },
-                {
-                  "type": "doc",
-                  "label": "substitutionsVariables",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/classes/templateexpander/substitutionsvariables"
-                }
-              ]
             }
           ]
         },
@@ -1236,17 +1218,6 @@
               "link": {
                 "type": "doc",
                 "id": "api/xpm-lib/typealiases/inittemplatetype/inittemplatetype"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "InstanceFactoryCallback",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/typealiases/instancefactorycallback/instancefactorycallback"
               },
               "className": "tsdocEllipsis",
               "collapsed": true,
@@ -1416,17 +1387,6 @@
               "className": "tsdocEllipsis",
               "collapsed": true,
               "items": []
-            },
-            {
-              "type": "category",
-              "label": "MatrixCombination",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/typealiases/matrixcombination/matrixcombination"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
             }
           ]
         },
@@ -1467,6 +1427,12 @@
                   "label": "matrixParameters",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/interfaces/actionconstructorparameters/matrixparameters"
+                },
+                {
+                  "type": "doc",
+                  "label": "origin",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/interfaces/actionconstructorparameters/origin"
                 },
                 {
                   "type": "doc",
@@ -1604,42 +1570,6 @@
             },
             {
               "type": "category",
-              "label": "CombinationsGeneratorConstructorParameters",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/interfaces/combinationsgeneratorconstructorparameters/combinationsgeneratorconstructorparameters"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/combinationsgeneratorconstructorparameters/log"
-                },
-                {
-                  "type": "doc",
-                  "label": "matrixKeys",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/combinationsgeneratorconstructorparameters/matrixkeys"
-                },
-                {
-                  "type": "doc",
-                  "label": "matrixValues",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/combinationsgeneratorconstructorparameters/matrixvalues"
-                },
-                {
-                  "type": "doc",
-                  "label": "maxCombinations",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/combinationsgeneratorconstructorparameters/maxcombinations"
-                }
-              ]
-            },
-            {
-              "type": "category",
               "label": "Config",
               "link": {
                 "type": "doc",
@@ -1746,6 +1676,12 @@
               "items": [
                 {
                   "type": "doc",
+                  "label": "__dirname",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/interfaces/inittemplateconstructorparameters/$__dirname$"
+                },
+                {
+                  "type": "doc",
                   "label": "context",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/interfaces/inittemplateconstructorparameters/context"
@@ -1779,6 +1715,12 @@
                   "label": "templatesFolderPath",
                   "className": "tsdocEllipsis",
                   "id": "api/xpm-lib/interfaces/inittemplateconstructorparameters/templatesfolderpath"
+                },
+                {
+                  "type": "doc",
+                  "label": "templatesPath",
+                  "className": "tsdocEllipsis",
+                  "id": "api/xpm-lib/interfaces/inittemplateconstructorparameters/templatespath"
                 }
               ]
             },
@@ -2246,66 +2188,6 @@
             },
             {
               "type": "category",
-              "label": "LiquidMatrixDropConstructorParameters",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/interfaces/liquidmatrixdropconstructorparameters/liquidmatrixdropconstructorparameters"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "engine",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/liquidmatrixdropconstructorparameters/engine"
-                },
-                {
-                  "type": "doc",
-                  "label": "log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/liquidmatrixdropconstructorparameters/log"
-                },
-                {
-                  "type": "doc",
-                  "label": "matrix",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/liquidmatrixdropconstructorparameters/matrix"
-                }
-              ]
-            },
-            {
-              "type": "category",
-              "label": "LiquidPropertiesDropConstructorParameters",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/interfaces/liquidpropertiesdropconstructorparameters/liquidpropertiesdropconstructorparameters"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "engine",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/liquidpropertiesdropconstructorparameters/engine"
-                },
-                {
-                  "type": "doc",
-                  "label": "log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/liquidpropertiesdropconstructorparameters/log"
-                },
-                {
-                  "type": "doc",
-                  "label": "properties",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/liquidpropertiesdropconstructorparameters/properties"
-                }
-              ]
-            },
-            {
-              "type": "category",
               "label": "LiquidSubstitutionsVariables",
               "link": {
                 "type": "doc",
@@ -2447,105 +2329,6 @@
                   "id": "api/xpm-lib/interfaces/policiesconstructorparameters/minversion"
                 }
               ]
-            },
-            {
-              "type": "category",
-              "label": "ProcessedMatrix",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/interfaces/processedmatrix/processedmatrix"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "matrixKeys",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/processedmatrix/matrixkeys"
-                },
-                {
-                  "type": "doc",
-                  "label": "matrixValues",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/processedmatrix/matrixvalues"
-                }
-              ]
-            },
-            {
-              "type": "category",
-              "label": "TemplateExpanderConstructorParameters",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/interfaces/templateexpanderconstructorparameters/templateexpanderconstructorparameters"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": [
-                {
-                  "type": "doc",
-                  "label": "engine",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/templateexpanderconstructorparameters/engine"
-                },
-                {
-                  "type": "doc",
-                  "label": "log",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/templateexpanderconstructorparameters/log"
-                },
-                {
-                  "type": "doc",
-                  "label": "substitutionsVariables",
-                  "className": "tsdocEllipsis",
-                  "id": "api/xpm-lib/interfaces/templateexpanderconstructorparameters/substitutionsvariables"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "category",
-          "label": "Variables",
-          "link": {
-            "type": "doc",
-            "id": "api/xpm-lib/variables/index"
-          },
-          "className": "tsdocEllipsis",
-          "collapsed": true,
-          "items": [
-            {
-              "type": "category",
-              "label": "buildFolderRelativePathPropertyName",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/variables/buildfolderrelativepathpropertyname/buildfolderrelativepathpropertyname"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "COMBINATIONS_GENERATOR_MAX_COMBINATIONS_LIMIT",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/variables/combinations_generator_max_combinations_limit/combinations_generator_max_combinations_limit"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "liquidSubstitutionsVariablesBase",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/variables/liquidsubstitutionsvariablesbase/liquidsubstitutionsvariablesbase"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
             }
           ]
         },
@@ -2572,120 +2355,10 @@
             },
             {
               "type": "category",
-              "label": "filterPath()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/filterpath/filterpath"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "filterPosixPath()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/filterposixpath/filterposixpath"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "filterWin32Path()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/filterwin32path/filterwin32path"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "getErrorMessage()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/geterrormessage/geterrormessage"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
               "label": "getPlatformKey()",
               "link": {
                 "type": "doc",
                 "id": "api/xpm-lib/functions/getplatformkey/getplatformkey"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "hasLiquidSyntax()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/hasliquidsyntax/hasliquidsyntax"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "isBoolean()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/isboolean/isboolean"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "isJsonArray()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/isjsonarray/isjsonarray"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "isJsonObject()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/isjsonobject/isjsonobject"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "isNonEmptyJsonObject()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/isnonemptyjsonobject/isnonemptyjsonobject"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "isNumber()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/isnumber/isnumber"
               },
               "className": "tsdocEllipsis",
               "collapsed": true,
@@ -2704,43 +2377,10 @@
             },
             {
               "type": "category",
-              "label": "isPrimitive()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/isprimitive/isprimitive"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
               "label": "isString()",
               "link": {
                 "type": "doc",
                 "id": "api/xpm-lib/functions/isstring/isstring"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "performSubstitutions()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/performsubstitutions/performsubstitutions"
-              },
-              "className": "tsdocEllipsis",
-              "collapsed": true,
-              "items": []
-            },
-            {
-              "type": "category",
-              "label": "processMatrixForExpansion()",
-              "link": {
-                "type": "doc",
-                "id": "api/xpm-lib/functions/processmatrixforexpansion/processmatrixforexpansion"
               },
               "className": "tsdocEllipsis",
               "collapsed": true,

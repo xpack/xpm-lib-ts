@@ -1,7 +1,7 @@
 import { Logger } from '@xpack/logger';
 import { LiquidEngine } from './liquid-engine.js';
 import { LiquidSubstitutionsVariables, LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
-import { JsonBuildConfigurations, JsonBuildConfigurationTemplate, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonDependencies } from '../types/json.js';
+import { JsonBuildConfigurations, JsonBuildConfigurationTemplate, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonDependencies, JsonProperties } from '../types/json.js';
 import { Actions, Action } from './actions.js';
 /**
  * Configuration parameters for constructing a build configurations collection.
@@ -257,7 +257,11 @@ export declare class BuildConfigurations {
      * `Array.from(map.keys())` on every access whilst still
      * providing a clean getter interface.
      */
-    protected _names: string[];
+    protected _names: readonly string[];
+    /**
+     * The initialisation in progress, if any.
+     */
+    protected _pendingInitialisation: Promise<boolean> | undefined;
     /**
      * Constructs a build configurations collection.
      *
@@ -317,6 +321,15 @@ export declare class BuildConfigurations {
      */
     initialise(): Promise<boolean>;
     /**
+     * Performs the initialisation.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If duplicate names are detected or template expansion fails.
+     */
+    protected _performInitialisation(): Promise<boolean>;
+    /**
      * The number of build configurations in the collection.
      *
      * @remarks
@@ -349,7 +362,7 @@ export declare class BuildConfigurations {
      *
      * @returns An array of build configuration names.
      */
-    get names(): string[];
+    get names(): readonly string[];
     /**
      * Retrieves the JSON configuration name for a build configuration.
      *
@@ -491,7 +504,7 @@ export declare class BuildConfigurations {
      * Expands a template build configuration into multiple configurations.
      *
      * @remarks
-     * This method uses the {@link TemplateExpander} to compute the Cartesian
+     * This method uses the `TemplateExpander` to compute the Cartesian
      * product of matrix parameter values and creates a configuration for each
      * combination, substituting matrix values into both the configuration name
      * and content.
@@ -655,6 +668,10 @@ export declare class BuildConfiguration {
      */
     readonly parentBuildConfigurations: BuildConfigurations;
     /**
+     * The names of the inherited configurations.
+     */
+    protected _inheritsNames: readonly string[];
+    /**
      * The list of inherited configuration names.
      *
      * @remarks
@@ -678,7 +695,7 @@ export declare class BuildConfiguration {
      *    ones, and local properties override all inherited ones.</li>
      * </ol>
      */
-    inheritsNames: string[];
+    get inheritsNames(): readonly string[];
     /**
      * Indicates whether the configuration is hidden.
      *
@@ -730,7 +747,7 @@ export declare class BuildConfiguration {
      * commonly used for compiler flags, toolchain paths, optimization
      * settings, and build-specific configuration values.
      */
-    properties: LiquidSubstitutionsStrings;
+    get properties(): Readonly<JsonProperties>;
     /**
      * The resolved dependencies after substitutions.
      *
@@ -755,7 +772,7 @@ export declare class BuildConfiguration {
      * ranges or package selection based on matrix parameters, platform
      * detection, or configuration properties.
      */
-    dependencies: JsonDependencies;
+    get dependencies(): Readonly<JsonDependencies>;
     /**
      * The resolved development dependencies after substitutions.
      *
@@ -780,7 +797,7 @@ export declare class BuildConfiguration {
      * specific to certain configurations (e.g., debug builds might include
      * additional analysis tools).
      */
-    devDependencies: JsonDependencies;
+    get devDependencies(): Readonly<JsonDependencies>;
     /**
      * The JSON build configuration content from package metadata.
      *
@@ -804,7 +821,7 @@ export declare class BuildConfiguration {
      * This immutable storage ensures configurations can be safely referenced
      * during inheritance resolution without side effects.
      */
-    jsonBuildConfiguration: JsonBuildConfigurationContent;
+    readonly jsonBuildConfiguration: JsonBuildConfigurationContent;
     /**
      * Indicates whether this configuration originates from a template.
      *
@@ -836,7 +853,22 @@ export declare class BuildConfiguration {
      * Set to `true` when `templateBuildConfigurationName` is defined,
      * indicating the configuration was generated from a template expansion.
      */
-    isTemplate: boolean;
+    readonly isTemplate: boolean;
+    /**
+     * The value of {@link BuildConfiguration.properties}, assigned only by
+     * the library.
+     */
+    protected _properties: JsonProperties;
+    /**
+     * The value of {@link BuildConfiguration.dependencies}, assigned only by
+     * the library.
+     */
+    protected _dependencies: JsonDependencies;
+    /**
+     * The value of {@link BuildConfiguration.devDependencies}, assigned only by
+     * the library.
+     */
+    protected _devDependencies: JsonDependencies;
     /**
      * The logger instance for output and diagnostics.
      *
@@ -906,7 +938,7 @@ export declare class BuildConfiguration {
      * Example: A template `release-{{ matrix.arch }}` with matrix parameters
      * `{ arch: 'x64' }` becomes the concrete configuration `release-x64`.
      */
-    protected readonly matrixParameters?: LiquidSubstitutionsStrings;
+    protected readonly _matrixParameters?: LiquidSubstitutionsStrings;
     /**
      * The actions associated with this build configuration.
      *
@@ -983,6 +1015,14 @@ export declare class BuildConfiguration {
      */
     protected _inheritedNamesSet: Set<string>;
     /**
+     * The number of calls to {@link BuildConfiguration.initialise} in
+     * progress.
+     *
+     * @remarks
+     * Re-entrant calls happen when the inheritance has a cycle.
+     */
+    protected _activeInitialisations: number;
+    /**
      * Flag indicating whether the configuration has been initialised.
      *
      * @remarks
@@ -1007,6 +1047,24 @@ export declare class BuildConfiguration {
      * but should only process their inheritance chain once.
      */
     protected _isInitialised: boolean;
+    /**
+     * The name of the build configuration as written in
+     * <code>package.json</code>.
+     *
+     * @remarks
+     * Useful to identify the definition of a configuration. For a
+     * configuration generated from a template it is the name of the template,
+     * otherwise it is the same as <code>name</code>.
+     */
+    readonly originalName: string;
+    /**
+     * The JSON path of the definition of the build configuration.
+     *
+     * @remarks
+     * Useful to show the definition in <code>package.json</code>. For a
+     * configuration generated from a template, it is the path of the template.
+     */
+    readonly origin: readonly string[];
     /**
      * Constructs a build configuration instance.
      *
@@ -1072,6 +1130,29 @@ export declare class BuildConfiguration {
      */
     initialise(): Promise<boolean>;
     /**
+     * Initialises the configuration, without waiting for the other
+     * initialisations of the collection.
+     *
+     * @remarks
+     * Called by <code>initialise()</code>, when its turn comes, and for the
+     * inherited configurations.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If the inheritance or a substitution fails.
+     */
+    protected _initialiseInTurn(): Promise<boolean>;
+    /**
+     * Performs the initialisation.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If the inheritance or a substitution fails.
+     */
+    protected _performInitialisation(): Promise<boolean>;
+    /**
      * Retrieves the actions collection for this build configuration.
      *
      * @returns The actions collection.
@@ -1081,6 +1162,9 @@ export declare class BuildConfiguration {
      * Retrieves the build folder relative path for this configuration.
      *
      * @returns The build folder relative path.
+     *
+     * @throws {@link ConfigurationError}
+     * If the configuration is hidden, so it has no build folder.
      */
     get buildFolderRelativePath(): string;
     /**
@@ -1134,12 +1218,12 @@ export declare class BuildConfiguration {
      * <li>Extract the <code>inherits</code> (or deprecated
      *    <code>inherit</code>) field from the
      *    configuration.</li>
-     * <li>Stringify the inherits field and check for template syntax
+     * <li>Check the inherits field for template syntax
      *    (<code>\{\{</code> or <code>\{%</code>).</li>
      * <li>If templates are found:
      *   <ul>
-     *   <li>Perform Liquid substitutions with current variable context.</li>
-     *   <li>Parse the substituted JSON string back into an object.</li>
+     *   <li>Perform Liquid substitutions on each string, with the current
+     *      variable context.</li>
      *   <li>Return a new configuration object with the substituted inherits
      *      field and all other fields unchanged.</li>
      *   </ul>
@@ -1160,6 +1244,28 @@ export declare class BuildConfiguration {
      * If Liquid template substitution fails on the inherits field.
      */
     protected _substituteInherits(): Promise<JsonBuildConfigurationContent>;
+    /**
+     * Performs substitutions on all the strings of a JSON value.
+     *
+     * @remarks
+     * Substituting the strings one by one, instead of the JSON text, keeps
+     * backslashes and quotes in the substituted values unchanged.
+     *
+     * The property names are substituted too. An array of strings with Liquid
+     * tags is substituted as a block of lines, since a tag may span several
+     * elements; the result is split again into lines.
+     *
+     * @param value - The JSON value.
+     * @param substitutionsVariables - The variables available to Liquid.
+     * @returns A promise that resolves to a substituted copy of the value.
+     *
+     * @throws {@link TemplateError}
+     * If a substitution fails.
+     */
+    protected _substituteStrings({ value, substitutionsVariables, }: {
+        value: unknown;
+        substitutionsVariables: LiquidSubstitutionsVariables;
+    }): Promise<unknown>;
     /**
      * Parses the inherits field from JSON configuration.
      *

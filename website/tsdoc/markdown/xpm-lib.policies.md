@@ -90,6 +90,8 @@ Description
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
@@ -108,6 +110,8 @@ The minimum <b>xpm</b> version used to derive policy flags.
 
 
 </td><td>
+
+`readonly`
 
 
 </td><td>
@@ -128,6 +132,8 @@ Indicates whether local `xpacks` folders are non-hierarchical.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
@@ -146,6 +152,8 @@ Indicates whether dependencies are restricted to string-only notation.
 
 
 </td><td>
+
+`readonly`
 
 
 </td><td>
@@ -166,6 +174,8 @@ Indicates whether npm dependencies are shared across installations.
 
 </td><td>
 
+`readonly`
+
 
 </td><td>
 
@@ -184,6 +194,8 @@ Indicates whether `xpm init` templates accept a single parameter.
 
 
 </td><td>
+
+`readonly`
 
 
 </td><td>

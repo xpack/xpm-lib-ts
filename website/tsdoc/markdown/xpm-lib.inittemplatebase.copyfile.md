@@ -69,7 +69,15 @@ Promise&lt;void&gt;
 
 A promise that resolves when the file has been copied.
 
+## Exceptions
+
+[OutputError](./xpm-lib.outputerror.md) If the destination file exists.
+
 ## Remarks
 
 This method resolves the source file path relative to the templates folder and copies it to the destination, creating any necessary parent directories. The file is copied without modifications, preserving its content and structure. Use [InitTemplateBase.render()](./xpm-lib.inittemplatebase.render.md) instead if variable substitution is needed.
+
+A relative <code>destinationFilePath</code> is resolved against <code>config.cwd</code>, the folder of the project.
+
+An existing file is not overwritten, unless <code>config.doForce</code> is set; the files generated before the failure are not removed. With <code>config.isDryRun</code>, nothing is written.
 

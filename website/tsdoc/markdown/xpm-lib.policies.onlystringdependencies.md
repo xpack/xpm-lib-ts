@@ -9,7 +9,7 @@ Indicates whether dependencies are restricted to string-only notation.
 **Signature:**
 
 ```typescript
-onlyStringDependencies: boolean;
+readonly onlyStringDependencies: boolean;
 ```
 
 ## Remarks

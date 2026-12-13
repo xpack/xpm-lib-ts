@@ -70,6 +70,10 @@ input
 </td></tr>
 </tbody></table>
 
+## Exceptions
+
+[ConfigurationError](/xpm-lib-ts/docs/api/xpm-lib/classes/configurationerror) If the <code>package.json</code> has no <code>xpack</code> section.
+
 ## Remarks
 
 The constructor initializes the Liquid engine and prepares the substitution variables context that will be inherited by all actions and build configurations.

@@ -74,11 +74,15 @@ The parsed `package.json` content, or undefined when missing or invalid and `wit
 
 ## Exceptions
 
-[InputError](./xpm-lib.inputerror.md) If `package.json` is missing or invalid and `withThrow` is true.
+[InputError](./xpm-lib.inputerror.md) If `package.json` is missing or invalid and `withThrow` is true. For an invalid file, the message includes the reason given by the parser, and `cause` is the original error.
 
 ## Remarks
 
 This method provides flexible error handling for scenarios where a missing or invalid `package.json` may be expected (e.g., checking whether a folder is a package) versus scenarios where it indicates a critical error (e.g., operating on a known package).
 
 When `withThrow` is false, the method returns undefined for missing or invalid files, allowing callers to handle the absence gracefully. When `withThrow` is true, errors are thrown as [InputError](./xpm-lib.inputerror.md) for consistent error handling across the application.
+
+A leading byte order mark, as written by some editors, is ignored.
+
+After a failed read, <code>jsonPackage</code> is undefined, even if an earlier read was successful.
 

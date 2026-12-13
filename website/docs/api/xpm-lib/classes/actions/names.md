@@ -19,7 +19,7 @@ The names of all actions in the collection.
 ## Signature
 
 ```typescript
-get names(): string[];
+get names(): readonly string[];
 ```
 
 ## Remarks

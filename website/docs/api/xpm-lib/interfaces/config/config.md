@@ -93,7 +93,7 @@ boolean
 
 </td><td>
 
-_(Optional)_ Whether to force operations even when safeguards would prevent them.
+_(Optional)_ Whether to force operations even when safeguards would prevent them. For init templates, existing files are overwritten.
 
 
 </td></tr>
@@ -131,7 +131,7 @@ boolean
 
 </td><td>
 
-_(Optional)_ Whether to perform a dry run without making changes.
+_(Optional)_ Whether to perform a dry run without making changes. For init templates, the files are not written.
 
 
 </td></tr>

@@ -59,6 +59,10 @@ export declare class LiquidEngine extends liquidjs.Liquid {
      *    compatibility.</li>
      * <li><b>lenientIf:</b> Allow flexible truthiness in conditional
      *    expressions.</li>
+     * <li><b>renderLimit and memoryLimit:</b> Stop runaway templates, after
+     *    1000 ms, respectively 1,000,000 units of memory, as counted by
+     *    <code>liquidjs</code>. For substitutions, the limits apply to all
+     *    the passes over one string.</li>
      * </ul>
      *
      * Filter registration:
@@ -76,10 +80,33 @@ export declare class LiquidEngine extends liquidjs.Liquid {
      * @param platformDetector - The platform detector instance for
      * platform-specific behaviour. Defaults to a new {@link PlatformDetector}
      * instance.
+     * @param options - Liquid options which override the defaults.
+     * @param isFileAccessDisabled - Whether to reject the tags which read
+     * files (<code>include</code>, <code>render</code>, and
+     * <code>layout</code>). Used for the substitutions in
+     * <code>package.json</code>, which have no reason to read files.
      */
-    constructor({ platformDetector, options, }?: {
+    constructor({ platformDetector, options, isFileAccessDisabled, }?: {
         platformDetector?: PlatformDetector;
         options?: liquidjs.LiquidOptions;
+        isFileAccessDisabled?: boolean;
     });
+    /**
+     * Makes the JSON filters reject the whole properties or matrix object.
+     *
+     * @remarks
+     * Their values are rendered only when accessed by name, so converting
+     * the whole object would silently give <code>\{\}</code>.
+     */
+    protected _registerJsonFilters(): void;
+    /**
+     * Replaces the <code>raw</code> tag, so that its content is not evaluated
+     * by a later substitution pass.
+     *
+     * @remarks
+     * The content is protected only when the render context asks for it, as
+     * `performSubstitutions()` does; otherwise the tag behaves as usual.
+     */
+    protected _registerRawTag(): void;
 }
 //# sourceMappingURL=liquid-engine.d.ts.map

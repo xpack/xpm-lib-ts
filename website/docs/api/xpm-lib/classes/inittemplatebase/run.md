@@ -29,7 +29,7 @@ A promise that resolves to 0 on success.
 
 ## Exceptions
 
-[JsonSyntaxError](/xpm-lib-ts/docs/api/xpm-lib/classes/jsonsyntaxerror) If property validation fails or interactive mode is required but not available (non-TTY environment).
+[InputError](/xpm-lib-ts/docs/api/xpm-lib/classes/inputerror) If property validation fails or interactive mode is required but not available (non-TTY environment).
 
 ## Remarks
 

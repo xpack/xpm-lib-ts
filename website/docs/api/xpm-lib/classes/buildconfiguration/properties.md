@@ -19,7 +19,7 @@ The resolved properties for this configuration.
 ## Signature
 
 ```typescript
-properties: LiquidSubstitutionsStrings;
+get properties(): Readonly<JsonProperties>;
 ```
 
 ## Remarks

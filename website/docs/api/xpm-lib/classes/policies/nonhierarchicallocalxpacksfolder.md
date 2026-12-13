@@ -19,7 +19,7 @@ Indicates whether local `xpacks` folders are non-hierarchical.
 ## Signature
 
 ```typescript
-nonHierarchicalLocalXpacksFolder: boolean;
+readonly nonHierarchicalLocalXpacksFolder: boolean;
 ```
 
 ## Remarks

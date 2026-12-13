@@ -37,6 +37,8 @@ export interface ProcessedMatrix {
  *   <li>Collects the parameter name (key).</li>
  *   <li>Joins array values with line breaks for substitution.</li>
  *   <li>If values contain Liquid syntax, performs substitutions.</li>
+ *   <li>Protects the braces of the result, which is data and must not be
+ *     evaluated again; they are restored by the next substitution.</li>
  *   <li>Splits the result back into individual values.</li>
  *   </ul>
  * </li>

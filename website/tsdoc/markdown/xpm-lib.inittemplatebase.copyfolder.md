@@ -69,7 +69,15 @@ Promise&lt;void&gt;
 
 A promise that resolves when the folder has been copied.
 
+## Exceptions
+
+[OutputError](./xpm-lib.outputerror.md) If a destination file exists.
+
 ## Remarks
 
 This method recursively copies the complete folder structure, including all files and subfolders, from the source to the destination. The entire folder tree is replicated, preserving the relative paths and structure. Files are copied without modifications; use [InitTemplateBase.render()](./xpm-lib.inittemplatebase.render.md) for individual files that require variable substitution.
+
+A relative <code>destinationFolderPath</code> is resolved against <code>config.cwd</code>, the folder of the project.
+
+Existing folders are reused, but an existing file is not overwritten, unless <code>config.doForce</code> is set; the files copied before the failure are not removed. With <code>config.isDryRun</code>, nothing is written.
 

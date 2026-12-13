@@ -79,17 +79,6 @@ A collection of <b>xpm</b> build configurations.
 </td></tr>
 <tr><td>
 
-[CombinationsGenerator](./xpm-lib.combinationsgenerator.md)
-
-
-</td><td>
-
-Generates all possible combinations from a matrix of parameters.
-
-
-</td></tr>
-<tr><td>
-
 [ConfigurationError](./xpm-lib.configurationerror.md)
 
 
@@ -140,28 +129,6 @@ Error indicating a syntax error in configuration or template files.
 </td><td>
 
 Liquid engine configured for <b>xpm</b> templates.
-
-
-</td></tr>
-<tr><td>
-
-[LiquidMatrixDrop](./xpm-lib.liquidmatrixdrop.md)
-
-
-</td><td>
-
-Liquid drop that resolves `matrix` parameter values for templates.
-
-
-</td></tr>
-<tr><td>
-
-[LiquidPropertiesDrop](./xpm-lib.liquidpropertiesdrop.md)
-
-
-</td><td>
-
-Liquid drop that resolves `property` values for template substitutions.
 
 
 </td></tr>
@@ -231,17 +198,6 @@ Error indicating a template evaluation failure.
 
 
 </td></tr>
-<tr><td>
-
-[TemplateExpander](./xpm-lib.templateexpander.md)
-
-
-</td><td>
-
-A generic template expansion engine for matrix-based template processing.
-
-
-</td></tr>
 </tbody></table>
 
 ## Abstract Classes
@@ -296,122 +252,12 @@ Recursively changes file permissions within a folder tree.
 </td></tr>
 <tr><td>
 
-[filterPath(input, platformDetector)](./xpm-lib.filterpath.md)
-
-
-</td><td>
-
-Replaces non-alphanumeric characters with dashes to make paths comply with file system names.
-
-
-</td></tr>
-<tr><td>
-
-[filterPosixPath(input)](./xpm-lib.filterposixpath.md)
-
-
-</td><td>
-
-Replaces non-alphanumeric characters with dashes to make paths comply with POSIX file system names.
-
-
-</td></tr>
-<tr><td>
-
-[filterWin32Path(input)](./xpm-lib.filterwin32path.md)
-
-
-</td><td>
-
-Replaces non-alphanumeric characters with dashes to make paths comply with Windows file system names.
-
-
-</td></tr>
-<tr><td>
-
-[getErrorMessage(error)](./xpm-lib.geterrormessage.md)
-
-
-</td><td>
-
-Extracts an error message string from an unknown error value.
-
-
-</td></tr>
-<tr><td>
-
 [getPlatformKey({ doForce32bit, platformDetector, }, input)](./xpm-lib.getplatformkey.md)
 
 
 </td><td>
 
 Builds a unique key using the current platform and architecture.
-
-
-</td></tr>
-<tr><td>
-
-[hasLiquidSyntax(value)](./xpm-lib.hasliquidsyntax.md)
-
-
-</td><td>
-
-Checks whether a string contains Liquid template syntax.
-
-
-</td></tr>
-<tr><td>
-
-[isBoolean(value)](./xpm-lib.isboolean.md)
-
-
-</td><td>
-
-Determines whether a value is a boolean.
-
-
-</td></tr>
-<tr><td>
-
-[isJsonArray(value)](./xpm-lib.isjsonarray.md)
-
-
-</td><td>
-
-Determines whether a value is a JSON array.
-
-
-</td></tr>
-<tr><td>
-
-[isJsonObject(value)](./xpm-lib.isjsonobject.md)
-
-
-</td><td>
-
-Determines whether a value is a JSON object.
-
-
-</td></tr>
-<tr><td>
-
-[isNonEmptyJsonObject(value)](./xpm-lib.isnonemptyjsonobject.md)
-
-
-</td><td>
-
-Determines whether a value is a non-empty JSON object.
-
-
-</td></tr>
-<tr><td>
-
-[isNumber(value)](./xpm-lib.isnumber.md)
-
-
-</td><td>
-
-Determines whether a value is a finite number.
 
 
 </td></tr>
@@ -428,45 +274,12 @@ Determines whether a value is a non-array object.
 </td></tr>
 <tr><td>
 
-[isPrimitive(value)](./xpm-lib.isprimitive.md)
-
-
-</td><td>
-
-Determines whether a value is a JavaScript primitive.
-
-
-</td></tr>
-<tr><td>
-
 [isString(value)](./xpm-lib.isstring.md)
 
 
 </td><td>
 
 Determines whether a value is a string.
-
-
-</td></tr>
-<tr><td>
-
-[performSubstitutions({ engine, input, substitutionsVariables, log, maxIterations, maxOutputSize, }, input)](./xpm-lib.performsubstitutions.md)
-
-
-</td><td>
-
-Performs substitutions on an input string using Liquid.
-
-
-</td></tr>
-<tr><td>
-
-[processMatrixForExpansion({ matrix, templateName, templateType, engine, substitutionsVariables, log, }, input)](./xpm-lib.processmatrixforexpansion.md)
-
-
-</td><td>
-
-Validates and processes a matrix object for template expansion.
 
 
 </td></tr>
@@ -526,17 +339,6 @@ Configuration parameters for constructing a build configuration instance.
 </td><td>
 
 Configuration parameters for constructing a build configurations collection.
-
-
-</td></tr>
-<tr><td>
-
-[CombinationsGeneratorConstructorParameters](./xpm-lib.combinationsgeneratorconstructorparameters.md)
-
-
-</td><td>
-
-Configuration parameters for constructing a combinations generator instance.
 
 
 </td></tr>
@@ -729,28 +531,6 @@ Represents a JSON platform-specific binary file definition.
 </td></tr>
 <tr><td>
 
-[LiquidMatrixDropConstructorParameters](./xpm-lib.liquidmatrixdropconstructorparameters.md)
-
-
-</td><td>
-
-Configuration parameters for constructing a matrix drop instance.
-
-
-</td></tr>
-<tr><td>
-
-[LiquidPropertiesDropConstructorParameters](./xpm-lib.liquidpropertiesdropconstructorparameters.md)
-
-
-</td><td>
-
-Configuration parameters for constructing a properties drop instance.
-
-
-</td></tr>
-<tr><td>
-
 [LiquidSubstitutionsVariables](./xpm-lib.liquidsubstitutionsvariables.md)
 
 
@@ -801,76 +581,6 @@ Options for platform information retrieval.
 </td><td>
 
 Configuration parameters for constructing a policies instance.
-
-
-</td></tr>
-<tr><td>
-
-[ProcessedMatrix](./xpm-lib.processedmatrix.md)
-
-
-</td><td>
-
-Result of matrix validation and processing.
-
-
-</td></tr>
-<tr><td>
-
-[TemplateExpanderConstructorParameters](./xpm-lib.templateexpanderconstructorparameters.md)
-
-
-</td><td>
-
-Configuration parameters for constructing a template expander instance.
-
-
-</td></tr>
-</tbody></table>
-
-## Variables
-
-<table><thead><tr><th>
-
-Variable
-
-
-</th><th>
-
-Description
-
-
-</th></tr></thead>
-<tbody><tr><td>
-
-[buildFolderRelativePathPropertyName](./xpm-lib.buildfolderrelativepathpropertyname.md)
-
-
-</td><td>
-
-The property name used for the build folder relative path.
-
-
-</td></tr>
-<tr><td>
-
-[COMBINATIONS\_GENERATOR\_MAX\_COMBINATIONS\_LIMIT](./xpm-lib.combinations_generator_max_combinations_limit.md)
-
-
-</td><td>
-
-The default maximum number of combinations that can be generated.
-
-
-</td></tr>
-<tr><td>
-
-[liquidSubstitutionsVariablesBase](./xpm-lib.liquidsubstitutionsvariablesbase.md)
-
-
-</td><td>
-
-The base substitution variables initialised from the current environment.
 
 
 </td></tr>
@@ -941,17 +651,6 @@ Represents a map of `xpm init` template property definitions.
 </td><td>
 
 Represents the supported property types for `xpm init` template properties.
-
-
-</td></tr>
-<tr><td>
-
-[InstanceFactoryCallback](./xpm-lib.instancefactorycallback.md)
-
-
-</td><td>
-
-Callback function type for creating instances from template expansions.
 
 
 </td></tr>
@@ -1117,17 +816,6 @@ Represents a JSON map of binaries platforms.
 </td><td>
 
 Represents a map of substitution values used by Liquid templates.
-
-
-</td></tr>
-<tr><td>
-
-[MatrixCombination](./xpm-lib.matrixcombination.md)
-
-
-</td><td>
-
-A matrix combination mapping parameter names to their values.
 
 
 </td></tr>

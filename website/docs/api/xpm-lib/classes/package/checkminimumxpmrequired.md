@@ -80,6 +80,8 @@ The cleaned minimum required version, or undefined if no check is required.
 
 ## Exceptions
 
+[ConfigurationError](/xpm-lib-ts/docs/api/xpm-lib/classes/configurationerror) If <code>minimumXpmRequired</code> is not a valid version.
+
 [PrerequisitesError](/xpm-lib-ts/docs/api/xpm-lib/classes/prerequisiteserror) If the installed <b>xpm</b> version is lower than the required minimum.
 
 ## Remarks

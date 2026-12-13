@@ -296,7 +296,11 @@ export declare class Actions {
      * `Array.from(map.keys())` on every access whilst still
      * providing a clean getter interface.
      */
-    protected _names: string[];
+    protected _names: readonly string[];
+    /**
+     * The initialisation in progress, if any.
+     */
+    protected _pendingInitialisation: Promise<boolean> | undefined;
     /**
      * Constructs an actions collection instance.
      *
@@ -328,6 +332,15 @@ export declare class Actions {
      * If duplicate action names are detected or if template expansion fails.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Performs the initialisation.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If duplicate names are detected or template expansion fails.
+     */
+    protected _performInitialisation(): Promise<boolean>;
     /**
      * The number of actions in the collection.
      *
@@ -361,7 +374,7 @@ export declare class Actions {
      *
      * @returns An array of action names.
      */
-    get names(): string[];
+    get names(): readonly string[];
     /**
      * Checks whether an action with the specified name exists.
      *
@@ -401,6 +414,28 @@ export declare class Actions {
      * If an action with that name does not exist.
      */
     get(actionName: string): Action;
+    /**
+     * Substitutes the variables in the name of an action.
+     *
+     * @remarks
+     * Used for the actions of a template configuration which are not action
+     * templates.
+     *
+     * @param actionName - The name of the action, as written in the file.
+     * @returns A promise that resolves to the substituted name.
+     *
+     * @throws {@link ConfigurationError}
+     * If the substitution fails.
+     */
+    protected _substituteName(actionName: string): Promise<string>;
+    /**
+     * Computes the JSON path of the definition of an action.
+     *
+     * @param jsonActionName - The key of the action in
+     *    <code>jsonActions</code>.
+     * @returns The keys leading to the definition in <code>package.json</code>.
+     */
+    protected _getOrigin(jsonActionName: string): string[];
     /**
      * Processes a template action by expanding it and registering the generated
      * actions.
@@ -444,7 +479,7 @@ export declare class Actions {
      * Expands a template action into multiple concrete actions.
      *
      * @remarks
-     * This method uses the {@link TemplateExpander} to compute the Cartesian
+     * This method uses the `TemplateExpander` to compute the Cartesian
      * product of all matrix parameter values and creates a separate action for
      * each combination, substituting matrix values into both the action name
      * and command templates.
@@ -507,6 +542,11 @@ export interface ActionConstructorParameters {
      * Optional matrix parameter values for template-generated actions.
      */
     matrixParameters?: LiquidSubstitutionsStrings;
+    /**
+     * The keys leading to the definition of the action in
+     * <code>package.json</code>.
+     */
+    origin?: readonly string[];
 }
 /**
  * An individual <b>xpm</b> action containing commands to be executed.
@@ -627,7 +667,7 @@ export declare class Action {
      * Example: A template with `{{ matrix.arch }}` becomes `x64` when this
      * action's matrix parameters include `{ arch: 'x64' }`.
      */
-    protected readonly _matrixParameters?: LiquidSubstitutionsStrings;
+    protected readonly _matrixParameters: LiquidSubstitutionsStrings;
     /**
      * The array of command strings after variable substitution.
      *
@@ -652,7 +692,7 @@ export declare class Action {
      * Attempting to access via the `commands` getter before initialisation
      * will trigger an assertion error, enforcing correct usage order.
      */
-    protected _commands?: string[];
+    protected _commands?: readonly string[];
     /**
      * Flag indicating whether the action has been initialised.
      *
@@ -677,6 +717,25 @@ export declare class Action {
      */
     protected _isInitialised: boolean;
     /**
+     * The name of the action as written in <code>package.json</code>.
+     *
+     * @remarks
+     * Useful to identify the definition of an action, since it is the same as
+     * <code>name</code> only for the actions that were not generated from a
+     * template and have no Liquid syntax in the name.
+     */
+    readonly originalName: string;
+    /**
+     * The JSON path of the definition of the action.
+     *
+     * @remarks
+     * Useful to show the definition in <code>package.json</code>. The keys
+     * are those written in the file, not the expanded names; an inherited
+     * action has the path of the action that it inherits. Empty for actions
+     * constructed without it.
+     */
+    readonly origin: readonly string[];
+    /**
      * Constructs an action instance.
      *
      * @remarks
@@ -690,7 +749,13 @@ export declare class Action {
      * @param matrixParameters - Optional matrix parameter values for
      * template-generated actions.
      */
-    constructor({ actionName, jsonAction, parentActions, matrixParameters, }: ActionConstructorParameters);
+    constructor({ actionName, jsonAction, parentActions, matrixParameters, origin, }: ActionConstructorParameters);
+    /**
+     * The values of the matrix parameters used to substitute the commands.
+     *
+     * @returns The matrix parameters, possibly an empty object.
+     */
+    get matrixParameters(): Readonly<LiquidSubstitutionsStrings>;
     /**
      * Completes the async initialisation of the action.
      *
@@ -720,9 +785,23 @@ export declare class Action {
      * performed, or `false` if already initialised.
      *
      * @throws {@link ConfigurationError}
-     * If command substitution fails.
+     * If the action is neither a string nor an array, or if command
+     * substitution fails.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Checks the type of the JSON definition of the action.
+     *
+     * @remarks
+     * Without this check, a definition of the wrong type fails later, with
+     * a message that does not name the action.
+     *
+     * @param jsonAction - The JSON definition of the action commands.
+     *
+     * @throws {@link ConfigurationError}
+     * If the definition is neither a string nor an array, and is defined.
+     */
+    protected _validateJsonAction(jsonAction: unknown): void;
     /**
      * Retrieves the array of command strings for this action.
      *
@@ -733,6 +812,6 @@ export declare class Action {
      *
      * @returns The array of command strings after variable substitution.
      */
-    get commands(): string[];
+    get commands(): readonly string[];
 }
 //# sourceMappingURL=actions.d.ts.map

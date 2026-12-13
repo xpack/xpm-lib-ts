@@ -19,7 +19,7 @@ Indicates whether npm dependencies are shared across installations.
 ## Signature
 
 ```typescript
-shareNpmDependencies: boolean;
+readonly shareNpmDependencies: boolean;
 ```
 
 ## Remarks

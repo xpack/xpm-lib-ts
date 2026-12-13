@@ -19,7 +19,7 @@ Retrieves the array of command strings for this action.
 ## Signature
 
 ```typescript
-get commands(): string[];
+get commands(): readonly string[];
 ```
 
 ## Remarks

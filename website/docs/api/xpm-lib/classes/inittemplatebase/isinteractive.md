@@ -19,7 +19,7 @@ Flag indicating whether the template is running in interactive mode.
 ## Signature
 
 ```typescript
-isInteractive: boolean;
+get isInteractive(): boolean;
 ```
 
 ## Remarks
