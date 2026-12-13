@@ -87,7 +87,7 @@ t.test('isString - type checking', (t): void => {
 })
 
 t.test('isObject - type checking', (t): void => {
-  const objectTypes = ['null', 'object', 'empty object']
+  const objectTypes = ['object', 'empty object']
 
   for (const { value, type } of testValues) {
     if (objectTypes.includes(type)) {
@@ -181,3 +181,9 @@ t.test('isNonEmptyJsonObject - type checking', (t): void => {
 })
 
 // ----------------------------------------------------------------------------
+
+await t.test('isObject() with null', async (t): Promise<void> => {
+  t.equal(xpm.isObject(null), false, 'null is not an object')
+  t.equal(xpm.isObject(undefined), false, 'undefined is not an object')
+  t.equal(xpm.isObject({}), true, 'an empty object is an object')
+})

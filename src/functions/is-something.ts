@@ -138,7 +138,7 @@ export function isBoolean(value: unknown): boolean {
  * @returns `true` if the value is a non-array object, `false` otherwise.
  */
 export function isObject(value: unknown): boolean {
-  return typeof value === 'object' && !Array.isArray(value)
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 // ----------------------------------------------------------------------------

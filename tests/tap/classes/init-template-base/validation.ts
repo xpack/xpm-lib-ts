@@ -1236,3 +1236,35 @@ t.test('InitTemplateBase - isPlatformSupported()', (t): void => {
 })
 
 // ----------------------------------------------------------------------------
+
+await t.test('InitTemplateBase - null select item', async (t) => {
+  class XpmInitTemplate extends xpm.InitTemplateBase {
+    async generate(): Promise<void> {
+      t.fail('generate() should not be called')
+    }
+  }
+
+  try {
+    new XpmInitTemplate({
+      context: {
+        log: new Logger({ level: 'silent' }),
+        config: { projectName: 'p', properties: {}, cwd: process.cwd() },
+      } as unknown as xpm.Context,
+      templatesFolderPath: '/my/templates',
+      policies,
+      propertiesDefinitions: {
+        a: {
+          label: 'l',
+          description: 'd',
+          type: 'select',
+          default: 'i',
+          items: { i: null as unknown as string },
+        },
+      },
+    })
+    t.fail('should have thrown')
+  } catch (error) {
+    t.type(error, xpm.ConfigurationError, 'is a ConfigurationError')
+    t.match((error as Error).message, /invalid item 'i'/, 'names the item')
+  }
+})

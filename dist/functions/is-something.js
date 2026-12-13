@@ -11,7 +11,7 @@ export function isBoolean(value) {
     return typeof value === 'boolean';
 }
 export function isObject(value) {
-    return typeof value === 'object' && !Array.isArray(value);
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 export function isJsonObject(value) {
     return value !== undefined && !isPrimitive(value) && !Array.isArray(value);
