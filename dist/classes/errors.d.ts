@@ -68,11 +68,11 @@ export declare class InputError extends Error {
  * Error indicating a failure during output generation.
  *
  * @remarks
- * This error is thrown when file generation, Liquid template rendering,
- * or other output operations fail. Common scenarios include template
- * evaluation errors, file system write failures, or variable substitution
- * problems. This error indicates that the input was valid but the
- * transformation or output process encountered a problem during execution.
+ * This error is thrown when file generation or other output operations
+ * fail, for example when a template cannot be read or a file cannot be
+ * written. Template evaluation errors raise {@link TemplateError}. This
+ * error indicates that the input was valid but the transformation or output
+ * process encountered a problem during execution.
  */
 export declare class OutputError extends Error {
 }

@@ -260,7 +260,7 @@ export declare abstract class InitTemplateBase {
      *
      * @returns A promise that resolves to 0 on success.
      *
-     * @throws {@link JsonSyntaxError}
+     * @throws {@link InputError}
      * If property validation fails or interactive mode is required but not
      * available (non-TTY environment).
      */
@@ -383,8 +383,11 @@ export declare abstract class InitTemplateBase {
      * @returns A promise that resolves when the file has been rendered and
      * written.
      *
+     * @throws {@link TemplateError}
+     * If the template cannot be evaluated.
+     *
      * @throws {@link OutputError}
-     * If template rendering fails.
+     * If the template cannot be read, or the file cannot be written.
      */
     render({ sourceFilePath, destinationFilePath, substitutionsVariables, }: {
         sourceFilePath: string;

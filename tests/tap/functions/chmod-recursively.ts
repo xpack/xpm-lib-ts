@@ -94,3 +94,19 @@ await t.test(
 )
 
 // ----------------------------------------------------------------------------
+
+await t.test('chmodRecursively - depth limit', async (t): Promise<void> => {
+  const folderPath = t.testdir({})
+
+  await t.rejects(
+    xpm.chmodRecursively({
+      inputPath: folderPath,
+      readOnly: false,
+      log,
+      depth: 2,
+      maxDepth: 1,
+    }),
+    { constructor: xpm.InputError, message: /depth limit exceeded/ },
+    'throws InputError'
+  )
+})

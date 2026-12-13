@@ -3,8 +3,9 @@ import * as util from 'node:util';
 import * as readline from 'node:readline/promises';
 import * as path from 'node:path';
 import * as fs from 'node:fs/promises';
+import { LiquidError } from 'liquidjs';
 import { isString, isObject, isBoolean, isNumber, } from '../functions/is-something.js';
-import { JsonSyntaxError, InputError, OutputError, ConfigurationError, } from './errors.js';
+import { InputError, OutputError, ConfigurationError, TemplateError, } from './errors.js';
 import { LiquidEngine } from './liquid-engine.js';
 import { liquidSubstitutionsVariablesBase } from '../data/substitutions-variables.js';
 function checkDefinition(condition, message) {
@@ -71,7 +72,7 @@ export class InitTemplateBase {
             }
         }
         if (validationErrors.length > 0) {
-            throw new JsonSyntaxError(validationErrors.length === 1
+            throw new InputError(validationErrors.length === 1
                 ? '1 invalid property'
                 : `${String(validationErrors.length)} invalid properties`);
         }
@@ -81,7 +82,7 @@ export class InitTemplateBase {
         let isInteractive;
         if (mustAsk) {
             if (!(this.process.stdin.isTTY && this.process.stdout.isTTY)) {
-                throw new JsonSyntaxError('Interactive mode not possible without a TTY.');
+                throw new InputError('Interactive mode not possible without a TTY.');
             }
             await this._askForMoreValues();
             log.trace(util.inspect(config.properties));
@@ -178,9 +179,13 @@ export class InitTemplateBase {
             await fs.writeFile(destinationPath, fileContent, 'utf8');
         }
         catch (error) {
+            if (error instanceof LiquidError) {
+                throw new TemplateError(error.message);
+            }
             if (error instanceof Error) {
                 throw new OutputError(error.message);
             }
+            throw error;
         }
     }
     validatePropertyValue(name, value) {

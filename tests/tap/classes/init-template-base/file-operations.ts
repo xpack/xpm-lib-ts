@@ -180,11 +180,37 @@ await t.test('InitTemplateBase - render()', async (t): Promise<void> => {
             substitutionsVariables: { noProjectName: 'Test', properties: {} },
           }),
         {
-          constructor: xpm.OutputError,
+          constructor: xpm.TemplateError,
           message: /undefined variable/,
         },
-        'throws XpmOutputError with "undefined variable"'
+        'throws TemplateError with "undefined variable"'
       )
+
+      await t.rejects(
+        () =>
+          this.render({
+            sourceFilePath: path.join(temporaryFolderPath, 'no-such-template'),
+            destinationFilePath,
+            substitutionsVariables: { properties: {} },
+          }),
+        { constructor: xpm.OutputError, message: /ENOENT/ },
+        'throws OutputError for a missing template'
+      )
+
+      this.engine.renderFile = async () =>
+        // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
+        await Promise.reject('not an Error')
+
+      try {
+        await this.render({
+          sourceFilePath,
+          destinationFilePath,
+          substitutionsVariables: { properties: {} },
+        })
+        t.fail('should have thrown')
+      } catch (error) {
+        t.equal(error, 'not an Error', 'does not swallow unknown values')
+      }
 
       await fs.rm(temporaryFolderPath, { recursive: true, force: true })
     }

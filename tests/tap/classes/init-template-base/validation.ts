@@ -339,11 +339,7 @@ await t.test(
         await template.run()
         t.fail('should have thrown for missing property')
       } catch (error) {
-        t.type(
-          error,
-          xpm.JsonSyntaxError,
-          'threw an error for missing property'
-        )
+        t.type(error, xpm.InputError, 'threw an error for missing property')
         t.match(
           (error as Error).message,
           'invalid properties',
@@ -377,11 +373,7 @@ await t.test(
         await template.run()
         t.fail('should have thrown for unsupported platform')
       } catch (error) {
-        t.type(
-          error,
-          xpm.JsonSyntaxError,
-          'threw an error for unsupported platform'
-        )
+        t.type(error, xpm.InputError, 'threw an error for unsupported platform')
         t.match(
           (error as Error).message,
           'invalid property',
@@ -415,11 +407,7 @@ await t.test(
         await template.run()
         t.fail('should have thrown for bad binary value')
       } catch (error) {
-        t.type(
-          error,
-          xpm.JsonSyntaxError,
-          'threw an error for bad binary value'
-        )
+        t.type(error, xpm.InputError, 'threw an error for bad binary value')
         t.match(
           (error as Error).message,
           'invalid property',
@@ -453,11 +441,7 @@ await t.test(
         await template.run()
         t.fail('should have thrown for bad number value')
       } catch (error) {
-        t.type(
-          error,
-          xpm.JsonSyntaxError,
-          'threw an error for bad number value'
-        )
+        t.type(error, xpm.InputError, 'threw an error for bad number value')
         t.match(
           (error as Error).message,
           'invalid property',
@@ -510,7 +494,7 @@ await t.test(
       } catch (error) {
         t.type(
           error,
-          xpm.JsonSyntaxError,
+          xpm.InputError,
           'threw an error for string without default value'
         )
       }

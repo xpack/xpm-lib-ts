@@ -153,7 +153,7 @@ await t.test(
     await t.rejects(
       () => template.run(),
       {
-        constructor: xpm.JsonSyntaxError,
+        constructor: xpm.InputError,
         message: /not possible without a TTY/,
       },
       'throws XpmSyntaxError with "not possible without a TTY"'

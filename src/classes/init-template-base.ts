@@ -18,7 +18,7 @@ import * as path from 'node:path'
 import * as fs from 'node:fs/promises'
 
 // https://www.npmjs.com/package/liquidjs
-import { Liquid, LiquidOptions } from 'liquidjs'
+import { Liquid, LiquidError, LiquidOptions } from 'liquidjs'
 
 import { Logger } from '@xpack/logger'
 
@@ -37,10 +37,10 @@ import {
   isNumber,
 } from '../functions/is-something.js'
 import {
-  JsonSyntaxError,
   InputError,
   OutputError,
   ConfigurationError,
+  TemplateError,
 } from './errors.js'
 import { LiquidEngine } from './liquid-engine.js'
 import { liquidSubstitutionsVariablesBase } from '../data/substitutions-variables.js'
@@ -401,7 +401,7 @@ export abstract class InitTemplateBase {
    *
    * @returns A promise that resolves to 0 on success.
    *
-   * @throws {@link JsonSyntaxError}
+   * @throws {@link InputError}
    * If property validation fails or interactive mode is required but not
    * available (non-TTY environment).
    */
@@ -429,7 +429,7 @@ export abstract class InitTemplateBase {
       }
     }
     if (validationErrors.length > 0) {
-      throw new JsonSyntaxError(
+      throw new InputError(
         validationErrors.length === 1
           ? '1 invalid property'
           : `${String(validationErrors.length)} invalid properties`
@@ -453,9 +453,7 @@ export abstract class InitTemplateBase {
     if (mustAsk) {
       // Need to ask for more values.
       if (!(this.process.stdin.isTTY && this.process.stdout.isTTY)) {
-        throw new JsonSyntaxError(
-          'Interactive mode not possible without a TTY.'
-        )
+        throw new InputError('Interactive mode not possible without a TTY.')
       }
 
       await this._askForMoreValues()
@@ -697,8 +695,11 @@ export abstract class InitTemplateBase {
    * @returns A promise that resolves when the file has been rendered and
    * written.
    *
+   * @throws {@link TemplateError}
+   * If the template cannot be evaluated.
+   *
    * @throws {@link OutputError}
-   * If template rendering fails.
+   * If the template cannot be read, or the file cannot be written.
    */
   async render({
     sourceFilePath,
@@ -742,9 +743,13 @@ export abstract class InitTemplateBase {
       await fs.mkdir(path.dirname(destinationPath), { recursive: true })
       await fs.writeFile(destinationPath, fileContent, 'utf8')
     } catch (error) {
+      if (error instanceof LiquidError) {
+        throw new TemplateError(error.message)
+      }
       if (error instanceof Error) {
         throw new OutputError(error.message)
       }
+      throw error
     }
   }
 

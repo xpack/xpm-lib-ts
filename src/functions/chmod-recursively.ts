@@ -17,7 +17,7 @@ import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 
 import { Logger } from '@xpack/logger'
-import { ConfigurationError } from '../index.js'
+import { InputError } from '../classes/errors.js'
 
 // ============================================================================
 
@@ -81,7 +81,7 @@ const CHMOD_RECURSIVELY_MAX_DEPTH = 42
  * @param depth - Internal parameter tracking recursion depth.
  * @returns A promise that resolves when all permissions have been updated.
  *
- * @throws {@link ConfigurationError}
+ * @throws {@link InputError}
  * If recursion depth exceeds the maximum limit.
  */
 export async function chmodRecursively({
@@ -101,15 +101,14 @@ export async function chmodRecursively({
   assert(log, 'log is required')
   assert(maxDepth > 0, 'maxDepth must be a positive integer')
 
-  /* c8 ignore start - defensive guard for pathological directory trees. */
+  // Guard for pathological directory trees.
   if (depth > maxDepth) {
-    throw new ConfigurationError(
+    throw new InputError(
       `Recursion depth limit exceeded ` +
         `(${String(maxDepth)} levels) ` +
         `whilst processing: ${inputPath}`
     )
   }
-  /* c8 ignore stop */
 
   const stat = await fs.lstat(inputPath)
   // log.trace(util.inspect(stat))

@@ -46,7 +46,7 @@ import { Logger } from '@xpack/logger';
  * @param depth - Internal parameter tracking recursion depth.
  * @returns A promise that resolves when all permissions have been updated.
  *
- * @throws {@link ConfigurationError}
+ * @throws {@link InputError}
  * If recursion depth exceeds the maximum limit.
  */
 export declare function chmodRecursively({ inputPath, readOnly, log, depth, maxDepth, }: {
