@@ -4,6 +4,7 @@ import * as util from 'node:util';
 import * as liquidjs from 'liquidjs';
 import { isJsonObject } from '../functions/is-something.js';
 import { PROTECT_RAW_KEY, protectBraces, } from '../functions/protect-substitutions.js';
+import { getDropNames } from './liquid-drop.js';
 import { PlatformDetector } from './platform-detector.js';
 export class LiquidEngine extends liquidjs.Liquid {
     platformDetector;
@@ -70,6 +71,10 @@ export class LiquidEngine extends liquidjs.Liquid {
             return input.split(os.EOL);
         });
         this.registerFilter('keys', (input) => {
+            const names = getDropNames(input);
+            if (names !== undefined) {
+                return names;
+            }
             if (isJsonObject(input)) {
                 const keys = Object.keys(input);
                 return keys;
@@ -82,6 +87,19 @@ export class LiquidEngine extends liquidjs.Liquid {
                 return String(input);
             }
         });
+        this._registerJsonFilters();
+    }
+    _registerJsonFilters() {
+        for (const name of ['json', 'jsonify', 'inspect']) {
+            const filter = this.filters[name];
+            this.registerFilter(name, function (input, ...args) {
+                if (getDropNames(input) !== undefined) {
+                    throw new Error('the whole properties or matrix object cannot be converted, ' +
+                        'use a name');
+                }
+                return filter.call(this, input, ...args);
+            });
+        }
     }
     _registerRawTag() {
         const RawTag = this.tags.raw;

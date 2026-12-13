@@ -40,8 +40,14 @@ async function renderValue({ engine, context, name, value, }) {
     }
     return results;
 }
-export function hideDropMembers(drop) {
-    return new Proxy(drop, {
+const namesByView = new WeakMap();
+export function getDropNames(input) {
+    return typeof input === 'object' && input !== null
+        ? namesByView.get(input)
+        : undefined;
+}
+export function hideDropMembers(drop, names) {
+    const view = new Proxy(drop, {
         get(target, key) {
             if (key === 'liquidMethodMissing') {
                 const method = Reflect.get(target, key);
@@ -50,6 +56,8 @@ export function hideDropMembers(drop) {
             return typeof key === 'string' ? undefined : Reflect.get(target, key);
         },
     });
+    namesByView.set(view, names);
+    return view;
 }
 export class LiquidPropertiesDrop extends liquidjs.Drop {
     _log;

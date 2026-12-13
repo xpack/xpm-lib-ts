@@ -152,7 +152,8 @@ export async function performSubstitutions({
         log,
         engine,
         properties: substitutionsVariables.properties,
-      })
+      }),
+      Object.keys(substitutionsVariables.properties)
     )
   }
   if (
@@ -164,7 +165,8 @@ export async function performSubstitutions({
         log,
         engine,
         matrix: substitutionsVariables.matrix,
-      })
+      }),
+      Object.keys(substitutionsVariables.matrix)
     )
   }
 

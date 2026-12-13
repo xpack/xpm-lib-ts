@@ -21,7 +21,7 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
             log,
             engine,
             properties: substitutionsVariables.properties,
-        }));
+        }), Object.keys(substitutionsVariables.properties));
     }
     if (substitutionsVariables.matrix &&
         Object.keys(substitutionsVariables.matrix).length > 0) {
@@ -29,7 +29,7 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
             log,
             engine,
             matrix: substitutionsVariables.matrix,
-        }));
+        }), Object.keys(substitutionsVariables.matrix));
     }
     const context = new Context({
         ...substitutionsVariables,

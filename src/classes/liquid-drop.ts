@@ -140,6 +140,25 @@ async function renderValue({
 
 // ============================================================================
 
+// The names of the values behind each view returned by hideDropMembers().
+const namesByView = new WeakMap<object, string[]>()
+
+/**
+ * Returns the names of the values, if the input is the view of a drop.
+ *
+ * @remarks
+ * Filters receive the view when a template uses <code>properties</code> or
+ * <code>matrix</code> as a whole.
+ *
+ * @param input - The input of a filter.
+ * @returns The names, or undefined if the input is not a view of a drop.
+ */
+export function getDropNames(input: unknown): string[] | undefined {
+  return typeof input === 'object' && input !== null
+    ? namesByView.get(input)
+    : undefined
+}
+
 /**
  * Makes all the names of a drop resolve to the values it gives access to.
  *
@@ -151,10 +170,14 @@ async function renderValue({
  * shows only <code>liquidMethodMissing()</code>.
  *
  * @param drop - The properties or matrix drop.
+ * @param names - The names of the values the drop gives access to.
  * @returns A view of the drop, to be passed to the Liquid context.
  */
-export function hideDropMembers<T extends liquidjs.Drop>(drop: T): T {
-  return new Proxy(drop, {
+export function hideDropMembers<T extends liquidjs.Drop>(
+  drop: T,
+  names: string[]
+): T {
+  const view = new Proxy(drop, {
     get(target, key): unknown {
       if (key === 'liquidMethodMissing') {
         const method = Reflect.get(target, key) as (
@@ -166,6 +189,8 @@ export function hideDropMembers<T extends liquidjs.Drop>(drop: T): T {
       return typeof key === 'string' ? undefined : Reflect.get(target, key)
     },
   })
+  namesByView.set(view, names)
+  return view
 }
 
 // ============================================================================

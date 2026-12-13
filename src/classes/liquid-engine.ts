@@ -25,6 +25,7 @@ import {
   PROTECT_RAW_KEY,
   protectBraces,
 } from '../functions/protect-substitutions.js'
+import { getDropNames } from './liquid-drop.js'
 import { PlatformDetector } from './platform-detector.js'
 
 // ============================================================================
@@ -267,6 +268,11 @@ export class LiquidEngine extends liquidjs.Liquid {
     })
 
     this.registerFilter('keys', (input: unknown): string[] | string => {
+      // The whole properties or matrix object.
+      const names = getDropNames(input)
+      if (names !== undefined) {
+        return names
+      }
       if (isJsonObject(input)) {
         const keys = Object.keys(input as object)
         // console.log('input object', input)
@@ -279,10 +285,41 @@ export class LiquidEngine extends liquidjs.Liquid {
         return String(input)
       }
     })
+
+    this._registerJsonFilters()
   }
 
   // --------------------------------------------------------------------------
   // Protected Methods.
+
+  /**
+   * Makes the JSON filters reject the whole properties or matrix object.
+   *
+   * @remarks
+   * Their values are rendered only when accessed by name, so converting
+   * the whole object would silently give <code>{}</code>.
+   */
+  protected _registerJsonFilters(): void {
+    for (const name of ['json', 'jsonify', 'inspect']) {
+      const filter = this.filters[name] as (
+        this: unknown,
+        ...args: unknown[]
+      ) => unknown
+
+      this.registerFilter(
+        name,
+        function (this: unknown, input: unknown, ...args: unknown[]): unknown {
+          if (getDropNames(input) !== undefined) {
+            throw new Error(
+              'the whole properties or matrix object cannot be converted, ' +
+                'use a name'
+            )
+          }
+          return filter.call(this, input, ...args)
+        }
+      )
+    }
+  }
 
   /**
    * Replaces the <code>raw</code> tag, so that its content is not evaluated

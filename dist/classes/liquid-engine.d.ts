@@ -88,6 +88,14 @@ export declare class LiquidEngine extends liquidjs.Liquid {
         isFileAccessDisabled?: boolean;
     });
     /**
+     * Makes the JSON filters reject the whole properties or matrix object.
+     *
+     * @remarks
+     * Their values are rendered only when accessed by name, so converting
+     * the whole object would silently give <code>{}</code>.
+     */
+    protected _registerJsonFilters(): void;
+    /**
      * Replaces the <code>raw</code> tag, so that its content is not evaluated
      * by a later substitution pass.
      *

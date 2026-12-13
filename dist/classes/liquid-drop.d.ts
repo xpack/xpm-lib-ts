@@ -2,6 +2,17 @@ import * as liquidjs from 'liquidjs';
 import { Logger } from '@xpack/logger';
 import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
 /**
+ * Returns the names of the values, if the input is the view of a drop.
+ *
+ * @remarks
+ * Filters receive the view when a template uses <code>properties</code> or
+ * <code>matrix</code> as a whole.
+ *
+ * @param input - The input of a filter.
+ * @returns The names, or undefined if the input is not a view of a drop.
+ */
+export declare function getDropNames(input: unknown): string[] | undefined;
+/**
  * Makes all the names of a drop resolve to the values it gives access to.
  *
  * @remarks
@@ -12,9 +23,10 @@ import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
  * shows only <code>liquidMethodMissing()</code>.
  *
  * @param drop - The properties or matrix drop.
+ * @param names - The names of the values the drop gives access to.
  * @returns A view of the drop, to be passed to the Liquid context.
  */
-export declare function hideDropMembers<T extends liquidjs.Drop>(drop: T): T;
+export declare function hideDropMembers<T extends liquidjs.Drop>(drop: T, names: string[]): T;
 /**
  * Configuration parameters for constructing a properties drop instance.
  *

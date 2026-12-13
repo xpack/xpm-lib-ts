@@ -491,3 +491,34 @@ await t.test('inherited and member names', async (t): Promise<void> => {
     }
   }
 })
+
+await t.test('properties and matrix as a whole', async (t): Promise<void> => {
+  const substitutionsVariables = {
+    properties: { a: '1', b: '{{ properties.a }}', g: { x: 'X' } },
+    matrix: { m: '1', n: '2' },
+  }
+  const substitute = async (input: string): Promise<string> =>
+    await performSubstitutionsHelper(input, substitutionsVariables)
+
+  t.equal(
+    await substitute('{{ properties | keys | join: "," }}'),
+    'a,b,g',
+    'property names'
+  )
+  t.equal(
+    await substitute('{{ matrix | keys | join: "," }}'),
+    'm,n',
+    'matrix names'
+  )
+  for (const filter of ['json', 'jsonify', 'inspect']) {
+    for (const group of ['properties', 'matrix']) {
+      await t.rejects(
+        substitute(`{{ ${group} | ${filter} }}`),
+        { message: /cannot be converted, use a name/ },
+        `${group} | ${filter} fails`
+      )
+    }
+  }
+  t.equal(await substitute('{{ properties.g | json }}'), '{"x":"X"}', 'nested')
+  t.equal(await substitute("{{ 'a' | inspect }}"), '"a"', 'other values')
+})
