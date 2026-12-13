@@ -59,6 +59,10 @@ export declare class LiquidEngine extends liquidjs.Liquid {
      *    compatibility.</li>
      * <li><b>lenientIf:</b> Allow flexible truthiness in conditional
      *    expressions.</li>
+     * <li><b>renderLimit and memoryLimit:</b> Stop runaway templates, after
+     *    1000 ms, respectively 1,000,000 units of memory, as counted by
+     *    <code>liquidjs</code>. For substitutions, the limits apply to all
+     *    the passes over one string.</li>
      * </ul>
      *
      * Filter registration:

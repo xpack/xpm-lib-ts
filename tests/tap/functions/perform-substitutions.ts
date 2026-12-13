@@ -18,10 +18,12 @@ import * as path from 'node:path'
 import t from 'tap'
 
 import * as liquidjs from 'liquidjs'
+import { Logger } from '@xpack/logger'
 
 // ----------------------------------------------------------------------------
 
 import * as xpm from '../../../src/index.js'
+import { performSubstitutions } from '../../../src/functions/perform-substitutions.js'
 import { performSubstitutionsHelper } from '../../helpers/index.js'
 
 // ============================================================================
@@ -423,4 +425,43 @@ await t.test('the environment is not copied', async (t): Promise<void> => {
     '1',
     'without environment'
   )
+})
+
+// ----------------------------------------------------------------------------
+
+await t.test('performSubstitutions - runaway templates', async (t) => {
+  const substitute = async (
+    input: string,
+    options: liquidjs.LiquidOptions = {}
+  ): Promise<string> =>
+    await performSubstitutions({
+      engine: new xpm.LiquidEngine({ options }),
+      input,
+      substitutionsVariables: { properties: {} } as never,
+      log: new Logger({ level: 'silent' }),
+    })
+
+  await t.rejects(
+    substitute('{% for i in (1..5000000) %}x{% endfor %}'),
+    { constructor: xpm.TemplateError, message: /memory alloc limit/ },
+    'a huge range is refused before the loop runs'
+  )
+  await t.rejects(
+    substitute(
+      '{% for i in (1..1000) %}{% for j in (1..900) %}{% endfor %}' +
+        '{% endfor %}',
+      { renderLimit: 10 }
+    ),
+    { constructor: xpm.TemplateError, message: /template render limit/ },
+    'a slow render is stopped'
+  )
+  t.equal(
+    await substitute('{% for i in (1..3) %}x{% endfor %}'),
+    'xxx',
+    'ordinary loops are not affected'
+  )
+
+  const engine = new xpm.LiquidEngine()
+  t.equal(engine.options.renderLimit, 1000)
+  t.equal(engine.options.memoryLimit, 1_000_000)
 })

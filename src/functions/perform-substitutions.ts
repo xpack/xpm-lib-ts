@@ -44,12 +44,11 @@ import {
 // (typical nesting is < 10 levels) while catching pathological cases.
 // In practice, most templates resolve in 2-5 iterations.
 const PERFORM_SUBSTITUTION_MAX_ITERATIONS = 42 // Prevent infinite loops
-// This limit prevents memory exhaustion from exponentially expanding
-// templates. Set to 10MB to accommodate legitimate large outputs
-// (e.g., generated code files, documentation) whilst catching
-// pathological cases such as unbounded loops or recursive expansions.
-// Typical template outputs are a few hundred bytes.
-const PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE = 42 * 1024 // 42KB
+// This limit prevents exponentially expanding templates. It is checked
+// after each pass; runaway renders are stopped earlier by the renderLimit
+// and memoryLimit options of the engine.
+// Typical template outputs are a few hundred characters.
+const PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE = 42 * 1024
 
 /**
  * Performs substitutions on an input string using Liquid.
@@ -103,10 +102,10 @@ const PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE = 42 * 1024 // 42KB
  * @param input - The input string, possibly containing substitutions.
  * @param substitutionsVariables - The variables available for substitution.
  * @param maxIterations - Optional maximum number of substitution iterations
- * to prevent infinite loops from circular references. Defaults to 420.
- * @param maxOutputSize - Optional maximum output size in bytes to prevent
- * memory exhaustion from exponentially expanding templates. Defaults to 43008
- * bytes (42KB).
+ * to prevent infinite loops from circular references. Defaults to 42.
+ * @param maxOutputSize - Optional maximum output size in characters, to
+ * prevent memory exhaustion from exponentially expanding templates.
+ * Defaults to 43008.
  * @returns The fully substituted string.
  *
  * @throws {@link TemplateError}
@@ -220,8 +219,8 @@ export async function performSubstitutions({
       if (substituted.length > maxOutputSize) {
         throw new TemplateError(
           `Template expansion exceeded size limit ` +
-            `(${String(maxOutputSize)} bytes). ` +
-            `Output was ${String(substituted.length)} bytes.`
+            `(${String(maxOutputSize)} characters). ` +
+            `Output was ${String(substituted.length)} characters.`
         )
       } /* c8 ignore stop */
 

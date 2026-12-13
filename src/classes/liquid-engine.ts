@@ -96,6 +96,10 @@ export class LiquidEngine extends liquidjs.Liquid {
    *    compatibility.</li>
    * <li><b>lenientIf:</b> Allow flexible truthiness in conditional
    *    expressions.</li>
+   * <li><b>renderLimit and memoryLimit:</b> Stop runaway templates, after
+   *    1000 ms, respectively 1,000,000 units of memory, as counted by
+   *    <code>liquidjs</code>. For substitutions, the limits apply to all
+   *    the passes over one string.</li>
    * </ul>
    *
    * Filter registration:
@@ -138,6 +142,9 @@ export class LiquidEngine extends liquidjs.Liquid {
       greedy: false,
       lenientIf: true,
       cache: false,
+      // Far above the needs of real packages.
+      renderLimit: 1000,
+      memoryLimit: 1_000_000,
       ...options, // Allow overriding defaults with provided options.
       // An empty in-memory file system, so that nothing can be read.
       ...(isFileAccessDisabled ? { templates: {} } : {}),

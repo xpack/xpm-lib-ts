@@ -54,8 +54,8 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
             substituted = (await engine.parseAndRender(current, context));
             if (substituted.length > maxOutputSize) {
                 throw new TemplateError(`Template expansion exceeded size limit ` +
-                    `(${String(maxOutputSize)} bytes). ` +
-                    `Output was ${String(substituted.length)} bytes.`);
+                    `(${String(maxOutputSize)} characters). ` +
+                    `Output was ${String(substituted.length)} characters.`);
             }
             if (substituted === current) {
                 log.warn(`performSubstitutions() step ${String(count)} => (`, substituted, ') did not change');

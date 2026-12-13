@@ -19,6 +19,8 @@ export class LiquidEngine extends liquidjs.Liquid {
             greedy: false,
             lenientIf: true,
             cache: false,
+            renderLimit: 1000,
+            memoryLimit: 1_000_000,
             ...options,
             ...(isFileAccessDisabled ? { templates: {} } : {}),
         });
