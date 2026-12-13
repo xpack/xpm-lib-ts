@@ -248,6 +248,46 @@ console.log(action.commands)
 - `parentActions`
 - `commands`
 
+## Substitution variables
+
+The strings in `package.json`, for example the commands of the actions, are
+processed as [LiquidJS](https://liquidjs.com) templates. The following
+variables are available:
+
+| Variable | Content |
+|----------|---------|
+| `env` | The environment variables, as in `process.env` |
+| `os` | Details about the host, like `os.platform` and `os.arch` |
+| `path` | The path separators, like `path.sep` and `path.delimiter` |
+| `package` | The content of `package.json` |
+| `properties` | The `xpack.properties`, and, within a build configuration, its own and the inherited properties |
+| `configuration` | Within a build configuration, its definition and `configuration.name` |
+| `matrix` | Within an expanded template, the values of the matrix parameters |
+
+The properties of the build configurations which are not hidden also include
+`properties.buildFolderRelativePath`.
+
+For example:
+
+```json
+{
+  "xpack": {
+    "actions": {
+      "who": "echo {{ package.name }} on {{ os.platform }}, {{ env.HOME }}"
+    }
+  }
+}
+```
+
+:::caution
+
+The `env` variable is not filtered. Any `package.json`, or `xpm init`
+template, can read all the environment variables, including tokens and
+passwords, and write them to commands or generated files. Review the packages
+and the templates from untrusted sources before using them.
+
+:::
+
 :::info
 
 For more details, please read the [API Reference](/docs/api) pages.

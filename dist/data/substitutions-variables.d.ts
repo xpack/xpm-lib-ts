@@ -66,8 +66,10 @@ export type LiquidSubstitutionsStrings = Record<string, string | string[]>;
  * </li>
  * </ul>
  *
- * This ensures templates have access to appropriate
- * context without exposing unrelated data.
+ * The templates are not isolated from the host: <code>env</code> gives them
+ * all the environment variables, including any secrets stored there. Review
+ * the packages and the init templates from untrusted sources before using
+ * them.
  */
 export interface LiquidSubstitutionsVariables {
     /**
@@ -77,6 +79,10 @@ export interface LiquidSubstitutionsVariables {
      * Provides access to all environment variables via `env.VARIABLE_NAME`
      * in templates. Common uses include accessing `PATH`, `HOME`, `USER`, or
      * custom variables set by build scripts.
+     *
+     * The variables are not filtered, so a template can also read tokens,
+     * passwords, and other secrets stored in them, and write them to commands
+     * or generated files.
      *
      * See {@link https://nodejs.org/dist/latest-v16.x/docs/api/process.html#process_process_env | Node.js process.env documentation}
      */
