@@ -21,6 +21,10 @@ import * as liquidjs from 'liquidjs'
 // ----------------------------------------------------------------------------
 
 import { isJsonObject } from '../functions/is-something.js'
+import {
+  PROTECT_RAW_KEY,
+  protectBraces,
+} from '../functions/protect-substitutions.js'
 import { PlatformDetector } from './platform-detector.js'
 
 // ============================================================================
@@ -139,6 +143,8 @@ export class LiquidEngine extends liquidjs.Liquid {
     })
 
     this.platformDetector = platformDetector
+
+    this._registerRawTag()
 
     if (isFileAccessDisabled) {
       // Replace the tags, to explain why they fail.
@@ -273,6 +279,38 @@ export class LiquidEngine extends liquidjs.Liquid {
         return String(input)
       }
     })
+  }
+
+  // --------------------------------------------------------------------------
+  // Protected Methods.
+
+  /**
+   * Replaces the <code>raw</code> tag, so that its content is not evaluated
+   * by a later substitution pass.
+   *
+   * @remarks
+   * The content is protected only when the render context asks for it, as
+   * `performSubstitutions()` does; otherwise the tag behaves as usual.
+   */
+  protected _registerRawTag(): void {
+    // The built-in tag, typed with what is used here.
+    const RawTag = this.tags.raw as unknown as new (
+      ...args: ConstructorParameters<typeof liquidjs.Tag>
+    ) => liquidjs.Tag & { render(context: liquidjs.Context): string }
+
+    this.registerTag(
+      'raw',
+      class extends RawTag {
+        override render(context: liquidjs.Context): string {
+          const text = super.render(context)
+          const environments = context.environments as Record<string, unknown>
+
+          return environments[PROTECT_RAW_KEY] === true
+            ? protectBraces(text)
+            : text
+        }
+      }
+    )
   }
 }
 

@@ -10,6 +10,11 @@ import { LiquidSubstitutionsVariables } from '../data/substitutions-variables.js
  * The iterative approach supports nested substitutions where one property
  * references another.
  *
+ * Only the templates are substituted repeatedly. The values of the
+ * environment variables, the <code>package.json</code> fields outside the
+ * <code>xpack</code> section, and the content of the <code>raw</code> blocks
+ * are inserted as they are, even when they contain Liquid syntax.
+ *
  * Processing workflow:
  *
  * <ol>

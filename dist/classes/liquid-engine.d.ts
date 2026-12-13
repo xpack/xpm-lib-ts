@@ -87,5 +87,14 @@ export declare class LiquidEngine extends liquidjs.Liquid {
         options?: liquidjs.LiquidOptions;
         isFileAccessDisabled?: boolean;
     });
+    /**
+     * Replaces the <code>raw</code> tag, so that its content is not evaluated
+     * by a later substitution pass.
+     *
+     * @remarks
+     * The content is protected only when the render context asks for it, as
+     * `performSubstitutions()` does; otherwise the tag behaves as usual.
+     */
+    protected _registerRawTag(): void;
 }
 //# sourceMappingURL=liquid-engine.d.ts.map

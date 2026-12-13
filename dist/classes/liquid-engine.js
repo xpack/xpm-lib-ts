@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import * as util from 'node:util';
 import * as liquidjs from 'liquidjs';
 import { isJsonObject } from '../functions/is-something.js';
+import { PROTECT_RAW_KEY, protectBraces, } from '../functions/protect-substitutions.js';
 import { PlatformDetector } from './platform-detector.js';
 export class LiquidEngine extends liquidjs.Liquid {
     platformDetector;
@@ -21,6 +22,7 @@ export class LiquidEngine extends liquidjs.Liquid {
             ...(isFileAccessDisabled ? { templates: {} } : {}),
         });
         this.platformDetector = platformDetector;
+        this._registerRawTag();
         if (isFileAccessDisabled) {
             for (const tag of ['include', 'render', 'layout']) {
                 this.registerTag(tag, {
@@ -78,6 +80,18 @@ export class LiquidEngine extends liquidjs.Liquid {
             }
             else {
                 return String(input);
+            }
+        });
+    }
+    _registerRawTag() {
+        const RawTag = this.tags.raw;
+        this.registerTag('raw', class extends RawTag {
+            render(context) {
+                const text = super.render(context);
+                const environments = context.environments;
+                return environments[PROTECT_RAW_KEY] === true
+                    ? protectBraces(text)
+                    : text;
             }
         });
     }

@@ -2,6 +2,7 @@ import assert from 'node:assert';
 import { Context } from 'liquidjs';
 import { TemplateError } from '../classes/errors.js';
 import { LiquidPropertiesDrop, LiquidMatrixDrop, } from '../classes/liquid-drop.js';
+import { PROTECT_RAW_KEY, protectPackage, protectValue, restoreBraces, } from './protect-substitutions.js';
 const PERFORM_SUBSTITUTION_MAX_ITERATIONS = 42;
 const PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE = 42 * 1024;
 export async function performSubstitutions({ engine, input, substitutionsVariables, log, maxIterations = PERFORM_SUBSTITUTION_MAX_ITERATIONS, maxOutputSize = PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE, }) {
@@ -32,8 +33,11 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
     }
     const context = new Context({
         ...substitutionsVariables,
+        env: protectValue(substitutionsVariables.env),
+        package: protectPackage(substitutionsVariables.package),
         properties,
         matrix,
+        [PROTECT_RAW_KEY]: true,
     }, engine.options, { sync: false });
     log.trace(`performSubstitutions('${input}')`);
     let current = input;
@@ -61,7 +65,7 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
         catch (error) {
             if (error instanceof Error) {
                 log.trace(`Liquid error: ${error.message}`);
-                const cleanMessage = error.message.replace(/, line:.*/g, '');
+                const cleanMessage = restoreBraces(error.message.replace(/, line:.*/g, ''));
                 throw new TemplateError(cleanMessage);
             }
             else {
@@ -71,6 +75,6 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
         log.trace(`performSubstitutions() step ${String(count)} => (`, substituted, ')');
         current = substituted;
     }
-    return substituted;
+    return restoreBraces(substituted);
 }
 //# sourceMappingURL=perform-substitutions.js.map

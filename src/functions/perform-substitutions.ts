@@ -29,6 +29,12 @@ import {
   LiquidSubstitutionsVariables,
   LiquidSubstitutionsStrings,
 } from '../data/substitutions-variables.js'
+import {
+  PROTECT_RAW_KEY,
+  protectPackage,
+  protectValue,
+  restoreBraces,
+} from './protect-substitutions.js'
 
 // ============================================================================
 
@@ -52,6 +58,11 @@ const PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE = 42 * 1024 // 42KB
  * repeatedly rendering the input until no more substitutions are detected.
  * The iterative approach supports nested substitutions where one property
  * references another.
+ *
+ * Only the templates are substituted repeatedly. The values of the
+ * environment variables, the <code>package.json</code> fields outside the
+ * <code>xpack</code> section, and the content of the <code>raw</code> blocks
+ * are inserted as they are, even when they contain Liquid syntax.
  *
  * Processing workflow:
  *
@@ -157,8 +168,12 @@ export async function performSubstitutions({
   const context = new Context(
     {
       ...substitutionsVariables,
+      // These are data, not templates.
+      env: protectValue(substitutionsVariables.env),
+      package: protectPackage(substitutionsVariables.package),
       properties,
       matrix,
+      [PROTECT_RAW_KEY]: true,
     },
     engine.options,
     { sync: false }
@@ -225,7 +240,9 @@ export async function performSubstitutions({
     } catch (error) {
       if (error instanceof Error) {
         log.trace(`Liquid error: ${error.message}`)
-        const cleanMessage = error.message.replace(/, line:.*/g, '')
+        const cleanMessage = restoreBraces(
+          error.message.replace(/, line:.*/g, '')
+        )
         throw new TemplateError(cleanMessage)
         // Safety net: This handles the unlikely case where something other than
         // an Error is thrown. JavaScript/TypeScript allows throwing any value,
@@ -247,7 +264,7 @@ export async function performSubstitutions({
     current = substituted
   }
 
-  return substituted
+  return restoreBraces(substituted)
 }
 
 // ----------------------------------------------------------------------------

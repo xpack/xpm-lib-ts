@@ -168,15 +168,17 @@ await t.test(
   async (t): Promise<void> => {
     const substitutionsVariables = {
       package: {
-        properties2: {
-          valueWithParam: 'the {{ param }} value',
+        xpack: {
+          properties2: {
+            valueWithParam: 'the {{ param }} value',
+          },
         },
       },
     }
 
     const one = await performSubstitutionsHelper(
       "{% assign param = 'substituted' %}" +
-        '{{ package.properties2.valueWithParam }}',
+        '{{ package.xpack.properties2.valueWithParam }}',
       substitutionsVariables
     )
     t.equal(one, 'the substituted value', 'assign substituted')
@@ -339,3 +341,52 @@ await t.test(
 )
 
 // ----------------------------------------------------------------------------
+
+await t.test('external data is not evaluated', async (t): Promise<void> => {
+  const variables = {
+    env: { T: '{{ package.name }}' },
+    package: {
+      name: 'pk',
+      description: '{% if %}',
+      private: true,
+      keywords: ['{{ package.name }}'],
+      xpack: { properties: { p: '{{ package.name }}' } },
+    },
+    properties: {
+      fromEnv: '{{ env.T }}',
+      nested: { list: [{ k: '{{ package.name }}' }] },
+      literal: '{% raw %}{{ os.platform }}{% endraw %}',
+    },
+  }
+
+  const expect = async (input: string, output: string): Promise<void> => {
+    t.equal(await performSubstitutionsHelper(input, variables), output, input)
+  }
+
+  await expect('{{ env.T }}', '{{ package.name }}')
+  await expect('{{ properties.fromEnv }}', '{{ package.name }}')
+  await expect('{{ package.description }}', '{% if %}')
+  await expect('{{ package.keywords }}', '{{ package.name }}')
+  await expect('{% raw %}{{ a }}{% endraw %}', '{{ a }}')
+  await expect('{{ properties.literal }}', '{{ os.platform }}')
+
+  // The xpack section of package.json still contains templates.
+  await expect('{{ package.xpack.properties.p }}', 'pk')
+  await expect('{{ properties.nested.list[0].k }}', 'pk')
+
+  t.equal(
+    await performSubstitutionsHelper('{{ 1 }}', { package: undefined }),
+    '1',
+    'without package'
+  )
+})
+
+await t.test('raw is unchanged outside substitutions', async (t) => {
+  const engine = new xpm.LiquidEngine()
+
+  t.equal(
+    await engine.parseAndRender('{% raw %}{{ a }}{% endraw %}', {}),
+    '{{ a }}',
+    'braces are not masked'
+  )
+})
