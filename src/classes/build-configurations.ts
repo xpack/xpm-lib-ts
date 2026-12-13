@@ -2204,7 +2204,8 @@ export class BuildConfiguration {
 
     const inheritedActionsMap: Map<string, Action> = new Map<string, Action>()
 
-    for (const inheritedBuildConfigurationName of inheritsNames) {
+    // A parent listed more than once is processed only the first time.
+    for (const inheritedBuildConfigurationName of new Set(inheritsNames)) {
       await this._processInheritedConfiguration(
         inheritedBuildConfigurationName,
         inheritedActionsMap

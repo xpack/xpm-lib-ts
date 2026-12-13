@@ -492,3 +492,39 @@ await t.test(
     }
   }
 )
+
+await t.test(
+  'BuildConfigurations - a parent listed twice',
+  async (t): Promise<void> => {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          buildConfigurations: {
+            b: { properties: { x: 'b', y: 'b' } },
+            c: { properties: { y: 'c' } },
+            a: { inherits: ['b', 'c', 'b'] },
+            self: { inherits: ['self', 'self'] },
+          },
+        },
+      },
+    })
+    await model.buildConfigurations.initialise()
+
+    const configuration = model.buildConfigurations.get('a')
+    await configuration.initialise()
+    t.equal(configuration.properties.x, 'b', 'inherited')
+    t.equal(configuration.properties.y, 'c', 'first position counts')
+
+    await t.rejects(
+      async () => await model.buildConfigurations.get('self').initialise(),
+      {
+        constructor: xpm.ConfigurationError,
+        message: /circular reference "self"/,
+      },
+      'cycles are still detected'
+    )
+  }
+)

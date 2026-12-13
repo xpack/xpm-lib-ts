@@ -531,7 +531,7 @@ export class BuildConfiguration {
         this.inheritsNames = inheritsNames;
         log.trace(this.name, 'inherits from', this.inheritsNames);
         const inheritedActionsMap = new Map();
-        for (const inheritedBuildConfigurationName of inheritsNames) {
+        for (const inheritedBuildConfigurationName of new Set(inheritsNames)) {
             await this._processInheritedConfiguration(inheritedBuildConfigurationName, inheritedActionsMap);
         }
         return inheritedActionsMap;
