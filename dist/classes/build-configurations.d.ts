@@ -1134,12 +1134,12 @@ export declare class BuildConfiguration {
      * <li>Extract the <code>inherits</code> (or deprecated
      *    <code>inherit</code>) field from the
      *    configuration.</li>
-     * <li>Stringify the inherits field and check for template syntax
+     * <li>Check the inherits field for template syntax
      *    (<code>\{\{</code> or <code>\{%</code>).</li>
      * <li>If templates are found:
      *   <ul>
-     *   <li>Perform Liquid substitutions with current variable context.</li>
-     *   <li>Parse the substituted JSON string back into an object.</li>
+     *   <li>Perform Liquid substitutions on each string, with the current
+     *      variable context.</li>
      *   <li>Return a new configuration object with the substituted inherits
      *      field and all other fields unchanged.</li>
      *   </ul>
@@ -1160,6 +1160,28 @@ export declare class BuildConfiguration {
      * If Liquid template substitution fails on the inherits field.
      */
     protected _substituteInherits(): Promise<JsonBuildConfigurationContent>;
+    /**
+     * Performs substitutions on all the strings of a JSON value.
+     *
+     * @remarks
+     * Substituting the strings one by one, instead of the JSON text, keeps
+     * backslashes and quotes in the substituted values unchanged.
+     *
+     * The property names are substituted too. An array of strings with Liquid
+     * tags is substituted as a block of lines, since a tag may span several
+     * elements; the result is split again into lines.
+     *
+     * @param value - The JSON value.
+     * @param substitutionsVariables - The variables available to Liquid.
+     * @returns A promise that resolves to a substituted copy of the value.
+     *
+     * @throws {@link TemplateError}
+     * If a substitution fails.
+     */
+    protected _substituteStrings({ value, substitutionsVariables, }: {
+        value: unknown;
+        substitutionsVariables: LiquidSubstitutionsVariables;
+    }): Promise<unknown>;
     /**
      * Parses the inherits field from JSON configuration.
      *

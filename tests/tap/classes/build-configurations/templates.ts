@@ -552,3 +552,93 @@ await t.test(
     )
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'BuildConfigurations - substituted values are not JSON text',
+  async (t): Promise<void> => {
+    for (const value of ['C:\\temp', 'C:\\Users\\me', 'say "hi"']) {
+      const model = new xpm.DataModel({
+        log,
+        jsonPackage: {
+          name: 'p',
+          version: '1.0.0',
+          description: value,
+          xpack: {
+            buildConfigurations: {
+              [value]: {},
+              'c-{{ matrix.n }}': {
+                matrix: { n: ['a'] },
+                template: {
+                  properties: {
+                    dir: '{{ package.description }}',
+                    list: ['{{ package.description }}', 'x'],
+                  },
+                },
+              },
+              d: {
+                inherits: ['{{ package.description }}'],
+                dependencies: { x: '{{ package.description }}' },
+              },
+            },
+          },
+        },
+      })
+      await model.buildConfigurations.initialise()
+
+      const fromTemplate = model.buildConfigurations.get('c-a')
+      await fromTemplate.initialise()
+      t.equal(fromTemplate.properties.dir, value, `property ${value}`)
+      t.same(fromTemplate.properties.list, [value, 'x'], `array ${value}`)
+
+      const plain = model.buildConfigurations.get('d')
+      await plain.initialise()
+      t.same(plain.inheritsNames, [value], `inherits ${value}`)
+      t.same(plain.dependencies, { x: value }, `dependencies ${value}`)
+    }
+  }
+)
+
+await t.test(
+  'BuildConfigurations - Liquid tags spanning array elements',
+  async (t): Promise<void> => {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          buildConfigurations: {
+            'c-{{ matrix.n }}': {
+              matrix: { n: ['a'] },
+              template: {
+                actions: {
+                  build: [
+                    "{% if matrix.n == 'a' %}",
+                    'echo {{ matrix.n }}',
+                    '{% endif %}',
+                  ],
+                  test: '{% if matrix.n == "a" %}echo{% endif %}',
+                },
+              },
+            },
+          },
+        },
+      },
+    })
+    await model.buildConfigurations.initialise()
+
+    const configuration = model.buildConfigurations.get('c-a')
+    await configuration.initialise()
+    await configuration.actions.initialise()
+    const action = configuration.actions.get('build')
+    await action.initialise()
+
+    t.same(action.commands, ['', 'echo a'], 'commands')
+
+    const quoted = configuration.actions.get('test')
+    await quoted.initialise()
+    t.same(quoted.commands, ['echo'], 'double quotes in tags')
+  }
+)

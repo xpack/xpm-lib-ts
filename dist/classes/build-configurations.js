@@ -279,23 +279,19 @@ export class BuildConfiguration {
             dependencies: this.dependencies,
             devDependencies: this.devDependencies,
         };
-        const stringifiedDependencies = JSON.stringify(unsubstitutedDependencies);
-        if (hasLiquidSyntax(stringifiedDependencies)) {
-            let substitutedDependencies;
+        if (hasLiquidSyntax(JSON.stringify(unsubstitutedDependencies))) {
+            let parsedDependencies;
             try {
-                substitutedDependencies = await performSubstitutions({
-                    log,
-                    engine: this.parentBuildConfigurations.engine,
-                    input: stringifiedDependencies,
+                parsedDependencies = (await this._substituteStrings({
+                    value: unsubstitutedDependencies,
                     substitutionsVariables: this._substitutionsVariables,
-                });
+                }));
             }
             catch (error) {
                 const message = getErrorMessage(error) +
                     ` in buildConfiguration "${this.name}" dependencies`;
                 throw new ConfigurationError(message);
             }
-            const parsedDependencies = JSON.parse(substitutedDependencies);
             this.dependencies = parsedDependencies.dependencies ?? {};
             this.devDependencies = parsedDependencies.devDependencies ?? {};
         }
@@ -329,16 +325,11 @@ export class BuildConfiguration {
         return this._buildFolderRelativePath;
     }
     async _substituteTemplate() {
-        const log = this._log;
         let localJsonBuildConfiguration;
-        const stringifiedJsonBuildConfiguration = JSON.stringify(this.jsonBuildConfiguration);
-        if (hasLiquidSyntax(stringifiedJsonBuildConfiguration)) {
-            let substitutedJsonBuildConfiguration;
+        if (hasLiquidSyntax(JSON.stringify(this.jsonBuildConfiguration))) {
             try {
-                substitutedJsonBuildConfiguration = await performSubstitutions({
-                    log,
-                    engine: this.parentBuildConfigurations.engine,
-                    input: stringifiedJsonBuildConfiguration,
+                localJsonBuildConfiguration = (await this._substituteStrings({
+                    value: this.jsonBuildConfiguration,
                     substitutionsVariables: {
                         ...this._substitutionsVariables,
                         matrix: this.matrixParameters ?? {},
@@ -347,13 +338,12 @@ export class BuildConfiguration {
                             name: this.name,
                         },
                     },
-                });
+                }));
             }
             catch (error) {
                 const message = getErrorMessage(error) + ` in buildConfiguration "${this.name}"`;
                 throw new ConfigurationError(message);
             }
-            localJsonBuildConfiguration = JSON.parse(substitutedJsonBuildConfiguration);
         }
         else {
             localJsonBuildConfiguration = this.jsonBuildConfiguration;
@@ -361,16 +351,13 @@ export class BuildConfiguration {
         return localJsonBuildConfiguration;
     }
     async _substituteInherits() {
-        const log = this._log;
         let localJsonBuildConfiguration;
-        const stringifiedJsonInherits = JSON.stringify(this.jsonBuildConfiguration.inherits ?? {});
-        if (hasLiquidSyntax(stringifiedJsonInherits)) {
-            let substitutedJsonInherits;
+        const jsonInherits = this.jsonBuildConfiguration.inherits ?? {};
+        if (hasLiquidSyntax(JSON.stringify(jsonInherits))) {
+            let substitutedInherits;
             try {
-                substitutedJsonInherits = await performSubstitutions({
-                    log,
-                    engine: this.parentBuildConfigurations.engine,
-                    input: stringifiedJsonInherits,
+                substitutedInherits = (await this._substituteStrings({
+                    value: jsonInherits,
                     substitutionsVariables: {
                         ...this._substitutionsVariables,
                         configuration: {
@@ -378,7 +365,7 @@ export class BuildConfiguration {
                             name: this.name,
                         },
                     },
-                });
+                }));
             }
             catch (error) {
                 const message = getErrorMessage(error) +
@@ -387,13 +374,56 @@ export class BuildConfiguration {
             }
             localJsonBuildConfiguration = {
                 ...this.jsonBuildConfiguration,
-                inherits: JSON.parse(substitutedJsonInherits),
+                inherits: substitutedInherits,
             };
         }
         else {
             localJsonBuildConfiguration = this.jsonBuildConfiguration;
         }
         return localJsonBuildConfiguration;
+    }
+    async _substituteStrings({ value, substitutionsVariables, }) {
+        const substitute = async (input) => hasLiquidSyntax(input)
+            ? await performSubstitutions({
+                log: this._log,
+                engine: this.parentBuildConfigurations.engine,
+                input,
+                substitutionsVariables,
+            })
+            : input;
+        if (isString(value)) {
+            return await substitute(value);
+        }
+        if (Array.isArray(value)) {
+            const elements = value;
+            if (elements.every((element) => isString(element)) &&
+                elements.some((element) => element.includes('{%'))) {
+                const block = await substitute(elements.join('\n'));
+                return block.split(/\r?\n/);
+            }
+            const results = [];
+            for (const element of elements) {
+                results.push(await this._substituteStrings({
+                    value: element,
+                    substitutionsVariables,
+                }));
+            }
+            return results;
+        }
+        if (isJsonObject(value)) {
+            const entries = [];
+            for (const [key, content] of Object.entries(value)) {
+                entries.push([
+                    await substitute(key),
+                    await this._substituteStrings({
+                        value: content,
+                        substitutionsVariables,
+                    }),
+                ]);
+            }
+            return Object.fromEntries(entries);
+        }
+        return value;
     }
     _parseInheritsField(localJsonBuildConfiguration) {
         let jsonInherits = [];
