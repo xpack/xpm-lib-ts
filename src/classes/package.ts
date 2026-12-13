@@ -12,6 +12,7 @@
 // ----------------------------------------------------------------------------
 
 import assert from 'node:assert'
+import { randomUUID } from 'node:crypto'
 import * as fs from 'node:fs/promises'
 import * as path from 'node:path'
 
@@ -279,18 +280,58 @@ export class Package {
    * The JSON content is passed explicitly rather than using the cached
    * value.
    *
+   * To avoid a damaged file after a crash or with a full disk, the content
+   * is written to a temporary file, which then replaces `package.json`;
+   * this requires write access to the folder. The indentation, the line
+   * endings, the permissions, and a symbolic link are preserved.
+   *
    * @param jsonPackage - The `package.json` content to write.
    * @returns A promise that resolves when the file has been written.
+   *
+   * @throws Error
+   * If the file cannot be written, for example because it is read-only.
    */
   async rewritePackageDotJson(jsonPackage: JsonXpmPackage): Promise<void> {
     const log = this._log
 
     assert(jsonPackage, 'jsonPackage is required')
-    const jsonString = JSON.stringify(jsonPackage, null, 2) + '\n'
+    let filePath = path.join(this.packageFolderPath, 'package.json')
+    let previousContent = ''
+    let mode: number | undefined
+    try {
+      // Write to the target of a symbolic link, not over the link.
+      filePath = await fs.realpath(filePath)
+      // Renaming would replace a read-only file, so check it explicitly.
+      await fs.access(filePath, fs.constants.W_OK)
+      mode = (await fs.stat(filePath)).mode
+      previousContent = await fs.readFile(filePath, 'utf8')
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+        throw error
+      }
+    }
 
-    const jsonFilePath = path.join(this.packageFolderPath, 'package.json')
-    log.trace(`write filePath: '${jsonFilePath}'`)
-    await fs.writeFile(jsonFilePath, jsonString)
+    const indentation = /^[ \t]+/m.exec(previousContent)?.[0] ?? '  '
+    const endOfLine = previousContent.includes('\r\n') ? '\r\n' : '\n'
+    const jsonString = (
+      JSON.stringify(jsonPackage, null, indentation) + '\n'
+    ).replaceAll('\n', endOfLine)
+
+    log.trace(`write filePath: '${filePath}'`)
+    const temporaryFilePath = `${filePath}.${randomUUID()}.tmp`
+    try {
+      await fs.writeFile(temporaryFilePath, jsonString, {
+        flag: 'wx',
+        flush: true,
+      })
+      if (mode !== undefined) {
+        await fs.chmod(temporaryFilePath, mode)
+      }
+      await fs.rename(temporaryFilePath, filePath)
+    } catch (error) {
+      await fs.rm(temporaryFilePath, { force: true })
+      throw error
+    }
   }
 
   /**

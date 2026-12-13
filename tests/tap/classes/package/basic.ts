@@ -290,3 +290,75 @@ await t.test(
     t.equal(jsonPackage?.name, 'bom', 'byte order mark ignored')
   }
 )
+
+await t.test(
+  'Package - rewrite preserves the file',
+  async (t): Promise<void> => {
+    const jsonPackage = {
+      name: 'a',
+      version: '1.0.0',
+    } as xpm.JsonXpmPackage
+
+    const rewrite = async (packageFolderPath: string): Promise<string> => {
+      const xpmPackage = new xpm.Package({ log, packageFolderPath })
+      await xpmPackage.rewritePackageDotJson(jsonPackage)
+      return fs.readFile(path.join(packageFolderPath, 'package.json'), 'utf8')
+    }
+    const expected = (indent: string, eol: string): string =>
+      [
+        '{',
+        `${indent}"name": "a",`,
+        `${indent}"version": "1.0.0"`,
+        '}',
+        '',
+      ].join(eol)
+
+    t.equal(await rewrite(t.testdir({})), expected('  ', '\n'), 'new file')
+
+    for (const [indent, eol] of [
+      ['\t', '\r\n'],
+      ['    ', '\n'],
+    ] as const) {
+      const folderPath = t.testdir({
+        'package.json': `{${eol}${indent}"name": "b"${eol}}${eol}`,
+      })
+      t.equal(await rewrite(folderPath), expected(indent, eol))
+      t.same(await fs.readdir(folderPath), ['package.json'], 'no leftovers')
+    }
+
+    // Permissions and symbolic links behave differently on Windows, and
+    // permissions are not enforced for root.
+    const skip = process.platform === 'win32' || process.getuid?.() === 0
+
+    await t.test('permissions and links', { skip }, async (t) => {
+      const folderPath = t.testdir({
+        real: { 'file.json': '{}' },
+        link: {},
+      })
+      const realPath = path.join(folderPath, 'real', 'file.json')
+      const linkPath = path.join(folderPath, 'link', 'package.json')
+      await fs.symlink(realPath, linkPath)
+      await fs.chmod(realPath, 0o604)
+
+      await rewrite(path.join(folderPath, 'link'))
+      t.ok((await fs.lstat(linkPath)).isSymbolicLink(), 'still a link')
+      t.equal((await fs.stat(realPath)).mode & 0o777, 0o604, 'same mode')
+      t.equal(await fs.readFile(realPath, 'utf8'), expected('  ', '\n'))
+
+      await fs.chmod(realPath, 0o444)
+      await t.rejects(rewrite(path.join(folderPath, 'link')), {
+        code: 'EACCES',
+      })
+
+      // The temporary file cannot be created.
+      await fs.chmod(realPath, 0o644)
+      const realFolderPath = path.join(folderPath, 'real')
+      await fs.chmod(realFolderPath, 0o555)
+      await t.rejects(rewrite(path.join(folderPath, 'link')), {
+        code: 'EACCES',
+      })
+      // Restore, to allow the fixture to be removed.
+      await fs.chmod(realFolderPath, 0o755)
+    })
+  }
+)

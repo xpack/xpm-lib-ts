@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import semver from 'semver';
@@ -52,10 +53,39 @@ export class Package {
     async rewritePackageDotJson(jsonPackage) {
         const log = this._log;
         assert(jsonPackage, 'jsonPackage is required');
-        const jsonString = JSON.stringify(jsonPackage, null, 2) + '\n';
-        const jsonFilePath = path.join(this.packageFolderPath, 'package.json');
-        log.trace(`write filePath: '${jsonFilePath}'`);
-        await fs.writeFile(jsonFilePath, jsonString);
+        let filePath = path.join(this.packageFolderPath, 'package.json');
+        let previousContent = '';
+        let mode;
+        try {
+            filePath = await fs.realpath(filePath);
+            await fs.access(filePath, fs.constants.W_OK);
+            mode = (await fs.stat(filePath)).mode;
+            previousContent = await fs.readFile(filePath, 'utf8');
+        }
+        catch (error) {
+            if (error.code !== 'ENOENT') {
+                throw error;
+            }
+        }
+        const indentation = /^[ \t]+/m.exec(previousContent)?.[0] ?? '  ';
+        const endOfLine = previousContent.includes('\r\n') ? '\r\n' : '\n';
+        const jsonString = (JSON.stringify(jsonPackage, null, indentation) + '\n').replaceAll('\n', endOfLine);
+        log.trace(`write filePath: '${filePath}'`);
+        const temporaryFilePath = `${filePath}.${randomUUID()}.tmp`;
+        try {
+            await fs.writeFile(temporaryFilePath, jsonString, {
+                flag: 'wx',
+                flush: true,
+            });
+            if (mode !== undefined) {
+                await fs.chmod(temporaryFilePath, mode);
+            }
+            await fs.rename(temporaryFilePath, filePath);
+        }
+        catch (error) {
+            await fs.rm(temporaryFilePath, { force: true });
+            throw error;
+        }
     }
     isNpmPackage() {
         const jsonPackage = this.jsonPackage;
