@@ -224,3 +224,150 @@ await t.test(
     // -----
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'BuildConfigurations - origin of configurations and actions',
+  async (t): Promise<void> => {
+    const template = (matrix: string, value: string) => ({
+      matrix: { [matrix]: [value] },
+      template: 'echo',
+    })
+    const jsonPackage = {
+      name: 'p',
+      version: '1.0.0',
+      xpack: {
+        actions: { top: 'echo', 't-{{ matrix.a }}': template('a', '1') },
+        buildConfigurations: {
+          base: { actions: { inherited: 'echo', both: 'echo' } },
+          other: { actions: { both: 'echo' } },
+          plain: {
+            inherits: ['base', 'other'],
+            actions: { own: 'echo', 'm-{{ matrix.b }}': template('b', '2') },
+          },
+          'gen-{{ matrix.p }}': {
+            matrix: { p: ['x'] },
+            template: {
+              inherits: 'base',
+              actions: {
+                'a-{{ matrix.p }}': 'echo',
+                'n-{{ matrix.c }}': template('c', '3'),
+              },
+            },
+          },
+          grandchild: { inherits: 'gen-x' },
+        },
+      },
+    }
+    const model = new xpm.DataModel({ log, jsonPackage })
+    await model.actions.initialise()
+    await model.buildConfigurations.initialise()
+
+    const at = (jsonPath: readonly string[]): unknown =>
+      jsonPath.reduce<unknown>(
+        (node, key) => (node as Record<string, unknown> | undefined)?.[key],
+        jsonPackage
+      )
+
+    const top = ['xpack', 'actions']
+    t.same(model.actions.get('top').origin, [...top, 'top'])
+    t.same(model.actions.get('t-1').origin, [...top, 't-{{ matrix.a }}'])
+
+    const configurations = ['xpack', 'buildConfigurations']
+    const base = [...configurations, 'base', 'actions']
+    const own = [...configurations, 'plain', 'actions']
+    const gen = [...configurations, 'gen-{{ matrix.p }}']
+    const generated = [...gen, 'template', 'actions']
+    const expected: Record<string, Record<string, string[]>> = {
+      plain: {
+        inherited: [...base, 'inherited'],
+        both: [...configurations, 'other', 'actions', 'both'],
+        own: [...own, 'own'],
+        'm-2': [...own, 'm-{{ matrix.b }}'],
+      },
+      'gen-x': {
+        inherited: [...base, 'inherited'],
+        'a-x': [...generated, 'a-{{ matrix.p }}'],
+        'n-3': [...generated, 'n-{{ matrix.c }}'],
+      },
+      grandchild: {
+        inherited: [...base, 'inherited'],
+        'a-x': [...generated, 'a-{{ matrix.p }}'],
+      },
+    }
+
+    // An action constructed directly has no definition in the file.
+    const direct = new xpm.Action({
+      actionName: 'direct',
+      jsonAction: 'echo',
+      parentActions: model.actions,
+    })
+    t.equal(direct.originalName, 'direct')
+    t.same(direct.origin, [])
+
+    // Available before initialise().
+    t.same(model.buildConfigurations.get('gen-x').origin, gen)
+
+    // Direct and generated items have the names written in the file.
+    t.equal(model.actions.get('top').originalName, 'top')
+    t.equal(model.actions.get('t-1').originalName, 't-{{ matrix.a }}')
+    t.equal(model.buildConfigurations.get('plain').originalName, 'plain')
+    t.equal(
+      model.buildConfigurations.get('gen-x').originalName,
+      'gen-{{ matrix.p }}'
+    )
+
+    for (const [name, actions] of Object.entries(expected)) {
+      const configuration = model.buildConfigurations.get(name)
+      await configuration.initialise()
+      await configuration.actions.initialise()
+      t.ok(at(configuration.origin), `${name} is in the file`)
+
+      for (const [actionName, origin] of Object.entries(actions)) {
+        const action = configuration.actions.get(actionName)
+        t.same(action.origin, origin, `${name} ${actionName}`)
+        t.equal(action.originalName, origin.at(-1))
+        t.ok(at(action.origin), `${name} ${actionName} is in the file`)
+      }
+    }
+  }
+)
+
+await t.test(
+  'BuildConfigurations - action names of template configurations',
+  async (t): Promise<void> => {
+    const configurationWith = async (actions: Record<string, string>) => {
+      const jsonPackage = {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          buildConfigurations: {
+            'gen-{{ matrix.p }}': {
+              matrix: { p: ['x'] },
+              template: { actions },
+            },
+          },
+        },
+      }
+      const model = new xpm.DataModel({ log, jsonPackage })
+      await model.buildConfigurations.initialise()
+      const configuration = model.buildConfigurations.get('gen-x')
+      await configuration.initialise()
+      return configuration
+    }
+
+    const duplicate = await configurationWith({
+      'a-x': 'echo',
+      'a-{{ matrix.p }}': 'echo',
+    })
+    await t.rejects(duplicate.actions.initialise(), {
+      message: /action name "a-x" already defined/,
+    })
+
+    const wrong = await configurationWith({ 'a-{{ matrix.q }}': 'echo' })
+    await t.rejects(wrong.actions.initialise(), {
+      message: /in action "a-\{\{ matrix.q \}\}"/,
+    })
+  }
+)

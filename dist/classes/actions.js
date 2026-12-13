@@ -40,6 +40,7 @@ export class Actions {
                     jsonAction: inheritedAction.jsonAction,
                     parentActions: this,
                     matrixParameters: inheritedAction.matrixParameters,
+                    origin: inheritedAction.origin,
                 });
                 this._actionsMap.set(inheritedActionName, action);
             }
@@ -64,20 +65,26 @@ export class Actions {
             log.trace(`${Actions.name}.initialise()`);
         }
         for (const [actionName, jsonAction] of Object.entries(this.jsonActions)) {
-            if (hasLiquidSyntax(actionName)) {
+            const isActionTemplate = hasLiquidSyntax(actionName) &&
+                (this.buildConfiguration?.isTemplate !== true ||
+                    (isJsonObject(jsonAction) && 'template' in jsonAction));
+            if (isActionTemplate) {
                 await this._processTemplate({
                     actionName,
                     jsonActionTemplate: jsonAction,
                 });
             }
             else {
-                if (this._namesSet.has(actionName)) {
-                    throw new ConfigurationError(`action name "${actionName}" already defined`);
+                const name = hasLiquidSyntax(actionName)
+                    ? await this._substituteName(actionName)
+                    : actionName;
+                if (this._namesSet.has(name)) {
+                    throw new ConfigurationError(`action name "${name}" already defined`);
                 }
                 else {
-                    this._actionsMap.set(actionName, undefined);
-                    this._jsonActionsNamesMap.set(actionName, actionName);
-                    this._namesSet.add(actionName);
+                    this._actionsMap.set(name, undefined);
+                    this._jsonActionsNamesMap.set(name, actionName);
+                    this._namesSet.add(name);
                 }
             }
         }
@@ -119,10 +126,37 @@ export class Actions {
                 actionName,
                 jsonAction,
                 parentActions: this,
+                origin: this._getOrigin(jsonActionName),
             });
             this._actionsMap.set(actionName, action);
         }
         return action;
+    }
+    async _substituteName(actionName) {
+        try {
+            return await performSubstitutions({
+                log: this.log,
+                engine: this.engine,
+                input: actionName,
+                substitutionsVariables: this.substitutionsVariables,
+            });
+        }
+        catch (error) {
+            const message = getErrorMessage(error) + ` in action "${actionName}"`;
+            throw new ConfigurationError(message);
+        }
+    }
+    _getOrigin(jsonActionName) {
+        const configuration = this.buildConfiguration;
+        let prefix = ['xpack', 'actions'];
+        if (configuration !== undefined) {
+            prefix = [
+                ...configuration.origin,
+                ...(configuration.isTemplate ? ['template'] : []),
+                'actions',
+            ];
+        }
+        return [...prefix, jsonActionName];
     }
     async _processTemplate({ actionName, jsonActionTemplate, }) {
         try {
@@ -177,6 +211,7 @@ export class Actions {
                 actionName: expandedName,
                 jsonAction: templateContent,
                 parentActions: this,
+                origin: this._getOrigin(actionName),
                 matrixParameters: { ...combination },
             }),
         });
@@ -189,7 +224,9 @@ export class Action {
     _matrixParameters;
     _commands;
     _isInitialised = false;
-    constructor({ actionName, jsonAction, parentActions, matrixParameters, }) {
+    originalName;
+    origin;
+    constructor({ actionName, jsonAction, parentActions, matrixParameters, origin = [], }) {
         assert(actionName, 'actionName is required');
         assert(parentActions, 'parentActions is required');
         const log = parentActions.log;
@@ -197,6 +234,8 @@ export class Action {
         this.name = actionName;
         this.jsonAction = jsonAction;
         this.parentActions = parentActions;
+        this.origin = origin;
+        this.originalName = origin.at(-1) ?? actionName;
         this._matrixParameters = {
             ...parentActions.substitutionsVariables.matrix,
             ...matrixParameters,

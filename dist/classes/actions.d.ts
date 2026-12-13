@@ -402,6 +402,28 @@ export declare class Actions {
      */
     get(actionName: string): Action;
     /**
+     * Substitutes the variables in the name of an action.
+     *
+     * @remarks
+     * Used for the actions of a template configuration which are not action
+     * templates.
+     *
+     * @param actionName - The name of the action, as written in the file.
+     * @returns A promise that resolves to the substituted name.
+     *
+     * @throws {@link ConfigurationError}
+     * If the substitution fails.
+     */
+    protected _substituteName(actionName: string): Promise<string>;
+    /**
+     * Computes the JSON path of the definition of an action.
+     *
+     * @param jsonActionName - The key of the action in
+     *    <code>jsonActions</code>.
+     * @returns The keys leading to the definition in <code>package.json</code>.
+     */
+    protected _getOrigin(jsonActionName: string): string[];
+    /**
      * Processes a template action by expanding it and registering the generated
      * actions.
      *
@@ -507,6 +529,11 @@ export interface ActionConstructorParameters {
      * Optional matrix parameter values for template-generated actions.
      */
     matrixParameters?: LiquidSubstitutionsStrings;
+    /**
+     * The keys leading to the definition of the action in
+     * <code>package.json</code>.
+     */
+    origin?: readonly string[];
 }
 /**
  * An individual <b>xpm</b> action containing commands to be executed.
@@ -677,6 +704,25 @@ export declare class Action {
      */
     protected _isInitialised: boolean;
     /**
+     * The name of the action as written in <code>package.json</code>.
+     *
+     * @remarks
+     * Useful to identify the definition of an action, since it is the same as
+     * <code>name</code> only for the actions that were not generated from a
+     * template and have no Liquid syntax in the name.
+     */
+    readonly originalName: string;
+    /**
+     * The JSON path of the definition of the action.
+     *
+     * @remarks
+     * Useful to show the definition in <code>package.json</code>. The keys
+     * are those written in the file, not the expanded names; an inherited
+     * action has the path of the action that it inherits. Empty for actions
+     * constructed without it.
+     */
+    readonly origin: readonly string[];
+    /**
      * Constructs an action instance.
      *
      * @remarks
@@ -690,7 +736,7 @@ export declare class Action {
      * @param matrixParameters - Optional matrix parameter values for
      * template-generated actions.
      */
-    constructor({ actionName, jsonAction, parentActions, matrixParameters, }: ActionConstructorParameters);
+    constructor({ actionName, jsonAction, parentActions, matrixParameters, origin, }: ActionConstructorParameters);
     /**
      * The values of the matrix parameters used to substitute the commands.
      *

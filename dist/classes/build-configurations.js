@@ -208,6 +208,8 @@ export class BuildConfiguration {
     _inheritedNamesSet = new Set();
     _activeInitialisations = 0;
     _isInitialised = false;
+    originalName;
+    origin;
     constructor({ buildConfigurationName, templateBuildConfigurationName, jsonBuildConfiguration, parentBuildConfigurations, matrixParameters, }) {
         assert(buildConfigurationName, 'buildConfigurationName is required');
         assert(jsonBuildConfiguration, 'jsonBuildConfiguration is required');
@@ -229,6 +231,8 @@ export class BuildConfiguration {
         };
         this.isHidden = this.jsonBuildConfiguration.hidden ?? false;
         this.isTemplate = this.templateName !== undefined;
+        this.originalName = this.templateName ?? this.name;
+        this.origin = ['xpack', 'buildConfigurations', this.originalName];
     }
     async initialise() {
         if (!this._isInitialised && this._activeInitialisations === 0) {
@@ -361,11 +365,7 @@ export class BuildConfiguration {
                     substitutionsVariables,
                 }));
                 if (actions !== undefined) {
-                    localJsonBuildConfiguration.actions =
-                        await this._substituteActionNames({
-                            actions,
-                            substitutionsVariables,
-                        });
+                    localJsonBuildConfiguration.actions = actions;
                 }
             }
             catch (error) {
@@ -452,24 +452,6 @@ export class BuildConfiguration {
             return Object.fromEntries(entries);
         }
         return value;
-    }
-    async _substituteActionNames({ actions, substitutionsVariables, }) {
-        const entries = [];
-        for (const [name, content] of Object.entries(actions)) {
-            const isActionTemplate = isJsonObject(content) && 'template' in content;
-            entries.push([
-                isActionTemplate || !hasLiquidSyntax(name)
-                    ? name
-                    : await performSubstitutions({
-                        log: this._log,
-                        engine: this.parentBuildConfigurations.engine,
-                        input: name,
-                        substitutionsVariables,
-                    }),
-                content,
-            ]);
-        }
-        return Object.fromEntries(entries);
     }
     _parseInheritsField(localJsonBuildConfiguration) {
         let jsonInherits = [];

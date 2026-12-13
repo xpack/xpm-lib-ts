@@ -414,6 +414,7 @@ export class Actions {
           jsonAction: inheritedAction.jsonAction,
           parentActions: this,
           matrixParameters: inheritedAction.matrixParameters,
+          origin: inheritedAction.origin,
         })
         this._actionsMap.set(inheritedActionName, action)
       }
@@ -466,20 +467,29 @@ export class Actions {
     }
 
     for (const [actionName, jsonAction] of Object.entries(this.jsonActions)) {
-      if (hasLiquidSyntax(actionName)) {
+      // In a template configuration, a name with Liquid syntax is that of
+      // an action template only if it has the `template` property; otherwise
+      // it refers to the variables of the configuration.
+      const isActionTemplate =
+        hasLiquidSyntax(actionName) &&
+        (this.buildConfiguration?.isTemplate !== true ||
+          (isJsonObject(jsonAction) && 'template' in (jsonAction as object)))
+
+      if (isActionTemplate) {
         await this._processTemplate({
           actionName,
           jsonActionTemplate: jsonAction as JsonActionTemplate,
         })
       } else {
-        if (this._namesSet.has(actionName)) {
-          throw new ConfigurationError(
-            `action name "${actionName}" already defined`
-          )
+        const name = hasLiquidSyntax(actionName)
+          ? await this._substituteName(actionName)
+          : actionName
+        if (this._namesSet.has(name)) {
+          throw new ConfigurationError(`action name "${name}" already defined`)
         } else {
-          this._actionsMap.set(actionName, undefined)
-          this._jsonActionsNamesMap.set(actionName, actionName)
-          this._namesSet.add(actionName)
+          this._actionsMap.set(name, undefined)
+          this._jsonActionsNamesMap.set(name, actionName)
+          this._namesSet.add(name)
         }
       }
     }
@@ -627,11 +637,59 @@ export class Actions {
         actionName,
         jsonAction,
         parentActions: this,
+        origin: this._getOrigin(jsonActionName),
       })
       this._actionsMap.set(actionName, action)
     }
 
     return action
+  }
+
+  /**
+   * Substitutes the variables in the name of an action.
+   *
+   * @remarks
+   * Used for the actions of a template configuration which are not action
+   * templates.
+   *
+   * @param actionName - The name of the action, as written in the file.
+   * @returns A promise that resolves to the substituted name.
+   *
+   * @throws {@link ConfigurationError}
+   * If the substitution fails.
+   */
+  protected async _substituteName(actionName: string): Promise<string> {
+    try {
+      return await performSubstitutions({
+        log: this.log,
+        engine: this.engine,
+        input: actionName,
+        substitutionsVariables: this.substitutionsVariables,
+      })
+    } catch (error) {
+      const message = getErrorMessage(error) + ` in action "${actionName}"`
+      throw new ConfigurationError(message)
+    }
+  }
+
+  /**
+   * Computes the JSON path of the definition of an action.
+   *
+   * @param jsonActionName - The key of the action in
+   *    <code>jsonActions</code>.
+   * @returns The keys leading to the definition in <code>package.json</code>.
+   */
+  protected _getOrigin(jsonActionName: string): string[] {
+    const configuration = this.buildConfiguration
+    let prefix = ['xpack', 'actions']
+    if (configuration !== undefined) {
+      prefix = [
+        ...configuration.origin,
+        ...(configuration.isTemplate ? ['template'] : []),
+        'actions',
+      ]
+    }
+    return [...prefix, jsonActionName]
   }
 
   // --------------------------------------------------------------------------
@@ -792,6 +850,7 @@ export class Actions {
           actionName: expandedName,
           jsonAction: templateContent,
           parentActions: this,
+          origin: this._getOrigin(actionName),
           matrixParameters: { ...combination },
         }),
     })
@@ -833,6 +892,12 @@ export interface ActionConstructorParameters {
    * Optional matrix parameter values for template-generated actions.
    */
   matrixParameters?: LiquidSubstitutionsStrings
+
+  /**
+   * The keys leading to the definition of the action in
+   * <code>package.json</code>.
+   */
+  origin?: readonly string[]
 }
 
 /**
@@ -1012,6 +1077,27 @@ export class Action {
    */
   protected _isInitialised = false
 
+  /**
+   * The name of the action as written in <code>package.json</code>.
+   *
+   * @remarks
+   * Useful to identify the definition of an action, since it is the same as
+   * <code>name</code> only for the actions that were not generated from a
+   * template and have no Liquid syntax in the name.
+   */
+  readonly originalName: string
+
+  /**
+   * The JSON path of the definition of the action.
+   *
+   * @remarks
+   * Useful to show the definition in <code>package.json</code>. The keys
+   * are those written in the file, not the expanded names; an inherited
+   * action has the path of the action that it inherits. Empty for actions
+   * constructed without it.
+   */
+  readonly origin: readonly string[]
+
   // --------------------------------------------------------------------------
   // Constructor and async initialiser.
 
@@ -1034,6 +1120,7 @@ export class Action {
     jsonAction,
     parentActions,
     matrixParameters,
+    origin = [],
   }: ActionConstructorParameters) {
     assert(actionName, 'actionName is required')
     // assert(jsonAction) // Can be an empty string.
@@ -1045,6 +1132,8 @@ export class Action {
     this.name = actionName
     this.jsonAction = jsonAction
     this.parentActions = parentActions
+    this.origin = origin
+    this.originalName = origin.at(-1) ?? actionName
 
     // The matrix of the configuration that defines the action, completed
     // with the matrix of the action template. Inherited actions keep the

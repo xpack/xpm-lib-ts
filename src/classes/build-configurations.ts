@@ -34,7 +34,6 @@ import {
   JsonBuildConfiguration,
   JsonBuildConfigurationContent,
   JsonDependencies,
-  JsonActions,
   JsonBuildConfigurationInherits,
 } from '../types/json.js'
 import { Actions, Action } from './actions.js'
@@ -1424,6 +1423,26 @@ export class BuildConfiguration {
    */
   protected _isInitialised = false
 
+  /**
+   * The name of the build configuration as written in
+   * <code>package.json</code>.
+   *
+   * @remarks
+   * Useful to identify the definition of a configuration. For a
+   * configuration generated from a template it is the name of the template,
+   * otherwise it is the same as <code>name</code>.
+   */
+  readonly originalName: string
+
+  /**
+   * The JSON path of the definition of the build configuration.
+   *
+   * @remarks
+   * Useful to show the definition in <code>package.json</code>. For a
+   * configuration generated from a template, it is the path of the template.
+   */
+  readonly origin: readonly string[]
+
   // --------------------------------------------------------------------------
   // Constructor and async initialiser.
 
@@ -1475,6 +1494,9 @@ export class BuildConfiguration {
     this.isHidden = this.jsonBuildConfiguration.hidden ?? false
 
     this.isTemplate = this.templateName !== undefined
+
+    this.originalName = this.templateName ?? this.name
+    this.origin = ['xpack', 'buildConfigurations', this.originalName]
 
     // The rest of the initialisation is done in the async initialiser.
   }
@@ -1789,11 +1811,7 @@ export class BuildConfiguration {
         })) as JsonBuildConfigurationContent
 
         if (actions !== undefined) {
-          localJsonBuildConfiguration.actions =
-            await this._substituteActionNames({
-              actions,
-              substitutionsVariables,
-            })
+          localJsonBuildConfiguration.actions = actions
         }
       } catch (error) {
         const message =
@@ -1958,47 +1976,6 @@ export class BuildConfiguration {
     }
 
     return value
-  }
-
-  /**
-   * Performs substitutions on the names of the actions of a template.
-   *
-   * @remarks
-   * The commands are not substituted; this is done later, by each
-   * {@link Action}. The names of the action templates are not substituted
-   * either, since they refer to their own matrix.
-   *
-   * @param actions - The JSON actions of the template.
-   * @param substitutionsVariables - The variables available to Liquid.
-   * @returns A promise that resolves to the actions with substituted names.
-   *
-   * @throws {@link TemplateError}
-   * If a substitution fails.
-   */
-  protected async _substituteActionNames({
-    actions,
-    substitutionsVariables,
-  }: {
-    actions: JsonActions
-    substitutionsVariables: LiquidSubstitutionsVariables
-  }): Promise<JsonActions> {
-    const entries: [string, JsonActions[string]][] = []
-    for (const [name, content] of Object.entries(actions)) {
-      const isActionTemplate =
-        isJsonObject(content) && 'template' in (content as object)
-      entries.push([
-        isActionTemplate || !hasLiquidSyntax(name)
-          ? name
-          : await performSubstitutions({
-              log: this._log,
-              engine: this.parentBuildConfigurations.engine,
-              input: name,
-              substitutionsVariables,
-            }),
-        content,
-      ])
-    }
-    return Object.fromEntries(entries)
   }
 
   /**
