@@ -387,4 +387,29 @@ export const liquidSubstitutionsVariablesBase: LiquidSubstitutionsVariables = {
   properties: {},
 }
 
+/**
+ * Creates the substitution variables of one instance.
+ *
+ * @remarks
+ * The base variables are shared by the whole application, so each user needs
+ * its own copy, otherwise a value written by one is visible to all the
+ * others. Use it instead of spreading
+ * {@link liquidSubstitutionsVariablesBase}.
+ *
+ * The <code>env</code> property is not copied, it remains
+ * <code>process.env</code>, which ignores the case of the names on Windows,
+ * unlike a copy of it.
+ *
+ * @returns A copy of the base variables.
+ */
+export function createSubstitutionsVariables(): LiquidSubstitutionsVariables {
+  const { os, path, properties } = liquidSubstitutionsVariablesBase
+  return {
+    ...liquidSubstitutionsVariablesBase,
+    os: structuredClone(os),
+    path: structuredClone(path),
+    properties: structuredClone(properties),
+  }
+}
+
 // ----------------------------------------------------------------------------

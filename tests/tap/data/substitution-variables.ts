@@ -19,7 +19,12 @@ import t from 'tap'
 
 // ----------------------------------------------------------------------------
 
-import { liquidSubstitutionsVariablesBase } from '../../../src/data/substitutions-variables.js'
+import * as xpm from '../../../src/index.js'
+import {
+  createSubstitutionsVariables,
+  liquidSubstitutionsVariablesBase,
+} from '../../../src/data/substitutions-variables.js'
+import { log } from '../../helpers/index.js'
 
 // ============================================================================
 
@@ -75,3 +80,42 @@ t.test(
     t.end()
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test('createSubstitutionsVariables - copies', (t) => {
+  const base = liquidSubstitutionsVariablesBase
+  const sv = createSubstitutionsVariables()
+
+  t.equal(sv.env, process.env, 'the environment is not copied')
+  t.same(sv.os, base.os)
+  t.strictSame(sv.path, base.path)
+  t.not(sv.os, base.os)
+  t.not(sv.path.posix, base.path.posix)
+  t.not(sv.properties, base.properties)
+  t.end()
+})
+
+await t.test('data models do not share variables', (t) => {
+  const create = (): xpm.DataModel =>
+    new xpm.DataModel({
+      log,
+      jsonPackage: { name: 'a', version: '1.0.0', xpack: {} },
+    })
+  const first = create()
+  const second = create()
+
+  first.substitutionsVariables.properties.leak = 'yes'
+  first.substitutionsVariables.os.platform = 'aix'
+  first.substitutionsVariables.path.posix.sep = 'other'
+
+  for (const variables of [
+    second.substitutionsVariables,
+    liquidSubstitutionsVariablesBase,
+  ]) {
+    t.equal(variables.properties.leak, undefined)
+    t.equal(variables.os.platform, process.platform)
+    t.equal(variables.path.posix.sep, '/')
+  }
+  t.end()
+})

@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import * as os from 'node:os';
-import { liquidSubstitutionsVariablesBase, } from '../data/substitutions-variables.js';
+import { createSubstitutionsVariables, } from '../data/substitutions-variables.js';
 import { isJsonObject } from '../functions/is-something.js';
 import { Actions } from './actions.js';
 import { BuildConfigurations } from './build-configurations.js';
@@ -25,7 +25,7 @@ export class DataModel {
         this._jsonPackage = jsonPackage;
         assert(typeof os.version === 'function', 'Mandatory os.version available only since 12.x');
         this.substitutionsVariables = {
-            ...liquidSubstitutionsVariablesBase,
+            ...createSubstitutionsVariables(),
             package: jsonPackage,
         };
         if (isJsonObject(xpack.properties)) {

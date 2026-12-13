@@ -33,4 +33,13 @@ export const liquidSubstitutionsVariablesBase = {
     },
     properties: {},
 };
+export function createSubstitutionsVariables() {
+    const { os, path, properties } = liquidSubstitutionsVariablesBase;
+    return {
+        ...liquidSubstitutionsVariablesBase,
+        os: structuredClone(os),
+        path: structuredClone(path),
+        properties: structuredClone(properties),
+    };
+}
 //# sourceMappingURL=substitutions-variables.js.map

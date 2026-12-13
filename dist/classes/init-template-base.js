@@ -7,7 +7,7 @@ import { LiquidError } from 'liquidjs';
 import { isString, isObject, isBoolean, isNumber, } from '../functions/is-something.js';
 import { InputError, OutputError, ConfigurationError, TemplateError, } from './errors.js';
 import { LiquidEngine } from './liquid-engine.js';
-import { liquidSubstitutionsVariablesBase } from '../data/substitutions-variables.js';
+import { createSubstitutionsVariables } from '../data/substitutions-variables.js';
 function checkDefinition(condition, message) {
     if (!condition) {
         throw new ConfigurationError(message);
@@ -113,7 +113,7 @@ export class InitTemplateBase {
         }
         else {
             substitutionsVariables = {
-                ...liquidSubstitutionsVariablesBase,
+                ...createSubstitutionsVariables(),
                 matrix: {
                     ...config.properties,
                 },

@@ -43,7 +43,7 @@ import {
   TemplateError,
 } from './errors.js'
 import { LiquidEngine } from './liquid-engine.js'
-import { liquidSubstitutionsVariablesBase } from '../data/substitutions-variables.js'
+import { createSubstitutionsVariables } from '../data/substitutions-variables.js'
 import type { Policies } from './policies.js'
 
 // ============================================================================
@@ -497,7 +497,7 @@ export abstract class InitTemplateBase {
       }
     } else {
       substitutionsVariables = {
-        ...liquidSubstitutionsVariablesBase,
+        ...createSubstitutionsVariables(),
         // Pass the configuration properties grouped.
         matrix: {
           ...config.properties,

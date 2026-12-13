@@ -20,7 +20,7 @@ import { Logger } from '@xpack/logger'
 
 import {
   LiquidSubstitutionsVariables,
-  liquidSubstitutionsVariablesBase,
+  createSubstitutionsVariables,
 } from '../data/substitutions-variables.js'
 import { isJsonObject } from '../functions/is-something.js'
 import { Actions } from './actions.js'
@@ -307,7 +307,7 @@ export class DataModel {
     )
 
     this.substitutionsVariables = {
-      ...liquidSubstitutionsVariablesBase,
+      ...createSubstitutionsVariables(),
       package: jsonPackage,
     }
 

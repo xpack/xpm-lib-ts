@@ -330,4 +330,20 @@ export interface LiquidSubstitutionsVariables {
  * than mutated, preserving the original snapshot.
  */
 export declare const liquidSubstitutionsVariablesBase: LiquidSubstitutionsVariables;
+/**
+ * Creates the substitution variables of one instance.
+ *
+ * @remarks
+ * The base variables are shared by the whole application, so each user needs
+ * its own copy, otherwise a value written by one is visible to all the
+ * others. Use it instead of spreading
+ * {@link liquidSubstitutionsVariablesBase}.
+ *
+ * The <code>env</code> property is not copied, it remains
+ * <code>process.env</code>, which ignores the case of the names on Windows,
+ * unlike a copy of it.
+ *
+ * @returns A copy of the base variables.
+ */
+export declare function createSubstitutionsVariables(): LiquidSubstitutionsVariables;
 //# sourceMappingURL=substitutions-variables.d.ts.map
