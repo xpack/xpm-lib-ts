@@ -35,6 +35,7 @@ import {
   JsonBuildConfigurationContent,
   JsonDependencies,
   JsonBuildConfigurationInherits,
+  JsonProperties,
 } from '../types/json.js'
 import { Actions, Action } from './actions.js'
 import { buildFolderRelativePathPropertyName } from './data-model.js'
@@ -1174,7 +1175,7 @@ export class BuildConfiguration {
    * commonly used for compiler flags, toolchain paths, optimization
    * settings, and build-specific configuration values.
    */
-  properties: LiquidSubstitutionsStrings = {}
+  properties: JsonProperties = {}
 
   /**
    * The resolved dependencies after substitutions.
@@ -1686,11 +1687,10 @@ export class BuildConfiguration {
       localJsonBuildConfiguration
     )
 
-    // The values are not validated; other types are converted by Liquid.
     this.properties = {
       ...this.properties,
       ...localJsonBuildConfiguration.properties,
-    } as LiquidSubstitutionsStrings
+    }
 
     assert(this.name, 'buildConfigurationName missing')
     this._substitutionsVariables = {

@@ -11,6 +11,7 @@
 
 // ----------------------------------------------------------------------------
 
+import type { JsonProperties, JsonXpmPackage } from '../types/json.js'
 import * as os from 'node:os'
 import * as path from 'node:path'
 
@@ -265,8 +266,7 @@ export interface LiquidSubstitutionsVariables {
    *
    * Undefined when processing templates outside of a package context.
    */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  package?: any
+  package?: JsonXpmPackage
   /**
    * The build configuration exposed to Liquid templates.
    *
@@ -290,8 +290,7 @@ export interface LiquidSubstitutionsVariables {
    */
   configuration?: {
     name: string
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    [key: string]: any
+    [key: string]: unknown
   }
   /**
    * The properties map used for substitutions.
@@ -308,7 +307,7 @@ export interface LiquidSubstitutionsVariables {
    *
    * Access via `{{ properties.key }}` in templates.
    */
-  properties: LiquidSubstitutionsStrings
+  properties: JsonProperties
 
   /**
    * Optional matrix parameters used for template expansion.

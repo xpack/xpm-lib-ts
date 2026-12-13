@@ -1,3 +1,4 @@
+import type { JsonProperties, JsonXpmPackage } from '../types/json.js';
 import * as os from 'node:os';
 /**
  * Represents a map of substitution values used by Liquid templates.
@@ -247,7 +248,7 @@ export interface LiquidSubstitutionsVariables {
      *
      * Undefined when processing templates outside of a package context.
      */
-    package?: any;
+    package?: JsonXpmPackage;
     /**
      * The build configuration exposed to Liquid templates.
      *
@@ -271,7 +272,7 @@ export interface LiquidSubstitutionsVariables {
      */
     configuration?: {
         name: string;
-        [key: string]: any;
+        [key: string]: unknown;
     };
     /**
      * The properties map used for substitutions.
@@ -288,7 +289,7 @@ export interface LiquidSubstitutionsVariables {
      *
      * Access via `{{ properties.key }}` in templates.
      */
-    properties: LiquidSubstitutionsStrings;
+    properties: JsonProperties;
     /**
      * Optional matrix parameters used for template expansion.
      *

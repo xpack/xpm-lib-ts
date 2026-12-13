@@ -73,7 +73,7 @@ await t.test('DataModel - constructor', async (t): Promise<void> => {
     'has topLiquidSubstitutionsVariables.package'
   )
   t.equal(
-    xpmDataModel.substitutionsVariables.package.version,
+    xpmDataModel.substitutionsVariables.package?.version,
     '1.2.3',
     'package.version is 1.2.3'
   )

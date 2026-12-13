@@ -36,6 +36,7 @@ import {
   protectPackage,
   restoreBraces,
 } from './protect-substitutions.js'
+import type { JsonProperties } from '../types/json.js'
 
 // ============================================================================
 
@@ -140,7 +141,7 @@ export async function performSubstitutions({
 
   // Wrap properties into a liquid drop (a mechanism to process
   // substitutions immediately).
-  let properties: LiquidSubstitutionsStrings | LiquidPropertiesDrop =
+  let properties: JsonProperties | LiquidPropertiesDrop =
     substitutionsVariables.properties
   let matrix: LiquidSubstitutionsStrings | LiquidMatrixDrop | undefined =
     substitutionsVariables.matrix

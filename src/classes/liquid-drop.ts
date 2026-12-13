@@ -20,6 +20,7 @@ import { Logger } from '@xpack/logger'
 // ----------------------------------------------------------------------------
 
 import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js'
+import type { JsonProperties } from '../types/json.js'
 import { isJsonObject, isString } from '../functions/is-something.js'
 import { TemplateError } from './errors.js'
 
@@ -214,7 +215,7 @@ export interface LiquidPropertiesDropConstructorParameters {
   /**
    * The properties map used for substitutions.
    */
-  properties: LiquidSubstitutionsStrings
+  properties: JsonProperties
 
   /**
    * The logger instance for output and diagnostics.
@@ -261,7 +262,7 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
   /**
    * The properties map used for substitutions.
    */
-  protected readonly _properties: LiquidSubstitutionsStrings
+  protected readonly _properties: JsonProperties
 
   /**
    * The Liquid engine used to render nested substitutions.

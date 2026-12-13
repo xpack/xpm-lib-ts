@@ -1,7 +1,7 @@
 import { Logger } from '@xpack/logger';
 import { LiquidEngine } from './liquid-engine.js';
 import { LiquidSubstitutionsVariables, LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
-import { JsonBuildConfigurations, JsonBuildConfigurationTemplate, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonDependencies } from '../types/json.js';
+import { JsonBuildConfigurations, JsonBuildConfigurationTemplate, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonDependencies, JsonProperties } from '../types/json.js';
 import { Actions, Action } from './actions.js';
 /**
  * Configuration parameters for constructing a build configurations collection.
@@ -747,7 +747,7 @@ export declare class BuildConfiguration {
      * commonly used for compiler flags, toolchain paths, optimization
      * settings, and build-specific configuration values.
      */
-    properties: LiquidSubstitutionsStrings;
+    properties: JsonProperties;
     /**
      * The resolved dependencies after substitutions.
      *

@@ -1,6 +1,7 @@
 import * as liquidjs from 'liquidjs';
 import { Logger } from '@xpack/logger';
 import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
+import type { JsonProperties } from '../types/json.js';
 /**
  * Returns the names of the values, if the input is the view of a drop.
  *
@@ -46,7 +47,7 @@ export interface LiquidPropertiesDropConstructorParameters {
     /**
      * The properties map used for substitutions.
      */
-    properties: LiquidSubstitutionsStrings;
+    properties: JsonProperties;
     /**
      * The logger instance for output and diagnostics.
      */
@@ -84,7 +85,7 @@ export declare class LiquidPropertiesDrop extends liquidjs.Drop {
     /**
      * The properties map used for substitutions.
      */
-    protected readonly _properties: LiquidSubstitutionsStrings;
+    protected readonly _properties: JsonProperties;
     /**
      * The Liquid engine used to render nested substitutions.
      */

@@ -48,3 +48,21 @@ await t.test('types - unknown values', (t) => {
   t.equal(length, 1)
   t.end()
 })
+
+await t.test('types - substitution variables', (t) => {
+  const variables = {} as xpm.LiquidSubstitutionsVariables
+  variables.properties = { n: 1, b: true, z: null }
+
+  const check = (): void => {
+    // @ts-expect-error -- a property is not necessarily a string
+    const property: string = variables.properties.n
+    // @ts-expect-error -- package is typed, not any
+    const name: number = variables.package.name
+    // @ts-expect-error -- the extra keys of configuration are unknown
+    const value: string = variables.configuration.other
+    t.ok([property, name, value])
+  }
+
+  t.ok(check)
+  t.end()
+})
