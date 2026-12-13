@@ -95,8 +95,8 @@ explicitly as GitHub issues (see "Naming GitHub Issues" in
    pushed; if it is not pushed yet, tell the user that the comment is
    pending, and post it when the user asks for the push (or says that
    it was pushed).
-10. **Ask whether to update the review documents** that list the issue
-    or the finding it came from (see "Review Documents").
+10. **Update the review documents** that list the issue or the finding
+    it came from, without asking (see "Review Documents").
 
 Do not start the next fix while the code of this one is uncommitted;
 commit first. The review reports, which are committed separately, are
@@ -353,8 +353,8 @@ of the item, which the search above finds:
   GitHub issue #61.
 ```
 
-If an item refers to the issue or to the same finding, **ask the user**
-whether to update it, and show the proposed text. Then add `(fixed)`
+If an item refers to the issue or to the same finding, **update it
+without asking**, and report in the reply what was written. Add `(fixed)`
 after the tags of the item (after the title, for the items that have no
 tags), and a line at its end that mentions both the short commit hash
 and the GitHub issue number:
@@ -372,7 +372,7 @@ format, which is kept as it is.
 
 Summarise what was done, and state where the fix differs from the
 recommendation of the document. For an intermediate commit of an issue
-fixed in several commits, ask whether to record it as partial
+fixed in several commits, record it as partial
 (`Partly fixed in ... (GitHub issue #N): ...`). For a withdrawn finding,
 write `Withdrawn (GitHub issue #N): <reason>.` instead, and add
 `(withdrawn)` after the tags.

@@ -247,9 +247,9 @@ are turned into issues:
 - A **[breaking]** finding is labelled `bug` or `enhancement`, as its
   kind says, and its body states that the change needs a major
   version.
-- After the issue is created, ask the user before recording its number
-  in the report; record it as a line `GitHub issue #N.` at the end of
-  the item, as described under "Review Documents" in
+- After the issue is created, record its number in the report, without
+  asking, as a line `GitHub issue #N.` at the end of the item, as
+  described under "Review Documents" in
   `.github/skills/github-commit/SKILL.md`, so that the commit that
   fixes it finds the item.
 
