@@ -66,7 +66,7 @@ export class InitTemplateBase {
                 : `${String(validationErrors.length)} invalid properties`);
         }
         const mustAsk = Object.entries(this.propertiesDefinitions).some(([key, definition]) => {
-            return definition.isMandatory && !config.properties?.[key];
+            return (definition.isMandatory && this._isMissing(config.properties?.[key]));
         });
         let isInteractive;
         if (mustAsk) {
@@ -81,7 +81,8 @@ export class InitTemplateBase {
         else {
             Object.entries(this.propertiesDefinitions).forEach(([key, val]) => {
                 assert(config.properties, 'config.properties is required');
-                if (!config.properties[key] && val.default !== undefined) {
+                if (this._isMissing(config.properties[key]) &&
+                    val.default !== undefined) {
                     config.properties[key] = val.default;
                 }
             });
@@ -225,7 +226,7 @@ export class InitTemplateBase {
             output: this.process.stdout,
         });
         for (const [name, definition] of Object.entries(this.propertiesDefinitions)) {
-            if (config.properties[name]) {
+            if (!this._isMissing(config.properties[name])) {
                 continue;
             }
             let prompt = `${definition.label}?`;
@@ -294,6 +295,9 @@ export class InitTemplateBase {
                 }
             }
         }
+    }
+    _isMissing(value) {
+        return value === undefined || value === '';
     }
     async _copyFolderRecursively({ sourceFolderPath, destinationFolderPath, }) {
         await fs.mkdir(destinationFolderPath, { recursive: true });

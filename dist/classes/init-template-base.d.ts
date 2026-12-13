@@ -394,6 +394,17 @@ export declare abstract class InitTemplateBase {
      */
     protected _askForMoreValues(): Promise<void>;
     /**
+     * Checks whether a property has no value.
+     *
+     * @remarks
+     * Testing for truthiness is not suitable, since <code>false</code> and
+     * <code>0</code> are valid values.
+     *
+     * @param value - The property value.
+     * @returns True if the value is undefined or an empty string.
+     */
+    protected _isMissing(value: string | boolean | number | undefined): boolean;
+    /**
      * Recursively copies all contents of a source folder to a destination folder.
      *
      * @remarks

@@ -547,3 +547,101 @@ await t.test(
 )
 
 // ----------------------------------------------------------------------------
+
+const falsyDefinitions = (
+  isMandatory: boolean
+): xpm.InitTemplatePropertiesDefinitions => ({
+  flag: {
+    label: 'Flag',
+    description: 'A flag',
+    type: 'boolean',
+    default: true,
+    isMandatory,
+  },
+  count: {
+    label: 'Count',
+    description: 'A count',
+    type: 'number',
+    default: 5,
+    isMandatory,
+  },
+})
+
+await t.test(
+  'InitTemplateBase - false and 0 are not missing values',
+  async (t): Promise<void> => {
+    for (const isMandatory of [false, true]) {
+      // Without a TTY, so that any attempt to prompt fails.
+      const stdin = new MockStdin()
+      stdin.isTTY = false
+      const properties = { flag: 'false', count: '0' }
+
+      const template = new XpmInitTemplate({
+        context: {
+          log: new Logger({ level: 'silent' }),
+          config: {
+            projectName: 'test-project',
+            properties,
+            cwd: process.cwd(),
+          },
+          rootPath: '/my/root',
+        },
+        templatesFolderPath: '/my/templates',
+        propertiesDefinitions: falsyDefinitions(isMandatory),
+        process: {
+          env: {},
+          stdin,
+          stdout: new MockStdout(),
+        } as unknown as NodeJS.Process,
+        policies,
+      })
+      await template.run()
+
+      t.same(
+        properties,
+        { flag: false, count: 0 },
+        `values kept, isMandatory ${String(isMandatory)}`
+      )
+    }
+  }
+)
+
+await t.test(
+  'InitTemplateBase - false and 0 are not asked again',
+  async (t): Promise<void> => {
+    const stdout = new MockStdout()
+    const properties = { flag: 'false', count: '0' }
+
+    const template = new XpmInitTemplate({
+      context: {
+        log: new Logger({ level: 'silent' }),
+        config: {
+          projectName: 'test-project',
+          properties,
+          cwd: process.cwd(),
+        },
+        rootPath: '/my/root',
+      },
+      templatesFolderPath: '/my/templates',
+      propertiesDefinitions: {
+        ...falsyDefinitions(true),
+        name: {
+          label: 'Name',
+          description: 'A name',
+          type: 'string',
+          isMandatory: true,
+        },
+      },
+      process: {
+        env: {},
+        stdin: new MockStdin(['abc']),
+        stdout,
+      } as unknown as NodeJS.Process,
+      policies,
+    })
+    await template.run()
+
+    t.match(properties, { flag: false, count: 0, name: 'abc' }, 'values')
+    t.notMatch(stdout.output.join(''), /Flag\?|Count\?/, 'not asked')
+  }
+)

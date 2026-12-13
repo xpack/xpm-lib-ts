@@ -374,7 +374,9 @@ export abstract class InitTemplateBase {
 
     const mustAsk = Object.entries(this.propertiesDefinitions).some(
       ([key, definition]) => {
-        return definition.isMandatory && !config.properties?.[key]
+        return (
+          definition.isMandatory && this._isMissing(config.properties?.[key])
+        )
       }
     )
 
@@ -397,7 +399,10 @@ export abstract class InitTemplateBase {
       // Properties without explicit values get their defaults.
       Object.entries(this.propertiesDefinitions).forEach(([key, val]) => {
         assert(config.properties, 'config.properties is required')
-        if (!config.properties[key] && val.default !== undefined) {
+        if (
+          this._isMissing(config.properties[key]) &&
+          val.default !== undefined
+        ) {
           config.properties[key] = val.default
         }
       })
@@ -788,7 +793,7 @@ export abstract class InitTemplateBase {
     for (const [name, definition] of Object.entries(
       this.propertiesDefinitions
     )) {
-      if (config.properties[name]) {
+      if (!this._isMissing(config.properties[name])) {
         continue
       }
       let prompt = `${definition.label}?`
@@ -876,6 +881,20 @@ export abstract class InitTemplateBase {
         }
       }
     }
+  }
+
+  /**
+   * Checks whether a property has no value.
+   *
+   * @remarks
+   * Testing for truthiness is not suitable, since <code>false</code> and
+   * <code>0</code> are valid values.
+   *
+   * @param value - The property value.
+   * @returns True if the value is undefined or an empty string.
+   */
+  protected _isMissing(value: string | boolean | number | undefined): boolean {
+    return value === undefined || value === ''
   }
 
   /**
