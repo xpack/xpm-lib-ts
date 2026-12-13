@@ -80,6 +80,64 @@ async function renderNested({
   }
 }
 
+/**
+ * Renders the Liquid templates of a property or matrix value.
+ *
+ * @remarks
+ * An array with tags is rendered as a single template, since a tag may span
+ * several elements, and the result is a string. Otherwise the elements are
+ * rendered one by one, and the result is an array, as for an array without
+ * templates.
+ *
+ * @param engine - The Liquid engine used to render the value.
+ * @param context - The render context of the outer template.
+ * @param name - The full name of the value, like <code>properties.a</code>.
+ * @param value - The value; only strings and arrays contain templates.
+ * @returns A promise that resolves to the rendered value.
+ *
+ * @throws {@link TemplateError}
+ * If the value refers to itself.
+ */
+async function renderValue({
+  engine,
+  context,
+  name,
+  value,
+}: {
+  engine: liquidjs.Liquid
+  context: liquidjs.Context
+  name: string
+  value: unknown
+}): Promise<unknown> {
+  const render = async (template: string): Promise<string> =>
+    await renderNested({ engine, context, name, template })
+
+  const hasTemplate = (element: unknown): boolean =>
+    isString(element) &&
+    ((element as string).includes('{{') || (element as string).includes('{%'))
+
+  if (!Array.isArray(value)) {
+    return hasTemplate(value) ? await render(value as string) : value
+  }
+
+  const elements = value as unknown[]
+  if (!elements.some((element) => hasTemplate(element))) {
+    return elements
+  }
+
+  if (elements.join('').includes('{%')) {
+    return await render(elements.join(''))
+  }
+
+  const results: unknown[] = []
+  for (const element of elements) {
+    results.push(
+      hasTemplate(element) ? await render(element as string) : element
+    )
+  }
+  return results
+}
+
 // ============================================================================
 
 /**
@@ -236,24 +294,12 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
       ')'
     )
 
-    let result: string | string[]
-
-    if (!isString(value) && !Array.isArray(value)) {
-      return value
-    }
-
-    // If the property value is an array, merge them into a single string.
-    const valueString = Array.isArray(value) ? value.join('') : value
-    if (valueString.includes('{{') || valueString.includes('{%')) {
-      result = await renderNested({
-        engine: this._engine,
-        context,
-        name: `properties.${key}`,
-        template: valueString,
-      })
-    } else {
-      result = value
-    }
+    const result = await renderValue({
+      engine: this._engine,
+      context,
+      name: `properties.${key}`,
+      value,
+    })
     log.trace(
       `${LiquidPropertiesDrop.name}.liquidMethodMissing('${key}')` + ` => (`,
       result,
@@ -407,24 +453,21 @@ export class LiquidMatrixDrop extends liquidjs.Drop {
       ')'
     )
 
-    let result: string | string[]
+    // A null value is an error here, not an empty string.
+    if ((value as unknown) === null) {
+      throw new TemplateError(`"matrix.${key}" is null`)
+    }
 
     if (isJsonObject(value)) {
       return value
     }
 
-    // If the property value is an array, merge them into a single string.
-    const valueString = Array.isArray(value) ? value.join('') : value
-    if (valueString.includes('{{') || valueString.includes('{%')) {
-      result = await renderNested({
-        engine: this._engine,
-        context,
-        name: `matrix.${key}`,
-        template: valueString,
-      })
-    } else {
-      result = value
-    }
+    const result = await renderValue({
+      engine: this._engine,
+      context,
+      name: `matrix.${key}`,
+      value,
+    })
     log.trace(
       `${LiquidMatrixDrop.name}.liquidMethodMissing('${key}')` + ` => (`,
       result,

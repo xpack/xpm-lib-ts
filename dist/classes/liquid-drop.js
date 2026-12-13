@@ -20,6 +20,26 @@ async function renderNested({ engine, context, name, template, }) {
         names.delete(name);
     }
 }
+async function renderValue({ engine, context, name, value, }) {
+    const render = async (template) => await renderNested({ engine, context, name, template });
+    const hasTemplate = (element) => isString(element) &&
+        (element.includes('{{') || element.includes('{%'));
+    if (!Array.isArray(value)) {
+        return hasTemplate(value) ? await render(value) : value;
+    }
+    const elements = value;
+    if (!elements.some((element) => hasTemplate(element))) {
+        return elements;
+    }
+    if (elements.join('').includes('{%')) {
+        return await render(elements.join(''));
+    }
+    const results = [];
+    for (const element of elements) {
+        results.push(hasTemplate(element) ? await render(element) : element);
+    }
+    return results;
+}
 export class LiquidPropertiesDrop extends liquidjs.Drop {
     _log;
     _properties;
@@ -38,22 +58,12 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
         const log = this._log;
         const value = this._properties[key];
         log.trace(`${LiquidPropertiesDrop.name}.liquidMethodMissing('${key}') in (`, value, ')');
-        let result;
-        if (!isString(value) && !Array.isArray(value)) {
-            return value;
-        }
-        const valueString = Array.isArray(value) ? value.join('') : value;
-        if (valueString.includes('{{') || valueString.includes('{%')) {
-            result = await renderNested({
-                engine: this._engine,
-                context,
-                name: `properties.${key}`,
-                template: valueString,
-            });
-        }
-        else {
-            result = value;
-        }
+        const result = await renderValue({
+            engine: this._engine,
+            context,
+            name: `properties.${key}`,
+            value,
+        });
         log.trace(`${LiquidPropertiesDrop.name}.liquidMethodMissing('${key}')` + ` => (`, result, ')');
         return result;
     }
@@ -76,22 +86,18 @@ export class LiquidMatrixDrop extends liquidjs.Drop {
         const log = this._log;
         const value = this._matrix[key];
         log.trace(`${LiquidMatrixDrop.name}.liquidMethodMissing('${key}') in (`, value, ')');
-        let result;
+        if (value === null) {
+            throw new TemplateError(`"matrix.${key}" is null`);
+        }
         if (isJsonObject(value)) {
             return value;
         }
-        const valueString = Array.isArray(value) ? value.join('') : value;
-        if (valueString.includes('{{') || valueString.includes('{%')) {
-            result = await renderNested({
-                engine: this._engine,
-                context,
-                name: `matrix.${key}`,
-                template: valueString,
-            });
-        }
-        else {
-            result = value;
-        }
+        const result = await renderValue({
+            engine: this._engine,
+            context,
+            name: `matrix.${key}`,
+            value,
+        });
         log.trace(`${LiquidMatrixDrop.name}.liquidMethodMissing('${key}')` + ` => (`, result, ')');
         return result;
     }

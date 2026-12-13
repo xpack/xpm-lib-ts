@@ -311,7 +311,7 @@ await t.test('LiquidMatrixDrop - context missing', async (t): Promise<void> => {
       ),
     {
       constructor: xpm.TemplateError,
-      message: /Cannot read properties/,
+      message: /"matrix.other" is null/,
     },
     'throws TemplateError when accessing null matrix value'
   )
@@ -425,4 +425,35 @@ await t.test('circular references', async (t): Promise<void> => {
     '111 111',
     'repeated use is not a cycle'
   )
+})
+
+await t.test('arrays with templates', async (t): Promise<void> => {
+  const substitutionsVariables = {
+    properties: {
+      one: '1',
+      plain: ['x', 'y'],
+      templated: ['x', '{{ properties.one }}'],
+      lines: ['{{ properties.plain | join_lines }}'],
+      block: ['{% for v in properties.plain %}', '{{ v }}', '{% endfor %}'],
+    },
+    matrix: { list: ['{{ properties.one }}', 'z'] },
+  }
+
+  const expect = async (input: string, output: string): Promise<void> => {
+    t.equal(
+      await performSubstitutionsHelper(input, substitutionsVariables),
+      output,
+      input
+    )
+  }
+
+  await expect("{{ properties.templated | join: ',' }}", 'x,1')
+  await expect('{{ properties.templated.size }}', '2')
+  await expect('{{ properties.templated }}', 'x1')
+  await expect("{{ matrix.list | join: ',' }}", '1,z')
+  await expect(
+    '{% assign l = properties.lines | split_lines %}{{ l | join: "," }}',
+    'x,y'
+  )
+  await expect('{{ properties.block }}', 'xy')
 })
