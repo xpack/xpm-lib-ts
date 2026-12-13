@@ -275,21 +275,33 @@ export class Package {
         let scope;
         let name;
         let version;
+        let nameAndVersion = npmPackageSpecifier;
         if (npmPackageSpecifier.startsWith('@')) {
-            const arr = npmPackageSpecifier.split('/');
-            if (arr.length > 2) {
-                throw new InputError(`'${npmPackageSpecifier}' not a package name`);
+            const slash = npmPackageSpecifier.indexOf('/');
+            if (slash < 0) {
+                scope = npmPackageSpecifier;
+                nameAndVersion = undefined;
             }
-            let nameAndVersion;
-            [scope, nameAndVersion] = arr;
-            if (nameAndVersion !== undefined) {
-                ;
-                [name, version] = nameAndVersion.split('@');
+            else {
+                scope = npmPackageSpecifier.slice(0, slash);
+                nameAndVersion = npmPackageSpecifier.slice(slash + 1);
             }
         }
-        else {
-            ;
-            [name, version] = npmPackageSpecifier.split('@');
+        if (nameAndVersion !== undefined) {
+            const at = nameAndVersion.indexOf('@');
+            if (at < 0) {
+                name = nameAndVersion;
+            }
+            else {
+                name = nameAndVersion.slice(0, at);
+                version = nameAndVersion.slice(at + 1);
+            }
+        }
+        if (scope === '@' ||
+            name === '' ||
+            version === '' ||
+            (scope !== undefined && name?.includes('/'))) {
+            throw new InputError(`'${npmPackageSpecifier}' not a package name`);
         }
         log.trace(`${npmPackageSpecifier} => ` +
             `${scope ?? '?'} ${name ?? '?'} ${version ?? '?'}`);

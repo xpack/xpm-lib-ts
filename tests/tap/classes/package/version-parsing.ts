@@ -241,6 +241,34 @@ t.test('Package - parsePackageSpecifier', (t): void => {
   t.equal(spec.name, 'e', 'name c parsed')
   t.equal(spec.version, '4.5.6', 'version 4.5.6 parsed')
 
+  // All that follows the first `@` after the name is the version.
+  for (const [npmPackageSpecifier, scope, name, version] of [
+    ['a@npm:b@1.0.0', undefined, 'a', 'npm:b@1.0.0'],
+    ['@s/a@npm:@t/b@1.0.0', '@s', 'a', 'npm:@t/b@1.0.0'],
+    ['@s/a@github:u/r', '@s', 'a', 'github:u/r'],
+    ['a@1.0.0@2', undefined, 'a', '1.0.0@2'],
+  ] as const) {
+    t.same(
+      xpmPackage.parsePackageSpecifier({ npmPackageSpecifier }),
+      { scope, name, version },
+      npmPackageSpecifier
+    )
+  }
+
+  for (const npmPackageSpecifier of [
+    'a@',
+    '@s/a@',
+    '@s/',
+    '@s/@1.0.0',
+    '@/a',
+  ]) {
+    t.throws(
+      () => xpmPackage.parsePackageSpecifier({ npmPackageSpecifier }),
+      { constructor: xpm.InputError, message: /not a package name/ },
+      npmPackageSpecifier
+    )
+  }
+
   t.end()
 })
 

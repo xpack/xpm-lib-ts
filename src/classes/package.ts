@@ -767,24 +767,24 @@ export class Package {
    * Parsing strategy:
    *
    * <ol>
-   * <li>If specifier starts with <code>\@</code>, extract scope and handle
-   *   scoped format.</li>
-   * <li>Split on <code>/</code> to separate scope from name\@version.</li>
-   * <li>Split the second part on <code>\@</code> to separate name from
-   *   version.</li>
-   * <li>For unscoped packages, split directly on <code>\@</code> to separate
-   *    name from version.</li>
+   * <li>If the specifier starts with <code>\@</code>, the scope is the part
+   *   before the first <code>/</code>.</li>
+   * <li>The name is separated from the version at the first
+   *   <code>\@</code> which follows the scope.</li>
+   * <li>All that follows is the version, which is not validated, so that
+   *   aliases (like <code>npm:other\@1.2.3</code>) and URLs are preserved.
+   *   </li>
    * </ol>
    *
-   * The parser handles all valid npm package specifier formats and returns
-   * structured components for downstream processing. Invalid formats with
-   * multiple slashes are rejected.
+   * A scope alone is accepted, and returned without a name. An empty scope,
+   * name, or version, and a scoped name with several slashes, are rejected.
    *
    * @param npmPackageSpecifier - The npm package specifier to parse.
    * @returns The parsed package specifier components.
    *
    * @throws {@link InputError}
-   * If the specifier is not a valid package name format.
+   * If the specifier is not a valid package name format, or has an empty
+   * part.
    */
   parsePackageSpecifier({
     npmPackageSpecifier,
@@ -799,18 +799,35 @@ export class Package {
     let name: string | undefined
     let version: string | undefined
 
+    let nameAndVersion: string | undefined = npmPackageSpecifier
     if (npmPackageSpecifier.startsWith('@')) {
-      const arr = npmPackageSpecifier.split('/')
-      if (arr.length > 2) {
-        throw new InputError(`'${npmPackageSpecifier}' not a package name`)
+      const slash = npmPackageSpecifier.indexOf('/')
+      if (slash < 0) {
+        scope = npmPackageSpecifier
+        nameAndVersion = undefined
+      } else {
+        scope = npmPackageSpecifier.slice(0, slash)
+        nameAndVersion = npmPackageSpecifier.slice(slash + 1)
       }
-      let nameAndVersion: string | undefined
-      ;[scope, nameAndVersion] = arr
-      if (nameAndVersion !== undefined) {
-        ;[name, version] = nameAndVersion.split('@')
+    }
+
+    if (nameAndVersion !== undefined) {
+      const at = nameAndVersion.indexOf('@')
+      if (at < 0) {
+        name = nameAndVersion
+      } else {
+        name = nameAndVersion.slice(0, at)
+        version = nameAndVersion.slice(at + 1)
       }
-    } else {
-      ;[name, version] = npmPackageSpecifier.split('@')
+    }
+
+    if (
+      scope === '@' ||
+      name === '' ||
+      version === '' ||
+      (scope !== undefined && name?.includes('/'))
+    ) {
+      throw new InputError(`'${npmPackageSpecifier}' not a package name`)
     }
     log.trace(
       `${npmPackageSpecifier} => ` +
