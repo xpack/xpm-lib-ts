@@ -20,13 +20,19 @@ export class InitTemplateBase {
     templatesFolderPath;
     __dirname;
     engine;
-    substitutionsVariables;
-    isInteractive = false;
+    get substitutionsVariables() {
+        return this._substitutionsVariables;
+    }
+    get isInteractive() {
+        return this._isInteractive;
+    }
     process;
     policies;
     get templatesPath() {
         return this.templatesFolderPath;
     }
+    _substitutionsVariables;
+    _isInteractive = false;
     constructor({ context, templatesFolderPath, templatesPath, __dirname, propertiesDefinitions, process: _process = process, options, policies, }) {
         assert(context, 'context is required');
         assert(context.log, 'context.log is required');
@@ -99,7 +105,7 @@ export class InitTemplateBase {
             });
             isInteractive = false;
         }
-        this.isInteractive = isInteractive;
+        this._isInteractive = isInteractive;
         const currentTime = new Date();
         let substitutionsVariables;
         if (this.policies.topPropertiesXpmInitTemplate) {
@@ -122,7 +128,7 @@ export class InitTemplateBase {
                 year: currentTime.getFullYear().toString(),
             };
         }
-        this.substitutionsVariables = substitutionsVariables;
+        this._substitutionsVariables = substitutionsVariables;
         await this.generate();
         return 0;
     }

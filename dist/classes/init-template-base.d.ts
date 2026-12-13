@@ -146,8 +146,14 @@ export declare abstract class InitTemplateBase {
     readonly engine: Liquid;
     /**
      * The variables to be used for template substitutions.
+     *
+     * @remarks
+     * Set by {@link InitTemplateBase.run}. The member cannot be assigned,
+     * but templates may add entries to the object.
+     *
+     * @returns The variables, or undefined before `run()`.
      */
-    substitutionsVariables?: InitTemplateSubstitutionsVariables;
+    get substitutionsVariables(): InitTemplateSubstitutionsVariables | undefined;
     /**
      * Flag indicating whether the template is running in interactive mode.
      *
@@ -170,8 +176,10 @@ export declare abstract class InitTemplateBase {
      * When interactive mode is activated, the context start time is reset
      * after user input to exclude interactive time from performance metrics,
      * ensuring accurate measurement of the template processing duration.
+     *
+     * @returns True if the user was asked for values.
      */
-    isInteractive: boolean;
+    get isInteractive(): boolean;
     /**
      * The Node.js process object for accessing runtime environment information.
      *
@@ -219,7 +227,7 @@ export declare abstract class InitTemplateBase {
      *    <code>substitutionsVariables.properties</code>.</li>
      * </ul>
      */
-    policies: Policies;
+    readonly policies: Policies;
     /**
      * The former name of `templatesFolderPath`.
      *
@@ -228,6 +236,14 @@ export declare abstract class InitTemplateBase {
      * @deprecated Use `templatesFolderPath`.
      */
     get templatesPath(): string;
+    /**
+     * The value of {@link InitTemplateBase.substitutionsVariables}.
+     */
+    protected _substitutionsVariables?: InitTemplateSubstitutionsVariables;
+    /**
+     * The value of {@link InitTemplateBase.isInteractive}.
+     */
+    protected _isInteractive: boolean;
     /**
      * Constructs an `xpm init` template instance.
      *

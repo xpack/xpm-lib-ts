@@ -755,7 +755,7 @@ export declare class Action {
      *
      * @returns The matrix parameters, possibly an empty object.
      */
-    get matrixParameters(): LiquidSubstitutionsStrings;
+    get matrixParameters(): Readonly<LiquidSubstitutionsStrings>;
     /**
      * Completes the async initialisation of the action.
      *

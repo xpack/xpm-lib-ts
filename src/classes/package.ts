@@ -116,7 +116,7 @@ export class Package {
    * The path is set during construction and used by all methods that access
    * or modify `package.json`.
    */
-  packageFolderPath: string
+  readonly packageFolderPath: string
 
   /**
    * The parsed `package.json` content, when available.

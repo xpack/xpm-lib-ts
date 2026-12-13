@@ -1175,7 +1175,7 @@ export class BuildConfiguration {
    * commonly used for compiler flags, toolchain paths, optimization
    * settings, and build-specific configuration values.
    */
-  get properties(): JsonProperties {
+  get properties(): Readonly<JsonProperties> {
     return this._properties
   }
 
@@ -1203,7 +1203,7 @@ export class BuildConfiguration {
    * ranges or package selection based on matrix parameters, platform
    * detection, or configuration properties.
    */
-  get dependencies(): JsonDependencies {
+  get dependencies(): Readonly<JsonDependencies> {
     return this._dependencies
   }
 
@@ -1231,7 +1231,7 @@ export class BuildConfiguration {
    * specific to certain configurations (e.g., debug builds might include
    * additional analysis tools).
    */
-  get devDependencies(): JsonDependencies {
+  get devDependencies(): Readonly<JsonDependencies> {
     return this._devDependencies
   }
 

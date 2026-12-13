@@ -1184,7 +1184,7 @@ export class Action {
    *
    * @returns The matrix parameters, possibly an empty object.
    */
-  get matrixParameters(): LiquidSubstitutionsStrings {
+  get matrixParameters(): Readonly<LiquidSubstitutionsStrings> {
     return this._matrixParameters
   }
 

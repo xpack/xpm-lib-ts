@@ -70,6 +70,9 @@ await t.test('types - substitution variables', (t) => {
 await t.test('types - members set only by the library', (t) => {
   const configuration = {} as xpm.BuildConfiguration
   const policies = {} as xpm.Policies
+  const action = {} as xpm.Action
+  const xpmPackage = {} as xpm.Package
+  const template = {} as xpm.InitTemplateBase
 
   const check = (): void => {
     // @ts-expect-error -- read only
@@ -86,6 +89,24 @@ await t.test('types - members set only by the library', (t) => {
     policies.shareNpmDependencies = true
     // @ts-expect-error -- read only
     policies.minVersion = '1.0.0'
+    // @ts-expect-error -- read only
+    configuration.properties.name = 'value'
+    // @ts-expect-error -- read only
+    configuration.dependencies.name = '1.0.0'
+    // @ts-expect-error -- read only
+    configuration.devDependencies.name = '1.0.0'
+    // @ts-expect-error -- read only
+    action.matrixParameters.name = 'value'
+    // @ts-expect-error -- read only
+    xpmPackage.packageFolderPath = '/'
+    // @ts-expect-error -- read only
+    template.policies = policies
+    // @ts-expect-error -- read only
+    template.substitutionsVariables = {} as NonNullable<
+      typeof template.substitutionsVariables
+    >
+    // @ts-expect-error -- read only
+    template.isInteractive = true
   }
 
   t.ok(check)

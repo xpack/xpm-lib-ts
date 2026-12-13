@@ -643,6 +643,7 @@ await t.test(
 
     t.match(properties, { flag: false, count: 0, name: 'abc' }, 'values')
     t.notMatch(stdout.output.join(''), /Flag\?|Count\?/, 'not asked')
+    t.equal(template.isInteractive, true, 'interactive')
   }
 )
 
