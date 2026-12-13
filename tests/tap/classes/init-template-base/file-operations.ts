@@ -569,3 +569,80 @@ await t.test(
     process.chdir(previousFolderPath)
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'InitTemplateBase - existing files and dry run',
+  async (t): Promise<void> => {
+    class XpmInitTemplate extends xpm.InitTemplateBase {
+      async generate(): Promise<void> {}
+    }
+
+    const folderPath = t.testdir({
+      templates: { 'a.md': 'new', sub: { 'b.md': 'new' } },
+      project: { 'a.md': 'user', sub: { 'b.md': 'user' } },
+      empty: {},
+    })
+    const at = (...names: string[]): string => path.join(folderPath, ...names)
+
+    const create = (config: Partial<xpm.Config>): XpmInitTemplate =>
+      new XpmInitTemplate({
+        context: {
+          log: new Logger({ level: 'silent' }),
+          config: {
+            cwd: at('project'),
+            projectName: 'p',
+            properties: {},
+            ...config,
+          } as xpm.Config,
+        } as xpm.Context,
+        templatesFolderPath: at('templates'),
+        propertiesDefinitions,
+        process: mockProcess,
+        policies,
+      })
+
+    const writes = (template: XpmInitTemplate): (() => Promise<void>)[] => [
+      () => template.copyFile({ sourceFileRelativePath: 'a.md' }),
+      () => template.copyFolder({ sourceFolderRelativePath: 'sub' }),
+      () =>
+        template.render({
+          sourceFilePath: 'a.md',
+          destinationFilePath: 'a.md',
+          substitutionsVariables: {} as xpm.InitTemplateSubstitutionsVariables,
+        }),
+    ]
+    const content = async (...names: string[]): Promise<string> =>
+      await fs.readFile(at(...names), 'utf8')
+
+    // The dry run reports the existing files too.
+    for (const config of [{}, { isDryRun: true }]) {
+      for (const write of writes(create(config))) {
+        await t.rejects(write, {
+          constructor: xpm.OutputError,
+          message: /already exists and was not overwritten/,
+        })
+      }
+    }
+    t.equal(await content('project', 'a.md'), 'user')
+    t.equal(await content('project', 'sub', 'b.md'), 'user')
+
+    for (const write of writes(create({ cwd: at('empty'), isDryRun: true }))) {
+      await write()
+    }
+    t.same(await fs.readdir(at('empty')), [], 'dry run writes nothing')
+
+    for (const write of writes(create({ doForce: true, isDryRun: true }))) {
+      await write()
+    }
+    t.equal(await content('project', 'a.md'), 'user')
+    t.equal(await content('project', 'sub', 'b.md'), 'user')
+
+    for (const write of writes(create({ doForce: true }))) {
+      await write()
+    }
+    t.equal(await content('project', 'a.md'), 'new')
+    t.equal(await content('project', 'sub', 'b.md'), 'new')
+  }
+)

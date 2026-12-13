@@ -287,6 +287,10 @@ export declare abstract class InitTemplateBase {
      * `config.cwd`, the folder of the project. The two are the same when run
      * by <b>xpm</b>.
      *
+     * Direct accesses are not protected by these methods, so such
+     * implementations must honour <code>config.doForce</code> and
+     * <code>config.isDryRun</code> themselves.
+     *
      * @returns A promise that resolves when generation is complete.
      */
     abstract generate(): Promise<void>;
@@ -321,11 +325,19 @@ export declare abstract class InitTemplateBase {
      * A relative <code>destinationFilePath</code> is resolved against
      * <code>config.cwd</code>, the folder of the project.
      *
+     * An existing file is not overwritten, unless
+     * <code>config.doForce</code> is set; the files generated before the
+     * failure are not removed. With <code>config.isDryRun</code>, nothing
+     * is written.
+     *
      * @param sourceFileRelativePath - The relative path to the source file
      * within the templates folder.
      * @param destinationFilePath - The destination file path (defaults to
      * the same relative path as the source).
      * @returns A promise that resolves when the file has been copied.
+     *
+     * @throws {@link OutputError}
+     * If the destination file exists.
      */
     copyFile({ sourceFileRelativePath, destinationFilePath, }: {
         sourceFileRelativePath: string;
@@ -345,11 +357,19 @@ export declare abstract class InitTemplateBase {
      * A relative <code>destinationFolderPath</code> is resolved against
      * <code>config.cwd</code>, the folder of the project.
      *
+     * Existing folders are reused, but an existing file is not overwritten,
+     * unless <code>config.doForce</code> is set; the files copied before the
+     * failure are not removed. With <code>config.isDryRun</code>, nothing
+     * is written.
+     *
      * @param sourceFolderRelativePath - The relative path to the source folder
      * within the templates folder.
      * @param destinationFolderPath - The destination folder path (defaults to the
      * same relative path as the source).
      * @returns A promise that resolves when the folder has been copied.
+     *
+     * @throws {@link OutputError}
+     * If a destination file exists.
      */
     copyFolder({ sourceFolderRelativePath, destinationFolderPath, }: {
         sourceFolderRelativePath: string;
@@ -374,6 +394,11 @@ export declare abstract class InitTemplateBase {
      * A relative <code>destinationFilePath</code> is resolved against
      * <code>config.cwd</code>, the folder of the project.
      *
+     * An existing file is not overwritten, unless
+     * <code>config.doForce</code> is set; the files generated before the
+     * failure are not removed. With <code>config.isDryRun</code>, the
+     * template is evaluated, but nothing is written.
+     *
      * @param sourceFilePath - The absolute path to the template
      * file within the templates folder.
      * @param destinationFilePath - The destination path for the rendered
@@ -387,7 +412,8 @@ export declare abstract class InitTemplateBase {
      * If the template cannot be evaluated.
      *
      * @throws {@link OutputError}
-     * If the template cannot be read, or the file cannot be written.
+     * If the template cannot be read, the destination file exists, or the
+     * file cannot be written.
      */
     render({ sourceFilePath, destinationFilePath, substitutionsVariables, }: {
         sourceFilePath: string;
@@ -460,6 +486,22 @@ export declare abstract class InitTemplateBase {
      * @returns True if the value is undefined or an empty string.
      */
     protected _isMissing(value: string | boolean | number | undefined): boolean;
+    /**
+     * Refuses to overwrite an existing file.
+     *
+     * @remarks
+     * Files in the project folder may contain the work of the user, so they
+     * are replaced only when <code>config.doForce</code> is set. Call it
+     * before writing each file. A symbolic link counts as an existing file,
+     * even when its target is missing.
+     *
+     * @param destinationPath - The absolute path of the file to be written.
+     * @returns A promise that resolves if the file may be written.
+     *
+     * @throws {@link OutputError}
+     * If the file exists.
+     */
+    protected _checkDestination(destinationPath: string): Promise<void>;
     /**
      * Recursively copies all contents of a source folder to a destination folder.
      *

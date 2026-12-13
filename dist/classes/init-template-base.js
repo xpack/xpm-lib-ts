@@ -144,6 +144,10 @@ export class InitTemplateBase {
         const destinationPath = path.resolve(cwd, destinationFilePath);
         const destinationFileRelativePath = path.relative(cwd, destinationPath);
         log.info(`Copying file '${destinationFileRelativePath}'...`);
+        await this._checkDestination(destinationPath);
+        if (this.context.config.isDryRun) {
+            return;
+        }
         await fs.mkdir(path.dirname(destinationPath), { recursive: true });
         const sourceFileAbsolutePath = path.resolve(this.templatesFolderPath, sourceFileRelativePath);
         await fs.copyFile(sourceFileAbsolutePath, destinationPath);
@@ -175,6 +179,10 @@ export class InitTemplateBase {
         log.trace(`render(${sourceFilePath}, ${destinationFilePath})`);
         try {
             const fileContent = (await this.engine.renderFile(sourceFilePath, substitutionsVariables));
+            await this._checkDestination(destinationPath);
+            if (config.isDryRun) {
+                return;
+            }
             await fs.mkdir(path.dirname(destinationPath), { recursive: true });
             await fs.writeFile(destinationPath, fileContent, 'utf8');
         }
@@ -321,8 +329,23 @@ export class InitTemplateBase {
     _isMissing(value) {
         return value === undefined || value === '';
     }
+    async _checkDestination(destinationPath) {
+        const config = this.context.config;
+        if (config.doForce) {
+            return;
+        }
+        const exists = await fs.lstat(destinationPath).then(() => true, () => false);
+        if (exists) {
+            const relativePath = path.relative(config.cwd, destinationPath);
+            throw new OutputError(`file '${relativePath}' already exists and was not overwritten; ` +
+                'the files generated before it were kept');
+        }
+    }
     async _copyFolderRecursively({ sourceFolderPath, destinationFolderPath, }) {
-        await fs.mkdir(destinationFolderPath, { recursive: true });
+        const isDryRun = this.context.config.isDryRun;
+        if (!isDryRun) {
+            await fs.mkdir(destinationFolderPath, { recursive: true });
+        }
         const dirents = await fs.readdir(sourceFolderPath, {
             withFileTypes: true,
         });
@@ -334,7 +357,11 @@ export class InitTemplateBase {
                 });
             }
             else {
-                await fs.copyFile(path.join(sourceFolderPath, dirent.name), path.join(destinationFolderPath, dirent.name));
+                const destinationPath = path.join(destinationFolderPath, dirent.name);
+                await this._checkDestination(destinationPath);
+                if (!isDryRun) {
+                    await fs.copyFile(path.join(sourceFolderPath, dirent.name), destinationPath);
+                }
             }
         }
     }

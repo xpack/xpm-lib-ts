@@ -79,6 +79,7 @@ export type ActionCommands = string[]
 export interface Config {
   /**
    * Whether to force operations even when safeguards would prevent them.
+   * For init templates, existing files are overwritten.
    */
   doForce?: boolean
   /**
@@ -86,7 +87,8 @@ export interface Config {
    */
   doSkipIfInstalled?: boolean
   /**
-   * Whether to perform a dry run without making changes.
+   * Whether to perform a dry run without making changes. For init
+   * templates, the files are not written.
    */
   isDryRun?: boolean
   /**

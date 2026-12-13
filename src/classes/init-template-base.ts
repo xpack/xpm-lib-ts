@@ -539,6 +539,10 @@ export abstract class InitTemplateBase {
    * `config.cwd`, the folder of the project. The two are the same when run
    * by <b>xpm</b>.
    *
+   * Direct accesses are not protected by these methods, so such
+   * implementations must honour <code>config.doForce</code> and
+   * <code>config.isDryRun</code> themselves.
+   *
    * @returns A promise that resolves when generation is complete.
    */
   abstract /* async */ generate(): Promise<void>
@@ -587,11 +591,19 @@ export abstract class InitTemplateBase {
    * A relative <code>destinationFilePath</code> is resolved against
    * <code>config.cwd</code>, the folder of the project.
    *
+   * An existing file is not overwritten, unless
+   * <code>config.doForce</code> is set; the files generated before the
+   * failure are not removed. With <code>config.isDryRun</code>, nothing
+   * is written.
+   *
    * @param sourceFileRelativePath - The relative path to the source file
    * within the templates folder.
    * @param destinationFilePath - The destination file path (defaults to
    * the same relative path as the source).
    * @returns A promise that resolves when the file has been copied.
+   *
+   * @throws {@link OutputError}
+   * If the destination file exists.
    */
   async copyFile({
     sourceFileRelativePath,
@@ -610,6 +622,11 @@ export abstract class InitTemplateBase {
     const destinationFileRelativePath = path.relative(cwd, destinationPath)
 
     log.info(`Copying file '${destinationFileRelativePath}'...`)
+
+    await this._checkDestination(destinationPath)
+    if (this.context.config.isDryRun) {
+      return
+    }
 
     await fs.mkdir(path.dirname(destinationPath), { recursive: true })
 
@@ -634,11 +651,19 @@ export abstract class InitTemplateBase {
    * A relative <code>destinationFolderPath</code> is resolved against
    * <code>config.cwd</code>, the folder of the project.
    *
+   * Existing folders are reused, but an existing file is not overwritten,
+   * unless <code>config.doForce</code> is set; the files copied before the
+   * failure are not removed. With <code>config.isDryRun</code>, nothing
+   * is written.
+   *
    * @param sourceFolderRelativePath - The relative path to the source folder
    * within the templates folder.
    * @param destinationFolderPath - The destination folder path (defaults to the
    * same relative path as the source).
    * @returns A promise that resolves when the folder has been copied.
+   *
+   * @throws {@link OutputError}
+   * If a destination file exists.
    */
   async copyFolder({
     sourceFolderRelativePath,
@@ -686,6 +711,11 @@ export abstract class InitTemplateBase {
    * A relative <code>destinationFilePath</code> is resolved against
    * <code>config.cwd</code>, the folder of the project.
    *
+   * An existing file is not overwritten, unless
+   * <code>config.doForce</code> is set; the files generated before the
+   * failure are not removed. With <code>config.isDryRun</code>, the
+   * template is evaluated, but nothing is written.
+   *
    * @param sourceFilePath - The absolute path to the template
    * file within the templates folder.
    * @param destinationFilePath - The destination path for the rendered
@@ -699,7 +729,8 @@ export abstract class InitTemplateBase {
    * If the template cannot be evaluated.
    *
    * @throws {@link OutputError}
-   * If the template cannot be read, or the file cannot be written.
+   * If the template cannot be read, the destination file exists, or the
+   * file cannot be written.
    */
   async render({
     sourceFilePath,
@@ -739,6 +770,11 @@ export abstract class InitTemplateBase {
         sourceFilePath,
         substitutionsVariables
       )) as string
+
+      await this._checkDestination(destinationPath)
+      if (config.isDryRun) {
+        return
+      }
 
       await fs.mkdir(path.dirname(destinationPath), { recursive: true })
       await fs.writeFile(destinationPath, fileContent, 'utf8')
@@ -996,6 +1032,41 @@ export abstract class InitTemplateBase {
   }
 
   /**
+   * Refuses to overwrite an existing file.
+   *
+   * @remarks
+   * Files in the project folder may contain the work of the user, so they
+   * are replaced only when <code>config.doForce</code> is set. Call it
+   * before writing each file. A symbolic link counts as an existing file,
+   * even when its target is missing.
+   *
+   * @param destinationPath - The absolute path of the file to be written.
+   * @returns A promise that resolves if the file may be written.
+   *
+   * @throws {@link OutputError}
+   * If the file exists.
+   */
+  protected async _checkDestination(destinationPath: string): Promise<void> {
+    const config = this.context.config
+    if (config.doForce) {
+      return
+    }
+
+    // Other failures are reported by the write itself.
+    const exists = await fs.lstat(destinationPath).then(
+      () => true,
+      () => false
+    )
+    if (exists) {
+      const relativePath = path.relative(config.cwd, destinationPath)
+      throw new OutputError(
+        `file '${relativePath}' already exists and was not overwritten; ` +
+          'the files generated before it were kept'
+      )
+    }
+  }
+
+  /**
    * Recursively copies all contents of a source folder to a destination folder.
    *
    * @remarks
@@ -1016,7 +1087,10 @@ export abstract class InitTemplateBase {
   }): Promise<void> {
     // const log = this.log
 
-    await fs.mkdir(destinationFolderPath, { recursive: true })
+    const isDryRun = this.context.config.isDryRun
+    if (!isDryRun) {
+      await fs.mkdir(destinationFolderPath, { recursive: true })
+    }
 
     const dirents = await fs.readdir(sourceFolderPath, {
       withFileTypes: true,
@@ -1031,10 +1105,14 @@ export abstract class InitTemplateBase {
           destinationFolderPath: path.join(destinationFolderPath, dirent.name),
         })
       } else {
-        await fs.copyFile(
-          path.join(sourceFolderPath, dirent.name),
-          path.join(destinationFolderPath, dirent.name)
-        )
+        const destinationPath = path.join(destinationFolderPath, dirent.name)
+        await this._checkDestination(destinationPath)
+        if (!isDryRun) {
+          await fs.copyFile(
+            path.join(sourceFolderPath, dirent.name),
+            destinationPath
+          )
+        }
       }
     }
   }
