@@ -726,9 +726,23 @@ export declare class Action {
      * performed, or `false` if already initialised.
      *
      * @throws {@link ConfigurationError}
-     * If command substitution fails.
+     * If the action is neither a string nor an array, or if command
+     * substitution fails.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Checks the type of the JSON definition of the action.
+     *
+     * @remarks
+     * Without this check, a definition of the wrong type fails later, with
+     * a message that does not name the action.
+     *
+     * @param jsonAction - The JSON definition of the action commands.
+     *
+     * @throws {@link ConfigurationError}
+     * If the definition is neither a string nor an array, and is defined.
+     */
+    protected _validateJsonAction(jsonAction: unknown): void;
     /**
      * Retrieves the array of command strings for this action.
      *

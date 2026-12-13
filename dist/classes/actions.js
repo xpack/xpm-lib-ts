@@ -213,6 +213,7 @@ export class Action {
         }
         log.trace(`${Action.name}.initialise(${this.name})`);
         const jsonAction = this.jsonAction;
+        this._validateJsonAction(jsonAction);
         const inputCommands = Array.isArray(jsonAction)
             ? jsonAction.join(os.EOL)
             : jsonAction;
@@ -245,6 +246,21 @@ export class Action {
         log.trace(this.name, 'commands =>', this._commands);
         this._isInitialised = true;
         return true;
+    }
+    _validateJsonAction(jsonAction) {
+        if (jsonAction === undefined ||
+            jsonAction === null ||
+            isString(jsonAction) ||
+            Array.isArray(jsonAction)) {
+            return;
+        }
+        let message = `action "${this.name}" must be a string ` + 'or an array of strings';
+        if (typeof jsonAction === 'object' &&
+            'matrix' in jsonAction &&
+            'template' in jsonAction) {
+            message += '; a template needs {{ matrix.* }} in its name';
+        }
+        throw new ConfigurationError(message);
     }
     get commands() {
         assert(this._isInitialised, 'Action must be initialised before accessing commands');

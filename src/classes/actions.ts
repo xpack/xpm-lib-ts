@@ -1093,7 +1093,8 @@ export class Action {
    * performed, or `false` if already initialised.
    *
    * @throws {@link ConfigurationError}
-   * If command substitution fails.
+   * If the action is neither a string nor an array, or if command
+   * substitution fails.
    */
   async initialise(): Promise<boolean> {
     const log = this.parentActions.log
@@ -1108,6 +1109,8 @@ export class Action {
 
     // Silently accept empty or non-existing actions.
     const jsonAction = this.jsonAction
+    this._validateJsonAction(jsonAction)
+
     const inputCommands = Array.isArray(jsonAction)
       ? jsonAction.join(os.EOL)
       : jsonAction
@@ -1143,6 +1146,40 @@ export class Action {
 
     this._isInitialised = true
     return true
+  }
+
+  /**
+   * Checks the type of the JSON definition of the action.
+   *
+   * @remarks
+   * Without this check, a definition of the wrong type fails later, with
+   * a message that does not name the action.
+   *
+   * @param jsonAction - The JSON definition of the action commands.
+   *
+   * @throws {@link ConfigurationError}
+   * If the definition is neither a string nor an array, and is defined.
+   */
+  protected _validateJsonAction(jsonAction: unknown): void {
+    if (
+      jsonAction === undefined ||
+      jsonAction === null ||
+      isString(jsonAction) ||
+      Array.isArray(jsonAction)
+    ) {
+      return
+    }
+
+    let message =
+      `action "${this.name}" must be a string ` + 'or an array of strings'
+    if (
+      typeof jsonAction === 'object' &&
+      'matrix' in jsonAction &&
+      'template' in jsonAction
+    ) {
+      message += '; a template needs {{ matrix.* }} in its name'
+    }
+    throw new ConfigurationError(message)
   }
 
   // --------------------------------------------------------------------------

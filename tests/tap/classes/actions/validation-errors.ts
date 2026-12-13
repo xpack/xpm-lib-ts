@@ -281,3 +281,48 @@ await t.test('Action - errors', async (t): Promise<void> => {
     'throws xpm.ConfigurationError with "commands substitution"'
   )
 })
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'Actions - content of the wrong type',
+  async (t): Promise<void> => {
+    const commands = async (value: unknown): Promise<string[]> => {
+      const model = new xpm.DataModel({
+        log,
+        jsonPackage: {
+          name: 'p',
+          version: '1.0.0',
+          xpack: { actions: { a: value as string } },
+        },
+      })
+      await model.actions.initialise()
+      const action = model.actions.get('a')
+      await action.initialise()
+      return action.commands
+    }
+
+    for (const value of [1, true, { x: 'y' }]) {
+      await t.rejects(
+        async () => await commands(value),
+        {
+          constructor: xpm.ConfigurationError,
+          message: /^action "a" must be a string or an array of strings$/,
+        },
+        `rejects ${JSON.stringify(value)}`
+      )
+    }
+
+    await t.rejects(
+      async () => await commands({ matrix: { os: ['l'] }, template: 'x' }),
+      {
+        constructor: xpm.ConfigurationError,
+        message: /array of strings; a template needs \{\{ matrix/,
+      },
+      'hints at the name of a template'
+    )
+
+    t.same(await commands(null), [''], 'null is still accepted')
+    t.same(await commands(['echo', 2]), ['echo', '2'], 'arrays as before')
+  }
+)
