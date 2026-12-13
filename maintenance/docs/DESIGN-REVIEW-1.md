@@ -26,20 +26,12 @@ Independence: the earlier reports in `maintenance/docs/`, and the
 commits and issues that refer to them, were deliberately not
 consulted. The file `src/CODE-REVIEW.md` was not read (see #34).
 
-Summary: 66 problems (66 open, 0 fixed, 0 withdrawn). The most serious
-are defects that produce wrong results or spurious errors with ordinary
-input: #9 (init template properties set to `false` or `0` are replaced
-by the defaults), #10 (init template files written to the wrong folder),
-#5 (build configuration templates are substituted as JSON text, so a
-backslash becomes a tab and a quote is a crash), #1 (parallel
-initialisation reports a false circular reference), #4 (inherited
-template actions fail), #6 and #8. Suggested order of work: first the
-confirmed defects that are not breaking (#1 to #6, #8 to #14, #16 to
-#20, #22 to #25), then the packaging and configuration changes, which
-are small and independent (#33 to #37, #51, #57, #61 to #66), then the
-internal clean-ups (#40 to #44, #47 to #50, #52 to #56), and last the
-changes that alter the contract (#7, #15, #18, #21, #26, #42, #45, #58,
-#59), grouped for one major release.
+Summary: 67 problems (20 open, 45 fixed, 2 withdrawn). Status on
+2026-12-14: no finding of section 1 (Defects) remains open, including
+the most serious ones, which produced wrong results or spurious errors
+with ordinary input (#9, #10, #5, #1, #4, #6, and #8). The open
+findings concern usability, documentation, structure, naming, code
+quality, performance, and the build configuration.
 
 Tags: **[breaking]** means that the suggested change alters the contract
 with the users of the library and needs a major version, with a
@@ -49,7 +41,7 @@ means that a probe or a reproduction confirmed it.
 ## 1. Defects
 
 - **#1 — Initialising configurations in parallel reports a false
-  circular reference.** [internal] **[confirmed]**
+  circular reference.** [internal] **[confirmed]** (fixed)
   `src/classes/build-configurations.ts` lines 1513 to 1520 and 1940 to
   1948. `initialise()` sets `_isInitialised` only at the end, and the
   circular check is "this parent is already in my own set". Two
@@ -64,21 +56,31 @@ means that a probe or a reproduction confirmed it.
   (`this._initialisePromise ??= this._doInitialise()`), and detect cycles
   with an explicit chain of names passed down the recursion, not with a
   per-instance set.
+  GitHub issue #36.
+  Fixed in `f1e5cf7` (GitHub issue #36): concurrent calls on a collection wait
+  for the one in progress, and the configurations of a collection are
+  initialised one at a time.
 
 - **#2 — A failed `initialise()` leaves state behind, and a retry gives
-  a wrong message.** [internal] **[confirmed]**
+  a wrong message.** [internal] **[confirmed]** (fixed)
   Same lines. After `a` inherits `["b", "zz"]` fails on `zz`, `b` stays
   in `_inheritedNamesSet`; a second `initialise()` throws `inherits from
   circular reference "b"` instead of `inherits from missing "zz"`.
   Change: as for #1, build the state in locals and assign it at the end.
+  GitHub issue #23.
+  Fixed in `a9464db` (GitHub issue #23): the state is reset at the
+  start of a new attempt, when no other call is in progress.
 
 - **#3 — A parent listed twice is reported as a circular reference.**
-  [internal] **[confirmed]**
+  [internal] **[confirmed]** (fixed)
   Same lines. `inherits: ["b", "b"]` throws `inherits from circular
   reference "b"`. Change: skip a duplicate, or report it as a duplicate.
+  GitHub issue #24.
+  Fixed in `a623a68` (GitHub issue #24): a repeated parent is
+  processed once, at its first position.
 
 - **#4 — Actions inherited from a template action lose their matrix.**
-  [internal] **[confirmed]**
+  [internal] **[confirmed]** (fixed)
   `src/classes/actions.ts` lines 406 to 418. The inherited actions are
   recreated with `new Action({ actionName, jsonAction, parentActions })`;
   the `matrixParameters` of the original are dropped. Probe: `base` has
@@ -88,9 +90,11 @@ means that a probe or a reproduction confirmed it.
   `base` itself gives `echo l`. Change: copy the matrix parameters
   (expose them on `Action` as a read-only member, or pass the substituted
   commands).
+  Fixed in `9bac8c6`, with #6 (GitHub issue #20): an inherited action keeps
+  the matrix of the original one.
 
 - **#5 — Template build configurations are substituted as JSON text.**
-  [internal] **[confirmed]**
+  [internal] **[confirmed]** (fixed)
   `src/classes/build-configurations.ts` lines 1726 to 1760 (template),
   1577 to 1605 (dependencies), and 1814 to 1844 (inherits). The object is
   `JSON.stringify`-ed, run through Liquid, and `JSON.parse`-d. A
@@ -107,9 +111,14 @@ means that a probe or a reproduction confirmed it.
   or apply a JSON-string escaping filter to every substituted value; in
   both cases wrap `JSON.parse` failures. This also removes the risk of a
   Liquid value changing the structure of the object.
+  GitHub issue #19.
+  Fixed in `8f3c0e2` (GitHub issue #19): each string is substituted
+  separately, instead of the JSON text; an array with Liquid tags is
+  substituted as a block of lines. JSON parsing was removed, so it
+  needs no error wrapping.
 
 - **#6 — Actions inside a template configuration cannot use the
-  properties of that configuration.** [internal] **[confirmed]**
+  properties of that configuration.** [internal] **[confirmed]** (fixed)
   `src/classes/build-configurations.ts` lines 1726 to 1751. The whole
   template, including its `actions`, is substituted at configuration
   initialisation, with the package-level properties only. Probe: the
@@ -121,9 +130,15 @@ means that a probe or a reproduction confirmed it.
   keep the `actions` object out of the early substitution (only `matrix`
   and `configuration` apply there), so that actions are substituted
   lazily, as for plain configurations.
+  GitHub issue #20.
+  Fixed in `9bac8c6` (GitHub issue #20): only the names of the actions are
+  substituted early; each action substitutes its commands, with the
+  matrix of the configuration that defines it. In inherited actions,
+  `properties` and `configuration` now refer to the inheriting
+  configuration.
 
 - **#7 — Names that collide inside one template silently drop
-  combinations.** [breaking] **[confirmed]**
+  combinations.** [breaking] **[confirmed]** (fixed)
   `src/classes/template-expander.ts` lines 256 to 271. `instances.set()`
   overwrites. Probe: the action `a-{{ matrix.os }}` with matrix `os: [x]`
   and `arch: [p, q]` yields the single name `a-x`, with the commands of
@@ -135,9 +150,12 @@ means that a probe or a reproduction confirmed it.
   as "a template whose name does not use every matrix parameter now
   raises a configuration error; add the missing `{{ matrix.* }}`
   references to the name".
+  GitHub issue #32.
+  Fixed in `1dd42b5` (GitHub issue #32): a duplicated expanded name raises a
+  `ConfigurationError` which names the template.
 
 - **#8 — An action whose value is not a string or an array of strings
-  crashes with a raw `TypeError`.** [internal] **[confirmed]**
+  crashes with a raw `TypeError`.** [internal] **[confirmed]** (fixed)
   `src/classes/actions.ts` lines 467 to 473 and 1096 to 1124. Templates
   are recognised only by Liquid syntax in the name. A `{ matrix, template }`
   object under a plain name (a very natural mistake) and a number, `null`,
@@ -147,10 +165,14 @@ means that a probe or a reproduction confirmed it.
   `Action.initialise()` (or in `Actions.initialise()`), and raise
   `ConfigurationError` `action "x" must be a string or an array of
   strings`, with a hint when the object has `matrix` and `template`.
+  GitHub issue #22.
+  Fixed in `9abd3d9` (GitHub issue #22): `Action.initialise()` raises
+  `ConfigurationError`, with a hint for templates. `null` did not crash,
+  and is still accepted, as are arrays.
 
 - **#9 — `InitTemplateBase.run()` replaces user values `false` and `0`
   with the defaults, and treats them as missing.** [internal]
-  **[confirmed]**
+  **[confirmed]** (fixed)
   `src/classes/init-template-base.ts` lines 375 to 379 and 398 to 403
   (and 789 in the prompt loop). The tests use truthiness, but the values
   have already been converted to boolean and number by line 353. Probe:
@@ -160,9 +182,12 @@ means that a probe or a reproduction confirmed it.
   run fails with `Interactive mode not possible without a TTY.` The user
   cannot switch a default-on option off. Change: compare with `undefined`
   and the empty string, not with truthiness.
+  GitHub issue #18.
+  Fixed in `be18a16` (GitHub issue #18): a property is missing only
+  when it is undefined or an empty string.
 
 - **#10 — Init template files are written relative to `process.cwd()`,
-  not to `config.cwd`.** [internal] **[confirmed]**
+  not to `config.cwd`.** [internal] **[confirmed]** (fixed)
   `src/classes/init-template-base.ts` lines 526 to 539, 573 to 579, and
   650 to 651. The message uses `path.relative(config.cwd, ...)`, but the
   `mkdir`, `copyFile`, `writeFile`, and `path.resolve(destination)` calls
@@ -170,16 +195,23 @@ means that a probe or a reproduction confirmed it.
   `process.cwd() = out`, `copyFile({sourceFileRelativePath: 'a.md'})`
   creates `out/a.md` and nothing in `cwdx`. Change: resolve relative
   destinations against `config.cwd`.
+  GitHub issue #34.
+  Fixed in `72353c2` (GitHub issue #34): relative destinations are resolved
+  against `config.cwd`, and `generate()` documents how to build the paths
+  of direct file accesses.
 
 - **#11 — The interactive prompt never closes its readline interface.**
-  [internal] (derived from reading)
+  [internal] (derived from reading) (fixed)
   `src/classes/init-template-base.ts` lines 783 to 877. No `rl.close()`
   on any path (success, `InputError` after 42 attempts, or an exception).
   The interface keeps `stdin` open and can keep a process alive. Change:
   `try { ... } finally { rl.close() }`.
+  GitHub issue #35.
+  Fixed in `35699bb` (GitHub issue #35): the interface is closed in a
+  `finally` block; confirmed by a probe.
 
 - **#12 — Properties that are numbers, booleans, or `null` fail with an
-  internal message.** [internal] **[confirmed]**
+  internal message.** [internal] **[confirmed]** (fixed)
   `src/classes/liquid-drop.ts` lines 169 to 197 (and the same in the
   matrix drop, 338 to 366). `JsonProperties` allows any value, but the
   drop calls `valueString.includes(...)`. Probes: `{n: 1}` and `{n: true}`
@@ -187,8 +219,12 @@ means that a probe or a reproduction confirmed it.
   null}` gives `Cannot read properties of null (reading 'includes')`.
   Change: convert primitives with `String()`, or reject them early with a
   message that names the property.
+  GitHub issue #21.
+  Fixed in `b5cff9a` (GitHub issue #21): numbers, booleans, and `null`
+  are returned unchanged by the properties drop. The matrix drop was not
+  changed, since matrix values are validated to be strings.
 
-- **#13 — The type of a property depends on its content.** [internal]
+- **#13 — The type of a property depends on its content.** [internal] (fixed)
   **[confirmed]**
   `src/classes/liquid-drop.ts` lines 189 to 197. An array property
   without Liquid is returned as an array; with Liquid it is joined
@@ -197,8 +233,13 @@ means that a probe or a reproduction confirmed it.
   package.name }}']`. A filter that works until someone adds a variable
   to one element. Change: always render element by element and return an
   array (or always a string).
+  GitHub issue #43.
+  Fixed in `07e3fc0` (GitHub issue #43): arrays with expressions are
+  rendered element by element and stay arrays; unlike the proposal, arrays
+  with tags are still joined and rendered into a string, since a tag may
+  span several elements.
 
-- **#14 — The drops answer for inherited object keys.** [internal]
+- **#14 — The drops answer for inherited object keys.** [internal] (fixed)
   **[confirmed]**
   `src/classes/liquid-drop.ts` lines 169 and 338. `this._properties[key]
   === undefined` also finds `constructor`, `__proto__`, `hasOwnProperty`.
@@ -207,9 +248,14 @@ means that a probe or a reproduction confirmed it.
   `{{ properties.__proto__ }}` gives `[object Object]`. No pollution
   results (see section 10), but the error is misleading and the values are
   garbage. Change: use `Object.hasOwn(this._properties, key)`.
+  GitHub issue #46.
+  Fixed in `02fa501` (GitHub issue #46): the cause was that Liquid
+  reads the members of the drop first, so the drops are passed as views
+  which show only `liquidMethodMissing()`, and only own names are
+  accepted.
 
 - **#15 — Output is evaluated again, and Liquid cannot be escaped.**
-  [breaking] **[confirmed]**
+  [breaking] **[confirmed]** (fixed)
   `src/functions/perform-substitutions.ts` lines 175 to 247. The result
   of each render is rendered again while it contains `{{` or `{%`.
   Consequences: `{% raw %}{{ env.HOME }}{% endraw %}` prints
@@ -225,9 +271,19 @@ means that a probe or a reproduction confirmed it.
   `maxIterations: 1` option, default 42 in the old major, and deprecate
   the loop; release note: "substitution is single pass; use properties
   for indirection".
+  GitHub issue #37.
+  Fixed in `313f6f9` (GitHub issue #37): unlike the proposal, the
+  repeated passes are kept, because references nested in objects and in
+  the configuration depend on them; the braces of the environment
+  variables, of the package.json fields outside the xpack section, and of
+  the raw blocks are hidden until the last pass. An environment variable
+  used as a matrix value is still evaluated.
+  A regression of this fix, environment names becoming case-sensitive
+  on Windows, was corrected in `0ce977f`.
+  The matrix value case was fixed in `4dffe0c` (GitHub issue #52).
 
 - **#16 — `Package` methods throw raw `TypeError`s on ordinary bad
-  input.** [internal] **[confirmed]**
+  input.** [internal] **[confirmed]** (fixed)
   `src/classes/package.ts` lines 305, 568, and 676. `jsonPackage.name`
   as a number gives `name.trim is not a function`; `getMinimumXpmRequired()`
   on a package without `xpack` gives `Cannot read properties of
@@ -239,9 +295,15 @@ means that a probe or a reproduction confirmed it.
   type returned by `readPackageDotJson()`, and check
   `semver.valid(minimum)` with a `ConfigurationError` that names the
   value.
+  GitHub issue #26.
+  Fixed in `737452c` (GitHub issue #26): `xpack` is optional in
+  `JsonXpmPackage`, non-string names and versions are not accepted as an
+  npm package, and an invalid `minimumXpmRequired` raises a
+  `ConfigurationError`. The shape is not validated as a whole after
+  parsing, only where these values are used.
 
 - **#17 — `readPackageDotJson()` keeps a stale `jsonPackage` and
-  discards the parse error.** [internal] **[confirmed]**
+  discards the parse error.** [internal] (fixed) **[confirmed]**
   `src/classes/package.ts` lines 227 to 266. When `withThrow` is false
   and the file is missing or invalid, the old `this.jsonPackage` is kept
   and `undefined` is returned (probe: second read of a missing folder
@@ -250,9 +312,12 @@ means that a probe or a reproduction confirmed it.
   a missing file. The `JSON.parse` message (the position) goes to the
   trace log only (see #30). Change: assign `this.jsonPackage` on every
   call, and chain the cause.
+  GitHub issue #48.
+  Fixed in `41d4442` (GitHub issue #48): every failed read clears
+  `jsonPackage`; the parse error was already chained by an earlier fix.
 
 - **#18 — `Policies` silently applies the newest policy to an invalid
-  `minVersion`.** [breaking] **[confirmed]**
+  `minVersion`.** [breaking] **[confirmed]** (fixed)
   `src/classes/policies.ts` lines 198 to 213. `semver.valid()` returns
   `null` for `"0.20"` (a natural value), and the constructor then skips
   every rule, so all legacy flags are `false` and `minVersion` stays
@@ -262,21 +327,32 @@ means that a probe or a reproduction confirmed it.
   store the normalised value. Breaking because it turns a silent
   acceptance into an error; requires a major version; release note:
   "an invalid `minimumXpmRequired` now raises an error".
+  GitHub issue #31.
+  Fixed in `65eff9c` (GitHub issue #31): `Policies` raises a
+  `ConfigurationError` for a `minVersion` which is neither empty nor
+  valid, and stores the normalised version.
 
-- **#19 — An empty action has one empty command.** [internal]
+- **#19 — An empty action has one empty command.** [internal] (fixed)
   **[confirmed]**
   `src/classes/actions.ts` lines 1122 to 1124. `'' .split(os.EOL)` is
   `['']`; the probe prints `[""]`. A caller that runs every command will
   run an empty one. Change: return `[]`.
+  GitHub issue #44.
+  Fixed in `341207f` (GitHub issue #44): an empty action has no
+  commands.
 
-- **#20 — `names` returns the internal array.** [internal] **[confirmed]**
+- **#20 — `names` returns the internal array.** [internal] (fixed) **[confirmed]**
   `src/classes/actions.ts` line 551 and `build-configurations.ts` line
   510. Probe: `actions.names.push('zzz')` changes `names`, while `has('zzz')`
   is `false` and `size` is 1. Change: return a copy, or type the
   property `readonly string[]` (compatible for readers).
+  GitHub issue #49.
+  Fixed in `3c5f833` (GitHub issue #49): the arrays of `names`,
+  `commands`, `inheritsNames`, and `origin` are frozen and declared
+  `readonly`, which is a breaking change.
 
 - **#21 — User data is validated with `assert()`, and the caller sees an
-  `AssertionError`.** [breaking] **[confirmed]**
+  `AssertionError`.** [breaking] **[confirmed]** (fixed)
   `src/classes/data-model.ts` lines 293 to 296 (`xpack section missing in
   package.json`), `src/classes/package.ts` lines 192 to 195 (relative
   `packageFolderPath`), `actions.ts` 386 to 388, `build-configurations.ts`
@@ -292,37 +368,59 @@ means that a probe or a reproduction confirmed it.
   `AssertionError`; requires a major version; migration: throw the new
   class for one major version while keeping the message; release note:
   "invalid package data now raises `ConfigurationError`".
+  GitHub issue #39.
+  Fixed in `a5aa0fc` (GitHub issue #39): `ConfigurationError` is thrown
+  for a missing xpack section, for the build folder of a hidden
+  configuration, and for invalid properties definitions, without a
+  transition period. The other assertions listed guard the contract with
+  the calling code, and are kept; errors in actions and configurations
+  already raised `ConfigurationError`.
 
-- **#22 — `isObject(null)` is `true`.** [internal] **[confirmed]**
+- **#22 — `isObject(null)` is `true`.** [internal] (fixed) **[confirmed]**
   `src/functions/is-something.ts` lines 140 to 142. `typeof null ===
   'object'`. The sibling `isJsonObject(null)` is `false`. Used at
   `init-template-base.ts` 803 and 864 on values that may be `null`.
   Change: add `value !== null`.
+  GitHub issue #45.
+  Fixed in `a7aeb70` (GitHub issue #45): `null` is excluded.
 
 - **#23 — `parsePackageSpecifier()` mishandles aliases and empty
-  versions.** [internal] **[confirmed]**
+  versions.** [internal] **[confirmed]** (fixed)
   `src/classes/package.ts` lines 723 to 762. `a@npm:b@1.0.0` gives
   `{ name: 'a', version: 'npm:b' }`; `a@` gives `version: ''`; `@scope`
   gives a scope with no name and no error. Change: split on the last `@`
   after the name, and reject empty parts.
+  GitHub issue #29.
+  Fixed in `db8615a` (GitHub issue #29): the name is separated from the
+  version at the first `@` after it, not at the last one as proposed, and
+  empty scopes, names, and versions raise an `InputError`; a scope alone
+  is still accepted, and the version is not validated.
 
 - **#24 — A trace message prints a placeholder instead of the name.**
-  [internal] (derived from reading)
+  [internal] (fixed) (derived from reading)
   `src/classes/build-configurations.ts` lines 1618 to 1621. The template
   literal `` `@{this.buildConfigurationName}` `` has no `$`, and
   `buildConfigurationName` is not a member. Change: use
   `` `@${this.name}` ``.
+  GitHub issue #56.
+  Fixed in `9293f5e` (GitHub issue #56): the name is passed to the trace
+  message.
 
 - **#25 — `rewritePackageDotJson()` is not atomic and reformats the
-  file.** [internal] (derived from reading)
+  file.** [internal] (derived from reading) (fixed)
   `src/classes/package.ts` lines 278 to 287. `fs.writeFile` truncates the
   target first; a crash or a full disk leaves a damaged `package.json`.
   The indentation is forced to two spaces, which rewrites every line of
   a file that uses tabs or four spaces. Change: write a temporary file
   in the same folder and rename it; detect the existing indentation.
+  GitHub issue #28.
+  Fixed in `f53b7f4` (GitHub issue #28): the content is written to a
+  temporary file which replaces `package.json`; the indentation, the line
+  endings, the permissions, and a symbolic link are preserved, and write
+  access to the folder is now required.
 
 - **#26 — `doForce` and `isDryRun` are documented but never honoured, and
-  existing files are overwritten.** [breaking] **[confirmed]**
+  existing files are overwritten.** [breaking] **[confirmed]** (fixed)
   `src/types/xpm.ts` lines 67 to 95 describe a force mode that "bypasses
   safety checks" and a dry run that "simulates operations", and
   `grep` finds no use of either in `src/`. `InitTemplateBase.render()` and
@@ -333,11 +431,15 @@ means that a probe or a reproduction confirmed it.
   changes; requires a major version; migration: add the check behind an
   `overwrite` option that defaults to the old behaviour for one major
   version.
+  GitHub issue #50.
+  Fixed in `20fe612` (GitHub issue #50): existing files are not
+  overwritten unless `doForce` is set, and nothing is written with
+  `isDryRun`; no `overwrite` option was added.
 
 ## 2. Usability
 
 - **#27 — The user guide shows code that does not compile.** [internal]
-  **[confirmed]**
+  **[confirmed]** (fixed)
   `website/docs/user/_project/_content.mdx`. `buildConfigurations.names()`
   and `actions.empty()` are used as methods; the typings have the getters
   `names` and `isEmpty` (a TypeScript consumer gets `TS6234: This
@@ -348,6 +450,9 @@ means that a probe or a reproduction confirmed it.
   `rewritePackageDotJson(jsonPackage)` is shown without its receiver.
   The `consistency-check` skill covers stale documentation; it is listed
   here because it is the first thing a newcomer hits.
+  GitHub issue #55.
+  Fixed in `0f86170` (GitHub issue #55): the examples and the member lists
+  match the typings.
 
 - **#28 — The documentation does not cover most of the library.**
   [internal]
@@ -377,13 +482,17 @@ means that a probe or a reproduction confirmed it.
   optimisation.
 
 - **#30 — A bad `package.json` reports no reason.** [internal]
-  **[confirmed]**
+  **[confirmed]** (fixed)
   `src/classes/package.ts` lines 250 to 264. The message is `invalid
   package.json in folder ‘…’`; the position and the reason of the
   `JSON.parse` error are only traced. The class is `InputError`, and
   `JsonSyntaxError`, which exists for this, is used only by
   `InitTemplateBase` for other purposes (#45). Change: append the parse
   message, and attach it as `cause` (see #54).
+  GitHub issue #27.
+  Fixed in `3609208` (GitHub issue #27): the message of the `InputError`
+  includes the reason given by the parser, and the parser error is
+  attached as `cause`; the class is not changed to `JsonSyntaxError`.
 
 - **#31 — `require()` support depends on the Node version and is not
   stated.** [internal] **[confirmed]**
@@ -395,13 +504,139 @@ means that a probe or a reproduction confirmed it.
   the install page, or raise the `engines` floor to `>=20.19`.
 
 - **#32 — `buildFolderRelativePath` of a hidden configuration throws an
-  `AssertionError` with an internal message.** [internal] **[confirmed]**
+  `AssertionError` with an internal message.** [internal] (fixed) **[confirmed]**
   `src/classes/build-configurations.ts` lines 1553 and 1665 to 1676. For a
   hidden configuration the value is never computed, and the getter fails
   with `BuildConfiguration _buildFolderRelativePath not initialised`; the
   guide lists `buildFolderRelativePath` among the ordinary members. Change:
   document it, and return `undefined` (or throw a `ConfigurationError`
   that says "hidden configurations have no build folder").
+  Fixed in `a5aa0fc` (GitHub issue #39): a `ConfigurationError` names the
+  hidden configuration.
+
+- **#67 — The origin of a generated or inherited action cannot be
+  obtained.** [internal] **[confirmed]** (fixed)
+  Found while reviewing the VS Code extension
+  (`xpack/vscode-xpack-extension-ts`, finding #69 of its design review),
+  on 2026-12-13; checked on branch `development`, commit `9abd3d9`, with
+  a probe importing `dist/index.js`.
+
+  **The need.** When an action is clicked in the tree view, the extension
+  opens `package.json` and selects its definition. It passes the JSON
+  path of the property (for example `xpack.actions.build`) to
+  `jsonc-parser`, which finds it in the text. This works only for actions
+  written literally under their own name; a generated name is not in the
+  file, and an inherited action is written in another configuration. The
+  library needs no positions and no change of parser: it is enough that
+  it reports, for each action, the names used in the JSON to define it.
+
+  **What is available today.**
+
+  - `BuildConfiguration.templateName` (public): the JSON key of the
+    template of a generated configuration, for example
+    `gen-{{ matrix.p }}`.
+  - `BuildConfiguration.inheritsNames` (public): the parents, after
+    substitution.
+  - `Actions._jsonActionsNamesMap` (protected,
+    `src/classes/actions.ts`, `Actions.initialise()` and
+    `_processTemplate()`): expanded name to JSON key, for the actions of
+    one collection. It is not accessible to consumers, and it is not
+    complete (see below).
+
+  **What is lost.**
+
+  1. A template action, at the top level or in a plain configuration,
+     has its JSON key only in the protected map.
+  2. In a template configuration,
+     `BuildConfiguration._substituteActionNames()` returns the actions
+     under their substituted names (`Object.fromEntries(entries)`), and
+     `Actions` is built from that object, so the map says `a-x` -> `a-x`,
+     while the file contains `a-{{ matrix.p }}`. The raw keys remain in
+     `jsonBuildConfiguration.actions`, but without the pairing with the
+     expanded names.
+  3. An inherited action is copied in the `Actions` constructor as a new
+     `Action` with the same name, `jsonAction`, and matrix parameters;
+     the configuration that defines it is not recorded.
+     `_processInheritedConfiguration()` stores only name and action in
+     `inheritedActionsMap`. With `inheritsNames`, a consumer can walk the
+     parents, but it has to repeat the precedence rules (own actions over
+     inherited ones, later parents over earlier ones, recursively).
+     Inherited names also do not appear in the map of the child.
+
+  **Probe.** The input, under `xpack`:
+
+  ```json
+  {
+    "actions": {
+      "t-{{ matrix.a }}": {
+        "matrix": { "a": ["1"] }, "template": "echo top"
+      }
+    },
+    "buildConfigurations": {
+      "base": { "hidden": true, "actions": { "inherited": "echo base" } },
+      "plain": {
+        "inherits": "base",
+        "actions": {
+          "m-{{ matrix.b }}": {
+            "matrix": { "b": ["2"] }, "template": "echo m"
+          }
+        }
+      },
+      "gen-{{ matrix.p }}": {
+        "matrix": { "p": ["x"] },
+        "template": {
+          "inherits": "base",
+          "actions": { "a-{{ matrix.p }}": "echo a" }
+        }
+      }
+    }
+  }
+  ```
+
+  The result, after `initialise()` of each collection:
+
+  ```text
+  top   names [t-1]             map t-1 -> t-{{ matrix.a }}
+  base  names [inherited]       map inherited -> inherited
+  plain templateName undefined  inheritsNames [base]
+        names [inherited, m-2]  map m-2 -> m-{{ matrix.b }}
+  gen-x templateName gen-{{ matrix.p }}  inheritsNames [base]
+        names [inherited, a-x]  map a-x -> a-x
+        jsonBuildConfiguration.actions keys [a-{{ matrix.p }}]
+  ```
+
+  **Change.** Add a read-only member to `Action`, for example
+  `origin: { actionName: string; buildConfigurationName?: string;
+  isTemplateConfiguration: boolean }`, where both names are the keys as
+  written in the JSON:
+
+  - for a literal action, its own name and the name of its
+    configuration (absent for a top level action);
+  - for a template action, the template key;
+  - in a template configuration, the raw action key and `templateName`;
+    this requires `_substituteActionNames()` to keep the pairing of
+    substituted and raw names, and to pass it to `Actions`;
+  - for an inherited action, the origin of the parent action, copied
+    unchanged in the `Actions` constructor.
+
+  It must be available without `Action.initialise()`, or at least must
+  not require the commands to be substituted successfully. The member is
+  an addition, so it needs only a minor version.
+
+  **Use in the extension.** The path is then
+  `xpack.actions.<actionName>`, or
+  `xpack.buildConfigurations.<buildConfigurationName>.actions.<actionName>`,
+  with `.template` before `.actions` for a template configuration.
+
+  **Tests to add.** Literal, template, and inherited actions, at the top
+  level and in plain and template configurations; an action inherited
+  through two levels; and two parents that define the same name.
+  GitHub issue #25.
+  Fixed in `cc61aa4` (GitHub issue #25): `Action` and
+  `BuildConfiguration` have `originalName`, the key as written, and
+  `origin`, the JSON path of the definition, instead of the proposed
+  `origin` object. The names of the actions of a template configuration
+  are now substituted in `Actions`.
 
 ## 3. Structure and layering
 
@@ -460,7 +695,7 @@ means that a probe or a reproduction confirmed it.
   raise the dependency range to the tested minimum.
 
 - **#38 — `@types/node` 26 is compiled against, `engines` promises Node
-  20, and the typings need `@types/node`.** [internal] **[confirmed]**
+  20, and the typings need `@types/node`.** [internal] **[confirmed]** (withdrawn)
   `package.json` lines 63 and 138. A call to an API that exists only in a
   newer Node compiles and fails at run time on Node 20 (CI runs tests on
   20, 22, and 24, so a test may catch it, but the compiler cannot).
@@ -472,6 +707,9 @@ means that a probe or a reproduction confirmed it.
   and `liquidjs` have the same need, so the practical impact is small;
   declare `@types/node` as an optional peer dependency, or state the
   requirement in the install page.
+  Withdrawn: `@types/node` (`^22.12.0`) now matches `engines`. Without
+  `@types/node` a consumer gets errors only with `skipLibCheck` off, and
+  `liquidjs` and `@xpack/logger` give them too.
 
 - **#39 — `exports` has no `./package.json` entry, and `main` and
   `typings` repeat it.** [internal]
@@ -510,7 +748,7 @@ means that a probe or a reproduction confirmed it.
   taking the label.
 
 - **#42 — `export *` publishes helpers that are not part of a stable
-  API.** [breaking]
+  API.** [breaking] (fixed)
   `src/index.ts` lines 55 to 79. Besides the classes, the barrel exports
   `getErrorMessage`, `isPrimitive`, `isObject`, `isJsonObject`,
   `filterWin32Path`, `filterPosixPath`, `hasLiquidSyntax`,
@@ -523,9 +761,14 @@ means that a probe or a reproduction confirmed it.
   `exports` map allows it, which it does not). Breaking for any consumer
   that imports a helper; requires a major version; migration: re-export the
   helpers with `@deprecated` for one major version.
+  GitHub issue #41.
+  Fixed in `cf58b94` (GitHub issue #41): the index lists each export by
+  name. The helpers, the drops, the template expander, and the
+  combinations generator are no longer exported, without a period of
+  deprecation, since this is a major version.
 
 - **#43 — Most members that describe state are public and mutable.**
-  [breaking]
+  [breaking] (fixed)
   `Package.packageFolderPath` and `jsonPackage`; every flag of `Policies`;
   `BuildConfiguration.inheritsNames`, `properties`, `dependencies`,
   `devDependencies`, `jsonBuildConfiguration`, and `isTemplate` (the
@@ -535,6 +778,14 @@ means that a probe or a reproduction confirmed it.
   Change: `readonly` (and `ReadonlyArray`, `Readonly<Record<…>>`) where
   the library does not assign them after construction. Breaking only for
   TypeScript consumers that assign them.
+  GitHub issue #61 (in part).
+  Partly fixed in `0eb2603` (GitHub issue #61): the `Policies`
+  flags and the `BuildConfiguration` members are read only;
+  `Package.jsonPackage` stays writable for the VS Code extension.
+  GitHub issue #63.
+  Fixed in `2910d38` (GitHub issue #63): `packageFolderPath` and the
+  members of `InitTemplateBase` are read only, and the returned
+  objects are typed as `Readonly`.
 
 - **#44 — `DataModel` creates its own `LiquidEngine`, although the
   architecture is dependency injection.** [breaking]
@@ -548,7 +799,7 @@ means that a probe or a reproduction confirmed it.
 ## 4. Naming and consistency
 
 - **#45 — Error classes do not mean what their names say.**
-  [breaking] **[confirmed]**
+  [breaking] **[confirmed]** (fixed)
   `src/classes/init-template-base.ts` lines 363, 385, and 654.
   Invalid property values and "no TTY" raise `JsonSyntaxError` (the
   probe prints `JsonSyntaxError: 1 invalid property`), a class whose
@@ -563,6 +814,12 @@ means that a probe or a reproduction confirmed it.
   Breaking for callers that match the classes; requires a major version;
   migration: make the new classes subclasses of the old ones for one
   major version.
+  GitHub issue #40.
+  Fixed in `c9b4253` (GitHub issue #40): `InputError` for invalid
+  properties, the missing TTY, and the depth limit, `TemplateError` for
+  Liquid errors, and unknown values are rethrown; `OutputError` is kept
+  for read and write failures. The new classes are not subclasses of the
+  old ones, since this is a major version.
 
 - **#46 — Inconsistent member names across the two collections and their
   items.** [internal]
@@ -576,6 +833,9 @@ means that a probe or a reproduction confirmed it.
   `Actions`; `initialise()` returns `true` the first time and `false`
   after (a boolean whose meaning must be looked up). Change: align the
   names in the next major release, and keep the old ones as deprecated.
+  GitHub issue #62 (in part).
+  Partly fixed in `7f01987` (GitHub issue #62): only
+  `matrixParameters` was renamed.
 
 ## 5. Simplicity and duplication
 
@@ -597,7 +857,7 @@ means that a probe or a reproduction confirmed it.
   `node:os` import if nothing else uses it there.
 
 - **#49 — Command lists depend on `os.EOL`.** [internal] (derived from
-  reading)
+  reading) (fixed)
   `src/classes/actions.ts` lines 1096 to 1124, `matrix-expander.ts` 140
   to 165, `build-configurations.ts` 1888 to 1889, and the filters
   `join_lines` and `split_lines`. Data from a JSON file is joined and split
@@ -605,15 +865,21 @@ means that a probe or a reproduction confirmed it.
   each call. On Windows a single string `"a\nb"` stays one command; on
   Linux and macOS it becomes two. Change: split on `/\r?\n/` always, and
   use a constant regular expression.
+  GitHub issue #53.
+  Fixed in `e7a1000` (GitHub issue #53): the lines are split on LF and
+  CRLF; `join_lines` still uses the host line ending.
 
 - **#50 — `InitTemplateBase.run()` has an unused result and a side
-  effect.** [breaking]
+  effect.** [breaking] (withdrawn)
   `src/classes/init-template-base.ts` lines 394 and 445. It always
   returns `0` (failures throw), and it sets `context.startTime` on the
   shared `Context` only in interactive mode. Change: return `void`, and
   drop the assignment (or document it). Breaking only for TypeScript
   code that uses the result in a type position; requires a major version
   to be safe.
+  Withdrawn: `run()` keeps its return type, since changing it would
+  break consumers for little gain; the reset of `context.startTime` is
+  already described in its documentation.
 
 ## 6. Modern TypeScript
 
@@ -636,16 +902,20 @@ means that a probe or a reproduction confirmed it.
   generated file: the change belongs in its template.
 
 - **#52 — The type guards return `boolean` and force casts.**
-  [internal]
+  [internal] (fixed)
   `src/functions/is-something.ts` (all functions). `isString(x)` is
   declared `: boolean`, not `x is string`, so every use needs
   `as string[]` or `as string` (for example `matrix-expander.ts` lines 128,
   140, and 165; `init-template-base.ts` 805 and 866). Change: declare type
   predicates (`value is string`, `value is Record<string, unknown>`); this
   is source-compatible for callers.
+  GitHub issue #59.
+  Fixed in `63471bd` (GitHub issue #59): the guards are type
+  predicates; `isObject()` and `isJsonObject()` are generic, and
+  `isNonEmptyJsonObject()` still returns `boolean`.
 
 - **#53 — `any` and open index signatures defeat the types of the
-  JSON input.** [internal] **[confirmed]**
+  JSON input.** [internal] **[confirmed]** (fixed)
   `src/types/json.ts` lines 18 and 176 (`JsonPropertyValue = any`,
   `[key: string]: any` on `JsonBuildConfigurationContent`),
   `substitutions-variables.ts` 269 and 294. In a consumer project
@@ -657,8 +927,13 @@ means that a probe or a reproduction confirmed it.
   `LiquidSubstitutionsStrings` (`string | string[]`) also disagree, which
   is the cause of #12. Change: `unknown` in place of `any`; drop the index
   signature, or restrict it to a prefix (``` `x-${string}` ```).
+  GitHub issue #58.
+  Fixed in `122ca9a` (GitHub issue #58): `unknown` replaces `any` in
+  the JSON types and in `Context`, and the index signature of
+  `JsonBuildConfigurationContent` accepts only keys starting with
+  `$`.
 
-- **#54 — Errors are rethrown without `cause`.** [internal]
+- **#54 — Errors are rethrown without `cause`.** [internal] (fixed)
   `actions.ts` 475, 700, and 1112 to 1117; `build-configurations.ts` 796
   to 799, 1588 to 1593, and 1752 to 1756; `template-expander.ts` 321 to
   326; `matrix-expander.ts` 151 to 156. Each `catch` builds a new
@@ -667,6 +942,9 @@ means that a probe or a reproduction confirmed it.
   (`... in action "x" commands substitution in action "x"`). The target
   is ES2022, where `new Error(message, { cause })` is available. Change:
   pass `{ cause: error }` in each place.
+  GitHub issue #65.
+  Fixed in `8302519` (GitHub issue #65): the caught errors are passed as
+  `cause`; the messages are unchanged.
 
 - **#55 — A union is cast from a string, and unions drift from the
   strings produced elsewhere.** [internal]
@@ -679,7 +957,7 @@ means that a probe or a reproduction confirmed it.
   type, and derive the platform key type from one list.
 
 - **#56 — The base substitution variables are shared, live, and mutable.**
-  [internal] **[confirmed]**
+  [internal] **[confirmed]** (fixed)
   `src/data/substitutions-variables.ts` lines 355 to 388,
   `src/classes/data-model.ts` lines 305 to 317. `liquidSubstitutionsVariablesBase`
   is an exported mutable object; `DataModel` copies it one level deep and
@@ -692,6 +970,10 @@ means that a probe or a reproduction confirmed it.
   are evaluated at import. Change: build the base in a function
   (`createSubstitutionsVariables()`), copy `properties`, freeze the nested
   objects, and keep the exported constant as a deprecated alias.
+  GitHub issue #54.
+  Fixed in `05a9723` (GitHub issue #54): each instance has deep copies of
+  `os`, `path`, and `properties`; nothing is frozen, and `env` is not
+  copied.
 
 ## 7. Performance and resources
 
@@ -709,7 +991,7 @@ means that a probe or a reproduction confirmed it.
 ## 8. Security
 
 - **#58 — Templates can read any file on the machine.** [breaking]
-  **[confirmed]**
+  **[confirmed]** (fixed)
   `src/classes/liquid-engine.ts` lines 119 to 130. The engine keeps the
   `liquidjs` defaults, so `{% include %}` and `{% render %}` are enabled
   and unrestricted: `{% include '/abs/path/secret.txt' %}` returned the
@@ -723,9 +1005,14 @@ means that a probe or a reproduction confirmed it.
   any package that uses include in a substitution; requires a major
   version; release note: "`include` and `render` are disabled in
   `package.json` substitutions".
+  GitHub issue #30.
+  Fixed in `c47e17d` (GitHub issue #30): the engine used by `DataModel`
+  rejects `include`, `render`, and `layout` and has an empty file system;
+  the init templates are not affected. With `liquidjs` 10.30.1 the reads
+  were limited to the process folder, not unrestricted as stated above.
 
 - **#59 — The size and iteration limits do not bound the work.**
-  [breaking] **[confirmed]**
+  [breaking] **[confirmed]** (fixed)
   `src/functions/perform-substitutions.ts` lines 39 to 45 and 194 to 204.
   The 42 KB limit is tested after the render, and it counts characters
   although the message says bytes. Probe: `{% for i in (1..5000000) %}x{%
@@ -734,43 +1021,58 @@ means that a probe or a reproduction confirmed it.
   and `memoryLimit`, which stop the render itself. Breaking only in the
   sense that a very slow legitimate template now fails; release note
   accordingly.
+  GitHub issue #51.
+  Fixed in `052fe37` (GitHub issue #51): `renderLimit` (1000 ms) and
+  `memoryLimit` (1,000,000) are set in `LiquidEngine`, and the message
+  says characters.
 
 - **#60 — `env` exposes the whole environment to every template, and
-  nothing says so.** [internal]
+  nothing says so.** [internal] (fixed)
   `src/data/substitutions-variables.ts` line 356 and the documentation
   (the user guide has no page on substitution variables). Any
   `package.json` can print `{{ env.NPM_TOKEN }}` or `{{ env.GITHUB_TOKEN }}`
   into a command or a generated file, which together with the repeated
   rendering (#15) also makes a variable that contains Liquid syntax
   executable. Change: document it; optionally add an allow-list option.
+  GitHub issue #64.
+  Fixed in `8325e55` (GitHub issue #64): documented, without an
+  allow-list; values with Liquid syntax are no longer evaluated (GitHub issue #37).
 
 ## 9. Incidental observations
 
 - **#61 — ESLint `tsconfigRootDir` points at the wrong folder.**
-  [internal]
+  [internal] (fixed)
   `maintenance/config/eslint.config.js` line 56:
   `path.resolve(configFolderPath, '..')` is `maintenance/` since the move
   from `config/`. Linting still works because `projectService` finds the
   nearest `tsconfig.json`, but the value should be `'../..'`. (The file
   is generated; fix the template. The same applies to the prettier ignore
   path and the two `tsconfig` paths already corrected in this session.)
+  GitHub issue xpack/npm-packages-helper#1.
+  Fixed in `fd1b078` of npm-packages-helper (issue #1), and in `bec14ba`
+  here: the folder two levels up is used.
 
 - **#62 — `tests/tsconfig.json` has `"include": []`.** [internal]
-  **[confirmed]**
+  **[confirmed]** (fixed)
   `tsc -p tests/tsconfig.json` reports `TS18003: No inputs were found`.
   The file serves editors only if they accept an empty project, and tap
   does the type check (`typecheck: true` in `.taprc`). Change: include
   `tap/**/*.ts` and `helpers/**/*.ts`, so that the editor and `tsc`
   see the tests.
+  GitHub issue #57.
+  Fixed in `ae38c8e` (GitHub issue #57): the file extends
+  `maintenance/config/tsconfig-tests.json`.
 
 - **#63 — `.gitignore` ignores the folder `tests/tap/classes/build-configurations/`.**
-  [internal] **[confirmed]**
+  [internal] **[confirmed]** (fixed)
   `.gitignore` line 156 (`build*/`) matches that folder name. The five
   `.ts` files are tracked, but a new test file added there is ignored by
   `git add` without a message, and five stale compiled `.js` copies
   (dated Feb 21 2026) sit next to the sources, ignored by the same
   rule. Change: anchor the pattern (`/build*/`), and delete the `.js`
   files. (`consistency-check` covers the stale files.)
+  Fixed in `efa0eb8`: the pattern is now `build/` and `/build*/`, rather
+  than only anchored, and the five `.js` files (untracked) were deleted.
 
 - **#64 — `maintenance/config/tsconfig-original.json` is a leftover.**
   [internal] (derived from reading)
@@ -779,9 +1081,11 @@ means that a probe or a reproduction confirmed it.
   dependency of #37 is mentioned. Delete it, or document its purpose.
 
 - **#65 — The `npm-audit` script runs `npm audit fix --force`.**
-  [internal]
+  [internal] (fixed)
   `package.json` line 111. `--force` accepts semver-major updates and
   can break the build with a single command. Change: `npm audit`.
+  Fixed in `c52d541`, without an issue: the regeneration of the common
+  files removed the script.
 
 - **#66 — Compiling changes a tracked file, and Node 20 is end of life.**
   [internal] **[confirmed]**
