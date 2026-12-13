@@ -53,9 +53,17 @@
   "prettier.configPath": "maintenance/config/.prettierrc.json",
   "prettier.ignorePath": "maintenance/config/.prettierignore",
   //
+  "git.detectSubmodulesLimit": 64,
+  //
+  "scm.repositories.sortOrder": "path",
+  "scm.defaultViewMode": "tree",
+  "scm.defaultViewSortKey": "path",
+  "scm.repositories.visible": 16,
+  //
   "cmake.configureOnEdit": false,
   "cmake.ignoreCMakeListsMissing": true,
   "cmake.configureOnOpen": false,
+  "cmake.autoDetectSourceDirectory": false,
   "cmakeFormat.args": [
     "--config-file=${workspaceFolder}/maintenance/config/.cmake-format.py"
   ],
@@ -79,7 +87,8 @@
   "xpack.exclude": [
     "**/xpacks/**",
     "**/build/**",
-    "**/tests/**",
+    "**/tests/!(sources)",
+    "**/tests/!(sources)/**",
     "**/tmp/**"
   ],
   "files.watcherExclude": {
@@ -102,5 +111,7 @@
   "cortex-debug.variableUseNaturalFormat": false,
   "python.analysis.exclude": [
     "**"
-  ]
+  ],
+  //
+  "chat.useClaudeMdFile": true
 }

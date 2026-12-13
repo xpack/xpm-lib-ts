@@ -5,8 +5,8 @@ argument-hint: 'Short description of the problem or improvement, or a list of fi
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/create-github-issue/SKILL-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/create-github-issue/SKILL-liquid.md;
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/create-github-issue/project.md (this skill only);
 see .github/skills/README.md.
@@ -16,7 +16,7 @@ see .github/skills/README.md.
 
 ## When to Use
 
-- The user asks to add, open, create or file a GitHub issue for a bug or an
+- The user asks to add, open, create, or file a GitHub issue for a bug or an
   enhancement.
 - The user asks to turn the findings of a review into issues, one issue
   per finding.
@@ -24,9 +24,12 @@ see .github/skills/README.md.
 Issues are opened in `xpack/xpm-lib-ts`
 with the `gh` CLI, run from the repository root.
 
-Read `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists; their rules extend these, and take precedence
-where they differ.
+Read the project facts first: `.github/skills/project-defaults.md` (the
+defaults), `.github/skills/project.md` (the differences of the project),
+and `project.md` in this folder, if it exists. A heading that is absent
+from `project.md` keeps the default; where the files disagree, the later
+one in this list takes precedence, and all of them take precedence over
+this file.
 
 ## Procedure
 
@@ -148,8 +151,8 @@ only the parts that the issue needs:
    `` `src/<file>`, `<class>::<member>()`, lines 163 to 166: ``.
    The function or member name is required; the line numbers are not,
    because they change with the first edit of the file. Paths are
-   relative to the repository root, unless "Paths" in
-   `.github/skills/project.md` allows a shorter form.
+   relative to the repository root, unless "Paths" in the project facts
+   allows a shorter form.
 2. **Observation.** What the code does, precisely: the configuration
    and the command, the observed output or fault, and the cause, if
    known. For a bug, include the evidence from the reproduction and
@@ -164,7 +167,7 @@ only the parts that the issue needs:
    solutions are possible, list them and state the trade-offs; do not
    pretend that one is obviously right. Mention any test to add, and
    any generated file whose source must be changed instead (see
-   "Generated Files" in `.github/skills/project.md`).
+   "Generated Files" in the project facts).
 5. **References**, if any, as a final short paragraph, for example
    `Found while fixing #134.` or `Decide together with #118.`
 

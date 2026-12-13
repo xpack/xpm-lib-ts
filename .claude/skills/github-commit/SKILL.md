@@ -1,12 +1,12 @@
 ---
 name: github-commit
-description: 'Prepare and create a git commit in the xpm Core Library repository (xpack/xpm-lib-ts), following the project''s commit message conventions, and add the closing comment to the GitHub issue it fixes. Use when the user asks to "commit", "make a commit", "commit the fix", or to write a commit message for the current changes.'
+description: 'Prepare and create a git commit in the xpm Core Library repository (xpack/xpm-lib-ts), following the project''s commit message conventions, and add the closing comment to the GitHub issue it fixes, if any. Use when the user asks to "commit", "make a commit", "commit the fix", or to write a commit message for the current changes.'
 argument-hint: 'Optional: the GitHub issue number (#N), and whether the commit completes the issue'
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/github-commit/SKILL-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/github-commit/SKILL-liquid.md;
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/github-commit/project.md (this skill only);
 see .github/skills/README.md.
@@ -21,12 +21,18 @@ see .github/skills/README.md.
   changes.
 
 This skill is the reference for the commit messages and the issue
-updates; `.github/copilot-instructions.md` points to it, and requires
-the user approval of the file list and the message before each commit.
+updates; "Git Commits" in `CLAUDE.md` points to it, and requires the
+approval of the user for the file list and the message before each
+commit.
 
-Read `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists; their rules extend these, and take precedence
-where they differ.
+Read the project facts first: `.github/skills/project-defaults.md`
+(the defaults), `.github/skills/project.md` (the differences of the
+project), and `project.md` in this folder, if it exists. A heading
+that is absent from `project.md` keeps the default; where the files
+disagree, the later one in this list takes precedence, and all of them
+take precedence over this file. The headings named below ("Tests",
+"Generated Files", "Files Not to Commit", and "Review Documents") are
+those of the project facts.
 
 In the replies and the questions to the user, name the issues
 explicitly as GitHub issues (see "Naming GitHub Issues" in
@@ -39,38 +45,39 @@ explicitly as GitHub issues (see "Naming GitHub Issues" in
    belong to this commit; the working tree often contains unrelated
    changes and untracked files (for example the regenerated common
    files, the review reports and the notes in `maintenance/docs/`, or
-   the files listed under "Files Not to Commit" in
-   `.github/skills/project.md`), which must not be included unless the
-   user says so.
-2. **Identify the GitHub issue.** Each commit refers to a GitHub issue,
-   the maintenance commits included; a commit has no issue only when the
-   user explicitly decides so (see "Commits without an Issue"). If the
-   user did not give the number and it cannot be determined with
-   certainty from the conversation, ask for it; do not guess. If no
-   issue exists, offer to create one with the `create-github-issue`
-   skill. Ask
-   whether this commit completes the issue (and gets `Fixes #N`), or is
-   one of several commits for it, unless that is already clear. A
-   commit may fix several issues; it then has one `Fixes #N` line for
-   each, and the subject has the number of the main one.
-3. **Check that the tests were run**, as listed under "Tests" in
-   `.github/skills/project.md`. If they were not run after the last
-   change, say so and run them, or ask the user, before committing.
-   Changes limited to the website, to the documentation, or to the
-   generated common files do not need the tests; say so. Report
-   failures; do not commit over them without explicit approval.
+   the files listed under "Files Not to Commit"), which must not be
+   included unless the user says so. If something is staged, the
+   commit contains exactly the staged changes, unless the user says
+   otherwise.
+2. **Identify the GitHub issue**, as described under "GitHub Issues":
+   required for a commit that fixes a finding of a code review or of a
+   design review, optional for the other commits. When the commit has
+   an issue, ask whether it completes the issue (and gets `Fixes #N`),
+   or is one of several commits for it, unless that is already clear.
+   A commit may fix several issues; it then has one `Fixes #N` line
+   for each, and the subject has the number of the main one.
+3. **Check that the tests were run**, as listed under "Tests". If they
+   were not run after the last change, say so and run them, or ask the
+   user, before committing. Changes limited to the website, to the
+   documentation, or to the generated common files do not need the
+   tests; say so. Report failures; do not commit over them without
+   explicit approval.
 4. **Check the generated files.** If the source of a generated file
-   changed (see "Generated Files" in `.github/skills/project.md`), the
-   generated files must be regenerated and included, not edited by
-   hand. The reference outputs that the tests compare with (if the
-   project has any) are updated in the same commit as the change that
-   alters them.
+   changed (see "Generated Files"), the generated files must be
+   regenerated and included, not edited by hand. The reference outputs
+   that the tests compare with (if the project has any) are updated in
+   the same commit as the change that alters them.
 5. **Draft the message** (see "Message Format") and write it to a file
    in the scratchpad folder.
 6. **Show the user** the list of files to be committed and the full
    message, and wait for explicit approval. Never commit without it.
+   When the user has already asked to commit a given set of changes
+   (for example "commit the staged files"), that request is the
+   approval of the file list; commit, and show the message in the
+   report.
 7. **Stage and commit** only the approved files, by name (no
-   `git add -A` or `git add .`), and commit with the message file:
+   `git add -A` or `git add .`); when the approved changes are already
+   staged, do not stage anything else. Commit with the message file:
 
    ```sh
    git add <file> ...
@@ -91,7 +98,10 @@ explicitly as GitHub issues (see "Naming GitHub Issues" in
 10. **Ask whether to update the review documents** that list the issue
     or the finding it came from (see "Review Documents").
 
-Do not start the next fix while this one is uncommitted; commit first.
+Do not start the next fix while the code of this one is uncommitted;
+commit first. The review reports, which are committed separately, are
+not part of this rule (see step 8 of "Acting on an Item" in
+`review-common.md`).
 
 ## Branches
 
@@ -106,7 +116,7 @@ website.
 ### Subject
 
 The subjects follow the same rule in all the µOS++ and xPack
-repositories, which is that of git itself (its
+repositories, based on that of git itself (its
 `Documentation/SubmittingPatches`): an optional prefix, then a summary
 in lower case.
 
@@ -127,24 +137,24 @@ in lower case.
 - No period at the end, and no backticks.
 - No type prefixes (`fix:`, `feat:`); the repositories do not use
   Conventional Commits.
-- When the user decides that a maintenance commit has no GitHub issue
-  (see "Commits without an Issue"), it uses the usual subject:
-  `website: update`, `re-generate top commons`,
-  `re-generate website commons`, `re-generate tests commons`,
-  `dist update`, or `package.json update`; the release commits use
-  the subjects of "Release Commits".
+- The routine maintenance commits, which usually have no GitHub issue,
+  use the established subjects: `website: update`,
+  `regenerate top commons`, `regenerate website commons`,
+  `regenerate tests commons`, `dist update`, or `package.json update`.
+  These are fixed strings, and the last two are exceptions to the
+  imperative mood required above. The release commits use the
+  subjects of "Release Commits".
 
 ### Body
 
 Optional for the trivial and the maintenance changes; required for a
-fix, also in a repository whose earlier commits are mostly single
-lines: those were written by hand, while the body of a commit written
-by the agent explains what and why to the reviewer. Separated from the
-subject by a blank line, wrapped at 72
-characters, in British English, formal, with no contractions and with
-the Oxford comma. Identifiers, files, and options are written plainly,
-without backticks. Explain what and why, not how; usually three short
-paragraphs:
+fix, even where the earlier commits of the repository have no body
+(those were written by hand; the body of a commit written by the agent
+explains what and why to the reviewer). Separated from the subject by
+a blank line, wrapped at 72 characters, in British English, formal,
+with no contractions and with the Oxford comma. Identifiers, files,
+and options are written plainly, without backticks. Explain what and
+why, not how; usually three short paragraphs:
 
 1. **The previous state**, in the past tense: what the code did, and
    why it was a problem.
@@ -208,18 +218,30 @@ comments of write().
 Fixes #12
 ```
 
-## Commits without an Issue
+## GitHub Issues
 
-Every commit refers to a GitHub issue, unless the user explicitly
-decides that a given change needs none (for example a documentation or
-a website update, or another maintenance commit). Never decide it on
-the user's behalf: when no issue is known, ask for the number, or offer
-to create the issue. For a commit that the user decided has no issue:
+A GitHub issue is **required** only for a commit that fixes a finding
+of a review of the code: a code review or a design review (the
+`code-review` and `design-review` skills, or a similar review that the
+user mentions). The commit refers to the issue created from that
+finding; if the user did not give the number and it cannot be
+determined with certainty from the conversation or from the review
+document (its `GitHub issue #N.` line), ask for it; do not guess. If
+no issue exists, offer to create one with the `create-github-issue`
+skill.
+
+For all the other commits (the documentation, the website, the
+maintenance, the regenerated files, and the changes that do not come
+from a review of the code), an issue is **optional**. Use one when the
+user gives it, or when the conversation identifies it with certainty;
+otherwise do not ask for a number, and do not offer to create one.
+
+For a commit without an issue:
 
 - The subject has no `#N: ` prefix; the other subject rules apply.
 - The message has no `Fixes` trailer, and there is no issue comment.
-- Ask whether a review document lists the change (see "Review
-  Documents"); it is then recorded with the commit hash only.
+- If the change comes from a review document, it is recorded there
+  with the commit hash only (see "Review Documents").
 
 ## Release Commits
 
@@ -301,14 +323,14 @@ The findings that lead to issues are often recorded in review, change,
 or comparison documents, mainly in `maintenance/docs/` (the reports of
 the review skills, listed under "Report Files" in
 `.github/skills/review-common.md`, and the other documents listed under
-"Review Documents" in `.github/skills/project.md`), and in other files
-named `*-review*`, `*-changes*`, `*-compatibility*`, or similar, or in
-a document that the user mentions (a notes file, for example). If there
-are none, skip this section. After the commit, search them for
-the issue and the finding. When the finding came from a known document
-(for example, the issue was created from `DESIGN-REVIEW-8.md`), search
-that document first, by the words of the issue title and by the item
-number; otherwise search all the documents:
+"Review Documents" in the project facts), and in other files named
+`*-review*`, `*-changes*`, `*-compatibility*`, or similar, or in a
+document that the user mentions (a notes file, for example). If there
+are none, skip this section. After the commit, search them for the
+issue and the finding. When the finding came from a known document (for
+example, the issue was created from `DESIGN-REVIEW-8.md`), search that
+document first, by the words of the issue title and by the item number;
+otherwise search all the documents:
 
 ```sh
 grep -n -i -E '<words from the issue title>|\(#<N>\)|issue #<N>' \
@@ -326,7 +348,7 @@ skill), its number is recorded as a line `GitHub issue #N.` at the end
 of the item, which the search above finds:
 
 ```markdown
-- **#7 — <short title>.** [internal] **[confirmed]**
+- **#7 — <short title>.** **[internal]** **[confirmed]**
   ...
   GitHub issue #61.
 ```
@@ -338,15 +360,15 @@ tags), and a line at its end that mentions both the short commit hash
 and the GitHub issue number:
 
 ```markdown
-- **#7 — <short title>.** [internal] **[confirmed]** (fixed)
+- **#7 — <short title>.** **[internal]** **[confirmed]** (fixed)
   ...
   GitHub issue #61.
   Fixed in `a8733dc2` (GitHub issue #61): <what was done>.
 ```
 
 The other documents use the formats listed under "Review Documents" in
-`.github/skills/project.md`; the older items of a report may use an
-earlier format, which is kept as it is.
+the project facts; the older items of a report may use an earlier
+format, which is kept as it is.
 
 Summarise what was done, and state where the fix differs from the
 recommendation of the document. For an intermediate commit of an issue

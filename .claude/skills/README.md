@@ -6,12 +6,13 @@ Automatically generated from template file: npm-packages-helper/templates/common
 -->
 
 This folder holds the agent skills of the project, shared by GitHub
-Copilot (through `.github/copilot-instructions.md`) and Claude Code.
+Copilot (through `.github/copilot-instructions.md`, which points to
+`CLAUDE.md`, where the skills are named) and Claude Code.
 The files are in `.claude/skills`, where Claude Code looks for them;
 `.github/skills` is a symbolic link to that folder, so that the paths
 `.github/skills/...` used by the instruction files and the skills are
-valid. Each skill is a sub-folder with a `SKILL.md` file, whose front matter (`name`,
-`description`) tells the agent when to use it.
+valid. Each skill is a sub-folder with a `SKILL.md` file, whose front
+matter (`name`, `description`) tells the agent when to use it.
 
 Most of the files are generated from the templates of the
 `npm-packages-helper` package, and are regenerated with
@@ -137,10 +138,13 @@ milestones:
 The templates are in the `npm-packages-helper` package:
 
 - `templates/common/.github/skills/` — the files regenerated every
-  time (the sub-folders named `_micro-os-plus/` and `_xpack/` hold the
-  files of a single organisation; the folder name is removed when the
-  file is generated);
-- `templates/first-time/.github/skills/project-liquid.md` — the stub of
+  time (the sub-folders named `_micro-os-plus/`, `_micro-os-plus-iii/`,
+  and `_xpack/` hold the files of a single kind of project; the folder
+  name is removed when the file is generated; `_micro-os-plus-iii/` is
+  a link to `_micro-os-plus/`, whose templates test `isMicroOsPlusIII`
+  for the differences of µOS++ IIIe; the xPack Dev Tools projects have
+  no skills);
+- `templates/first-time/.claude/skills/project-liquid.md` — the stub of
   `project.md`; the defaults are in
   `templates/common/.github/skills/project-defaults-liquid.md`.
 

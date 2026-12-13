@@ -17,7 +17,7 @@
 # https://github.com/xpack/xpm-lib-ts/actions/workflows/test-ci.yml
 
 # Workflow for running some tests on each Push.
-name: Test on Push
+name: CI on Push
 
 # https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions
 # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows
@@ -36,6 +36,7 @@ on:
       - '**'
     paths-ignore:
       - '.claude/**'
+      - '.github/skills'
       - '.github/skills/**'
       - '.github/workflows/publish-github-pages.yml'
       - '.github/workflows/test-all.yml'

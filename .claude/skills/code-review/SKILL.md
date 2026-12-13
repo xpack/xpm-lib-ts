@@ -5,8 +5,8 @@ argument-hint: 'Optional: path, commit range, or "staged"; defaults to the uncom
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/_xpack/code-review/SKILL-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/_xpack/code-review/SKILL-liquid.md;
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/code-review/project.md (this skill only);
 see .github/skills/README.md.
@@ -27,11 +27,16 @@ structure) is reviewed by the `design-review` skill; suggest it when a
 change raises a question of that kind, rather than extending this
 review.
 
-Read `.github/skills/review-common.md` (the rules shared by the review
-skills) and `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists (for the checks specific to this library); their
-rules extend these, and take precedence where they differ. The project
-conventions are also in `.github/copilot-instructions.md`.
+Read first `.github/skills/review-common.md` (the rules shared by the
+review skills), and then the project facts:
+`.github/skills/project-defaults.md` (the defaults),
+`.github/skills/project.md` (the differences of the project), and
+`project.md` in this folder, if it exists (for the checks specific to
+this library). A heading that is absent from `project.md` keeps the
+default; where the project facts disagree, the later file in this list
+takes precedence, and the project facts take precedence over the other
+files and over this one. The project conventions are also in `CLAUDE.md`
+and `.claude/project.md`.
 
 ## Review Scope
 
@@ -93,7 +98,7 @@ Review every item below, with file and line references.
 - A new public member is exported through `src/index.ts`; nothing that
   should be private is exported.
 - A change to the contract with the users, as listed under "Breaking
-  Changes" in `.github/skills/project.md`, is flagged **[breaking]**.
+  Changes" in the project facts, is flagged **[breaking]**.
 - `package.json` stays consistent with the code: `exports`, `main`, and
   `types` point to files that exist after `npm run compile`, and the
   compiled entry point exports everything that `src/index.ts` does.
@@ -129,7 +134,7 @@ Review every item below, with file and line references.
 - The tests would still pass if the implementation were wrong in the
   obvious way.
 - The coverage required by the project (see "Tests" in
-  `.github/skills/project.md`) still holds.
+  the project facts) still holds.
 
 ## Tooling Verification
 
@@ -173,7 +178,7 @@ Summary: <n> problems. <The most serious, by number.>
 
 ## Naming and style
 
-- **#1 — <short title>.** [internal] **[confirmed]**
+- **#1 — <short title>.** **[internal]** **[confirmed]**
   `<file>` line <n>: <what is wrong, the evidence, and the suggested
   change>
 

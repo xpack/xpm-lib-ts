@@ -5,8 +5,8 @@ argument-hint: 'Optional: file or folder to review; defaults to src/ and the pac
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/_xpack/design-review/SKILL-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/_xpack/design-review/SKILL-liquid.md;
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/design-review/project.md (this skill only);
 see .github/skills/README.md.
@@ -37,13 +37,17 @@ Related skills, with different scopes:
   documentation, the website, the packaging, the tests, and the other
   project files.
 
-Read `.github/skills/review-common.md` (the rules shared by the review
-skills) and `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists; their rules extend these, and take precedence
-where they differ. In particular, `project.md` in this folder lists the
-newcomer tasks, the reading order, and the questions specific to this
-library, and the restrictions (the deliberate decisions that must not
-be reported as problems), if any.
+Read first `.github/skills/review-common.md` (the rules shared by the
+review skills), and then the project facts:
+`.github/skills/project-defaults.md` (the defaults),
+`.github/skills/project.md` (the differences of the project), and
+`project.md` in this folder, if it exists. A heading that is absent from
+`project.md` keeps the default; where the project facts disagree, the
+later file in this list takes precedence, and the project facts take
+precedence over the other files and over this one. In particular,
+`project.md` in this folder lists the newcomer tasks, the reading order,
+and the questions specific to this library, and the restrictions (the
+deliberate decisions that must not be reported as problems), if any.
 
 ## A Fresh Review Each Time
 
@@ -269,8 +273,7 @@ Independence: the earlier reports in `maintenance/docs/`, and the
 commits and issues that refer to them, were deliberately not
 consulted.
 
-Summary: <n> problems (<open> open, <fixed> fixed, <withdrawn>
-withdrawn). <The most serious problems, by number, and the suggested
+Summary: <n> problems. <The most serious problems, by number, and the suggested
 order of work: defects first, then non-breaking clean-ups, then the
 breaking changes, grouped for one major release.>
 
@@ -278,7 +281,7 @@ breaking changes, grouped for one major release.>
 
 ## 1. Defects
 
-- **#1 — <short title>.** [breaking|internal] **[confirmed]**
+- **#1 — <short title>.** **[breaking]** **[confirmed]**
   `<file>` lines <n> to <m>: <what is wrong, the evidence, and the
   suggested change>
 

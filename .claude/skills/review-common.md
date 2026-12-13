@@ -1,8 +1,8 @@
 # Rules Shared by the Review Skills — xpm Core Library
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/review-common-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/review-common-liquid.md;
 put the project rules in .github/skills/project.md;
 see .github/skills/README.md.
 -->
@@ -19,12 +19,13 @@ and by the `github-commit` and `create-github-issue` skills where they
 refer to review reports. It is not a skill.
 
 The facts that are specific to this project (the tests to run, how to
-build a probe, the public contract, the documentation to update) are
-in `.github/skills/project-defaults.md` (the defaults) and in
-`.github/skills/project.md` (the differences of the project), under
-the headings named below; read them first. A heading that is absent
-from `project.md` keeps the default. Where `project.md` disagrees with
-this file, it takes precedence.
+build a probe, the public contract, the documentation to update), the
+**project facts**, are in `.github/skills/project-defaults.md` (the
+defaults) and in `.github/skills/project.md` (the differences of the
+project), under the headings named below; read them first. A heading
+that is absent from `project.md` keeps the default. Where the two
+files disagree, `project.md` takes precedence; both take precedence
+over this file.
 
 ## Judging Findings
 
@@ -40,15 +41,18 @@ this file, it takes precedence.
 - Do not soften findings; state flaws directly.
 - Tag each finding:
   - **[breaking]** when the suggested change alters the contract with
-    the users, as listed under "Breaking Changes" in
-    `.github/skills/project.md`;
+    the users, as listed under "Breaking Changes" in the project
+    facts;
   - **[internal]** when it does not;
-  - **[confirmed]** when a probe or a reproduction confirmed it.
+  - **[confirmed]** when a probe or a reproduction confirmed it;
+  - **[deprecated]** when it concerns functionality that is already
+    deprecated; the skills that use this tag say where these items go
+    in the report.
 - For each **[breaking]** finding, state that it requires a major
   version (semantic versioning), and that the release notes must mark
   it as a breaking change. **The previous feature must be preserved**,
-  marked as deprecated with a TSDoc
-  `@deprecated` tag that names the replacement and the release that
+  marked as deprecated with
+  a TSDoc `@deprecated` tag that names the replacement and the release that
   removes it (for example the old member as a deprecated alias of the
   new one), and kept working for at least one major version; propose
   this migration path. Only when preserving the previous feature is not
@@ -63,7 +67,7 @@ reproduced; otherwise say that it is derived from reading the code.
 
 Write small probe programs in the scratchpad folder, never in the
 repository, and build and run them as described under "Probes" in
-`.github/skills/project.md`. Use one probe per question. Do not edit
+the project facts. Use one probe per question. Do not edit
 the sources to build a probe.
 
 Probes stay in the scratchpad; they are evidence for the report, not
@@ -79,7 +83,10 @@ section), so that the user can refer to any of them (for example
 (the header, the summary, the notes on generated files) and the lists
 of what was found sound or correct are not numbered. Each new report
 starts again from `#1`, so an item is identified by the report and the
-number (for example `DESIGN-REVIEW-3.md #12`).
+number. Cite it everywhere (in the reports, the commit messages, and the
+GitHub issues) with the file name of the report, `.md` included, and
+the number: `DESIGN-REVIEW-3.md #12`; the file name keeps the item from
+being mistaken for a GitHub issue.
 
 - Each problem is a separate item; several occurrences of the same
   problem (for example the same typo in five places) are one item. Do
@@ -94,6 +101,9 @@ number (for example `DESIGN-REVIEW-3.md #12`).
   `.github/skills/github-commit/SKILL.md`.
 - An item that turns out to be wrong is marked `(withdrawn)` with the
   reason; it is not deleted.
+- A new report gives only the number of its items in the summary. Once
+  items are marked, the summary also gives the counts, for example
+  `25 items: 8 open, 16 fixed, and 1 withdrawn.`
 - Write every item in the form `- **#<n> — <short title>.** ...`, or as
   a table row that starts with `| #<n> |`. In Markdown, a wrapped line
   must not start with `#` followed by a number (it becomes a heading);
@@ -129,8 +139,8 @@ does not exist; it must be excluded from the npm package by
 formal tone (no contractions, the Oxford comma, "folder" rather than
 "directory"), with lines shorter than 80 characters, except inside
 code blocks and tables when unavoidable. Paths in a report are relative
-to the repository root, unless "Paths" in `.github/skills/project.md`
-allows a shorter form.
+to the repository root, unless "Paths" in the project facts allows a
+shorter form.
 
 | Skill                | Report file                                   |
 | -------------------- | --------------------------------------------- |
@@ -142,19 +152,24 @@ allows a shorter form.
 
 `<n>` is one more than the highest number among the existing files of
 the same kind (list the file names only; `1` if there are none). Never
-overwrite an existing numbered report. "Review Documents" in
-`.github/skills/project.md` may list older report names that still
-count (for example after a skill was renamed); an unnumbered report
-(for example `CONSISTENCY-CHECK.md`, from when the consistency check
-kept a single file) counts as an earlier report of its kind.
+overwrite an existing numbered report. "Review Documents" in the
+project facts may list older report names that still count (for example
+after a skill was renamed); an unnumbered report (for example
+`CONSISTENCY-CHECK.md`, from when the consistency check kept a single
+file) counts as an earlier report of its kind.
 
-The header of a report starts with a line
-`Date: <date and time>, on branch <branch>, commit <hash>.`, with the
-local time at which it was run (`date '+%Y-%m-%d %H:%M'`), the branch,
-and the short commit (`git rev-parse --short HEAD`). The date is never
-changed afterwards, not even when items are marked `(fixed)` or
-`(withdrawn)`, because it decides which report is the most recent (see
-below).
+The header of a report starts with the line:
+
+```markdown
+Date: <YYYY-MM-DD HH:MM>, on branch `<branch>`, commit `<hash>`.
+```
+
+with the local time at which it was run (`date '+%Y-%m-%d %H:%M'`),
+the branch, and the short commit (`git rev-parse --short HEAD`); the
+reviews of a website add the published version after a semicolon, as
+their skills show. The date is never changed afterwards, not even when
+items are marked `(fixed)` or `(withdrawn)`, because it decides which
+report is the most recent (see below).
 
 ## Acting on an Item
 
@@ -164,17 +179,23 @@ recent report is the one with the latest `Date:` line among the files
 in `maintenance/docs/`; the modification times of the files do not
 count, since marking an item changes them.
 
-**One item at a time.** Work on a single item, from the GitHub issue to
-the commit and the report, and ask the user only about that item: do
-not put questions, decisions, or approvals about several items in the
-same message. Finish the item first, then propose the next one, naming
-only that one.
+**One item at a time.** Work on a single item, from the GitHub issue,
+if any, to the commit and the report, and ask the user only about that
+item: do not put questions, decisions, or approvals about several items
+in the same message. Finish the item first, then propose the next one,
+naming only that one.
 
 1. Make sure that the previous fix is committed; do not start a new
-   fix on top of uncommitted changes.
-2. If the item has no GitHub issue, offer to create one with the
-   `create-github-issue` skill, since the commit subject refers to it,
-   and record its number in the report as described there.
+   fix on top of uncommitted changes to the code. The review reports,
+   which step 8 leaves for the user to commit, are not such changes.
+2. Identify the GitHub issue, as described under "GitHub Issues" in
+   the `github-commit` skill. For an item of a code review or of a
+   design review, the issue is required: if the item has none, offer
+   to create one with the `create-github-issue` skill, since the commit
+   subject refers to it, and record its number in the report as
+   described there. For the items of the other reviews, the issue is
+   optional: use one only when the user gives it, and do not offer to
+   create one.
 3. Change the code, following the layout rules of the project.
    For a **[breaking]** item, preserve the previous feature, marked as
    deprecated (see "Judging Findings"), unless the item explains why
@@ -184,8 +205,8 @@ only that one.
    functionality needs tests that cover it.
 5. Update the documentation comments of every affected entity, and the
    hand-written documentation, as described under "Documentation
-   Updates" in `.github/skills/project.md`.
-6. Run the tests listed under "Tests" in `.github/skills/project.md`,
+   Updates" in the project facts.
+6. Run the tests listed under "Tests" in the project facts,
    run the probe again, and report the outcome.
 7. Commit only when the user asks, following the `github-commit` skill.
    Do not stage the report in the commit of the fix.

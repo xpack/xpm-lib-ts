@@ -53,6 +53,9 @@ tests/
 # VS Code
 .vscode/
 
+# Eclipse
+.settings/
+
 # CI
 .travis.yml
 .appveyor.yml

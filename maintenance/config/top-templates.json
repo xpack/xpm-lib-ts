@@ -22,7 +22,6 @@
   "testCoverage": true,
   "useEslint": true,
   "usePrettier": true,
-  "useSelfHostedRunners": false,
   "useTap": true,
   "useTypescriptEslint": true
 }

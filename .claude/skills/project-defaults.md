@@ -1,8 +1,8 @@
 # Defaults of the Project Facts — xpm Core Library
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/project-defaults-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/project-defaults-liquid.md;
 put the project rules in .github/skills/project.md; see
 .github/skills/README.md.
 -->
@@ -49,14 +49,14 @@ absolute path of `dist/index.js`; run it with `node`.
 ## Breaking Changes
 
 - The public API (the names exported by the
-  package), the behaviour that the documentation describes,
-  and the minimum supported toolchains.
+  package), the behaviour that the documentation describes, and the
+  minimum supported toolchains.
 
 ## Documentation Updates
 
 - The hand-written pages of the website are in `website/docs/`; the
-  files with a `DO NOT EDIT!` header and are not to be editted directly,
-  but via their templates
+  files with a `DO NOT EDIT!` header are not edited directly, but
+  through their templates.
 - The API reference pages under
   `website/docs/api/` are generated, and are not to be edited.
 

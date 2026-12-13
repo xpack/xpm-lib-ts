@@ -5,8 +5,8 @@ argument-hint: 'Path to the .sh script to convert, e.g. maintenance/scripts/<nam
 ---
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/rewrite-bash-to-javascript/SKILL-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/rewrite-bash-to-javascript/SKILL-liquid.md;
 put the project rules in .github/skills/project.md (all the skills) or
 in .github/skills/rewrite-bash-to-javascript/project.md (this skill only);
 see .github/skills/README.md.
@@ -22,9 +22,12 @@ see .github/skills/README.md.
 For a new script that has no `.sh` original, use
 [create-javascript-mjs](../create-javascript-mjs/SKILL.md) instead.
 
-Read `.github/skills/project-defaults.md`, `.github/skills/project.md` first, and `project.md` in this
-folder, if it exists; their rules extend these, and take precedence
-where they differ.
+Read the project facts first: `.github/skills/project-defaults.md` (the
+defaults), `.github/skills/project.md` (the differences of the project),
+and `project.md` in this folder, if it exists. A heading that is absent
+from `project.md` keeps the default; where the files disagree, the later
+one in this list takes precedence, and all of them take precedence over
+this file.
 
 ## Step 1 — General Conventions
 
@@ -43,17 +46,20 @@ converting a bash script.
 - **File discovery**: replace `find` invocations with `globSync`, keeping
   the ignore patterns of the original.
 - **Error handling**: replace `set -o errexit` / `set -o nounset` with
-  explicit checks that `console.error(...)` a clear message and
-  `process.exit(1)`.
+  explicit checks that print a clear message with `console.error(...)`
+  and return the status 1 up to `main()`, which assigns it to
+  `process.exitCode`; never call `process.exit()` (see "Structure and
+  exit status" in create-javascript-mjs).
 - **Output**: replace `echo` with `console.log` / `console.error`.
 - **Running external tools**: replace the bash `run_verbose` helper (which
   echoes the command and runs it) with `execFileSync` or `spawnSync` and
   `stdio: 'inherit'`.
-- **Wiring**: update the corresponding `scripts` entry in
-  `package.json` to invoke the script with `node`, for example
-  `"<name>": "node maintenance/scripts/<name>.mjs"`. Remove the
-  now-unused `.sh` file only if the user confirms it is no longer
-  needed elsewhere.
+- **Wiring**: update the corresponding entry in `package.json` to
+  invoke the script with `node`, for example
+  `"<name>": "node maintenance/scripts/<name>.mjs"`. The top-level
+  `package.json` has npm scripts, in `scripts`.
+  Remove the now-unused `.sh` file only if the user confirms it is no
+  longer needed elsewhere.
 
 ## Step 3 — Verify
 

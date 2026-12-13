@@ -1,8 +1,8 @@
 # Website API Reference Review, Shared Procedures — xpm Core Library
 
 <!--
-DO NOT EDIT!
-Automatically generated from template file: npm-packages-helper/templates/common/.github/skills/website-api-review/common-liquid.md;
+DO NOT EDIT! Automatically generated from template file:
+npm-packages-helper/templates/common/.github/skills/website-api-review/common-liquid.md;
 put the project rules in .github/skills/project.md or in
 .github/skills/website-api-review/project.md;
 see .github/skills/README.md.
