@@ -15,6 +15,7 @@
 // import { AssertionError } from 'node:assert'
 
 // https://www.npmjs.com/package/tap
+import * as os from 'node:os'
 import t from 'tap'
 
 // ----------------------------------------------------------------------------
@@ -227,4 +228,34 @@ await t.test('Actions - inheritance', async (t): Promise<void> => {
   t.equal(twoCommands.length, 2, 'two.commands.length is 2')
   t.equal(twoCommands[0], 'echo "two-1"', 'two.commands[0] is correct')
   t.equal(twoCommands[1], 'echo "two-2"', 'two.commands[1] is correct')
+})
+
+await t.test('Actions - empty actions', async (t): Promise<void> => {
+  const { actions } = new xpm.DataModel({
+    log,
+    jsonPackage: {
+      name: 'n',
+      version: '1.0.0',
+      xpack: {
+        actions: {
+          emptyString: '',
+          emptyArray: [],
+          newLine: os.EOL,
+          falseCondition: '{% if false %}x{% endif %}',
+          blankLines: ['a', '', 'b'],
+        },
+      },
+    },
+  })
+  await actions.initialise()
+
+  for (const name of actions.names) {
+    const action = actions.get(name)
+    await action.initialise()
+    t.strictSame(
+      action.commands,
+      name === 'blankLines' ? ['a', '', 'b'] : [],
+      name
+    )
+  }
 })

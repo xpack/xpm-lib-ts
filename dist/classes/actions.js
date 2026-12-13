@@ -293,9 +293,8 @@ export class Action {
         else {
             substitutedCommands = inputCommands;
         }
-        this._commands = substitutedCommands
-            .replace(new RegExp(os.EOL + '$'), '')
-            .split(os.EOL);
+        const commandsText = substitutedCommands.replace(new RegExp(os.EOL + '$'), '');
+        this._commands = commandsText === '' ? [] : commandsText.split(os.EOL);
         log.trace(`${Action.name}.initialise() =>`, this.name);
         log.trace(this.name, 'commands =>', this._commands);
         this._isInitialised = true;

@@ -1257,9 +1257,12 @@ export class Action {
       substitutedCommands = inputCommands
     }
 
-    this._commands = substitutedCommands
-      .replace(new RegExp(os.EOL + '$'), '')
-      .split(os.EOL)
+    const commandsText = substitutedCommands.replace(
+      new RegExp(os.EOL + '$'),
+      ''
+    )
+    // Splitting an empty string would give one empty command.
+    this._commands = commandsText === '' ? [] : commandsText.split(os.EOL)
 
     log.trace(`${Action.name}.initialise() =>`, this.name)
     log.trace(this.name, 'commands =>', this._commands)

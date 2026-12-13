@@ -323,7 +323,7 @@ await t.test(
       'hints at the name of a template'
     )
 
-    t.same(await commands(null), [''], 'null is still accepted')
+    t.strictSame(await commands(null), [], 'null is still accepted')
     t.same(await commands(['echo', 2]), ['echo', '2'], 'arrays as before')
   }
 )
