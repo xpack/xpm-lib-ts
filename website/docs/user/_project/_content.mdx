@@ -31,6 +31,9 @@ The next step is to try to read the `package.json` file.
 
 ```typescript
 const jsonPackage = await xpmPackage.readPackageDotJson()
+if (jsonPackage === undefined) {
+  throw new Error('missing or invalid package.json')
+}
 ```
 
 If the file does not exist or is not valid JSON, the result is undefined.
@@ -51,7 +54,7 @@ To update the `package.json` content (for example, after `xpm install`
 or `xpm uninstall`), use the rewrite method:
 
 ```typescript
-await rewritePackageDotJson(jsonPackage)
+await xpmPackage.rewritePackageDotJson(jsonPackage)
 ```
 
 ### Status methods
@@ -86,7 +89,8 @@ A utility function to parse package specifier:
 
 ### Other members
 
-- `substitutionsVariables`
+- `packageFolderPath`
+- `jsonPackage`
 
 ## `xpm.DataModel`
 
@@ -109,7 +113,7 @@ of build configurations and enumerate the names:
 const buildConfigurations = xpmDataModel.buildConfigurations
 await buildConfigurations.initialise()
 
-for (const buildConfigurationName of buildConfigurations.names()) {
+for (const buildConfigurationName of buildConfigurations.names) {
   console.log(buildConfigurationName)
 }
 ```
@@ -120,7 +124,7 @@ computing the names. The actual content processing is delayed until needed.
 
 ### Other methods
 
-- `empty()`
+- `get()`
 - `has()`
 - `getJsonName()`
 - `hasJson()`
@@ -129,10 +133,13 @@ computing the names. The actual content processing is delayed until needed.
 
 ### Other members
 
-- log
-- engine
-- substitutionsVariables
-- jsonBuildConfigurations
+- `names`
+- `size`
+- `isEmpty`
+- `log`
+- `engine`
+- `substitutionsVariables`
+- `jsonBuildConfigurations`
 
 ## `xpm.BuildConfiguration`
 
@@ -140,7 +147,7 @@ With the collection of build configurations initialised, it is now possible to
 access an individual build configuration:
 
 ```typescript
-const buildConfiguration = buildConfigurations.get(buildConfigurationName)
+const buildConfiguration = buildConfigurations.get('debug')
 await buildConfiguration.initialise()
 ```
 
@@ -149,8 +156,11 @@ in an empty state, then initialised when needed.
 
 ### Other members
 
-- `buildConfigurationName`
-- `templateBuildConfigurationName`
+- `name`
+- `templateName`
+- `originalName`
+- `origin`
+- `actions`
 - `parentBuildConfigurations`
 - `inheritsNames`
 - `isHidden`
@@ -195,18 +205,21 @@ With the collection initialised, it is now possible to enumerate the
 names of the available actions.
 
 ```typescript
-for (const actionName of actions.names()) {
+for (const actionName of actions.names) {
   console.log(actionName)
 }
 ```
 
 ### Other methods
 
-- `empty()`
+- `get()`
 - `has()`
 
 ### Other members
 
+- `names`
+- `size`
+- `isEmpty`
 - `log`
 - `engine`
 - `substitutionsVariables`
@@ -219,17 +232,21 @@ With the collection of actions initialised, it is now possible to
 access an individual action:
 
 ```typescript
-const action = actions.get(actionName)
+const action = actions.get('build')
 await action.initialise()
 
 console.log(action.commands)
 ```
 
-### Other methods
+### Other members
 
-- `actionName`
+- `name`
+- `originalName`
+- `origin`
+- `matrixParameters`
 - `jsonAction`
 - `parentActions`
+- `commands`
 
 :::info
 
