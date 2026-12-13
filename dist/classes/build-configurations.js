@@ -367,6 +367,9 @@ export class BuildConfiguration {
     get buildFolderRelativePath() {
         assert(this._isInitialised, 'BuildConfiguration must be initialised before ' +
             'accessing buildFolderRelativePath');
+        if (this.isHidden) {
+            throw new ConfigurationError(`hidden build configuration "${this.name}" has no build folder`);
+        }
         assert(this._buildFolderRelativePath !== undefined, 'BuildConfiguration _buildFolderRelativePath not initialised');
         return this._buildFolderRelativePath;
     }

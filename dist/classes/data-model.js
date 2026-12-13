@@ -4,6 +4,7 @@ import { liquidSubstitutionsVariablesBase, } from '../data/substitutions-variabl
 import { isJsonObject } from '../functions/is-something.js';
 import { Actions } from './actions.js';
 import { BuildConfigurations } from './build-configurations.js';
+import { ConfigurationError } from './errors.js';
 import { LiquidEngine } from './liquid-engine.js';
 export const buildFolderRelativePathPropertyName = 'buildFolderRelativePath';
 export class DataModel {
@@ -18,7 +19,9 @@ export class DataModel {
         this._log = log;
         this._engine = new LiquidEngine({ isFileAccessDisabled: true });
         const xpack = jsonPackage.xpack;
-        assert(xpack !== undefined && isJsonObject(xpack), 'xpack section missing in package.json');
+        if (xpack === undefined || !isJsonObject(xpack)) {
+            throw new ConfigurationError('xpack section missing in package.json');
+        }
         this._jsonPackage = jsonPackage;
         assert(typeof os.version === 'function', 'Mandatory os.version available only since 12.x');
         this.substitutionsVariables = {

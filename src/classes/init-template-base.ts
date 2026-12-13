@@ -49,6 +49,26 @@ import type { Policies } from './policies.js'
 // ============================================================================
 
 /**
+ * Checks a condition of the properties definitions of a template.
+ *
+ * @param condition - The condition which must be true.
+ * @param message - The message of the error.
+ *
+ * @throws {@link ConfigurationError}
+ * If the condition is false.
+ */
+function checkDefinition(
+  condition: unknown,
+  message: string
+): asserts condition {
+  if (!condition) {
+    throw new ConfigurationError(message)
+  }
+}
+
+// ============================================================================
+
+/**
  * Configuration parameters for constructing an `xpm init` template.
  *
  * @remarks
@@ -313,6 +333,9 @@ export abstract class InitTemplateBase {
    *    <code>templatesFolderPath</code>.
    * @param __dirname - Deprecated, the absolute path to the module folder.
    * @param propertiesDefinitions - The definitions of all supported properties.
+   *
+   * @throws {@link ConfigurationError}
+   * If a property definition is invalid.
    */
   constructor({
     context,
@@ -1062,62 +1085,74 @@ export abstract class InitTemplateBase {
    *
    * This validation ensures that templates are correctly configured before
    * use, preventing runtime errors during property processing and interactive
-   * prompting. Any validation failure triggers an assertion error with a
+   * prompting. Any validation failure throws a configuration error with a
    * descriptive message indicating the specific problem.
+   *
+   * @throws {@link ConfigurationError}
+   * If a property definition is invalid.
    */
   protected _validatePropertiesDefinitions(): void {
-    assert(
+    checkDefinition(
       isObject(this.propertiesDefinitions),
       'propertiesDefinitions is not an object.'
     )
 
-    assert(
+    checkDefinition(
       Object.keys(this.propertiesDefinitions).length > 0,
       'propertiesDefinitions is an empty object.'
     )
 
     for (const [key, val] of Object.entries(this.propertiesDefinitions)) {
-      assert(isString(val.label), `Property '${key}' must have a string label`)
-      assert(val.label.trim() !== '', `Property '${key}' has an empty label`)
+      checkDefinition(
+        isString(val.label),
+        `Property '${key}' must have a string label`
+      )
+      checkDefinition(
+        val.label.trim() !== '',
+        `Property '${key}' has an empty label`
+      )
 
-      assert(
+      checkDefinition(
         isString(val.description),
         `Property '${key}' must have a string description`
       )
-      assert(
+      checkDefinition(
         val.description.trim() !== '',
         `Property '${key}' has an empty description`
       )
 
       if (val.isMandatory !== undefined) {
-        assert(
+        checkDefinition(
           isBoolean(val.isMandatory),
           `Property '${key}' has a non boolean isMandatory value.`
         )
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      assert(val.type !== undefined, `Property '${key}' has no type defined.`)
+      checkDefinition(
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        val.type !== undefined,
+        `Property '${key}' has no type defined.`
+      )
 
       switch (val.type) {
         case 'select':
-          assert(
+          checkDefinition(
             val.items !== undefined,
             `Property '${key}' of type 'select' has no items.`
           )
 
-          assert(
+          checkDefinition(
             isObject(val.items),
             `Property '${key}' of type 'select' has invalid items.`
           )
 
-          assert(
+          checkDefinition(
             Object.keys(val.items).length !== 0,
             `Property '${key}' of type 'select' has no items.`
           )
 
           for (const [ikey, ival] of Object.entries(val.items)) {
-            assert(
+            checkDefinition(
               isString(ival) ||
                 (isObject(ival) &&
                   Array.isArray((ival as InitTemplateItemValue).platforms) &&
@@ -1127,7 +1162,7 @@ export abstract class InitTemplateBase {
           }
 
           if (!val.isMandatory) {
-            assert(
+            checkDefinition(
               val.default !== undefined,
               `Property '${key}' of type 'select' ` +
                 `must have a default value if not mandatory.`
@@ -1135,19 +1170,19 @@ export abstract class InitTemplateBase {
           }
 
           if (val.default !== undefined) {
-            assert(
+            checkDefinition(
               isString(val.default),
               `Property '${key}' has a non string default value.`
             )
 
-            assert(
+            checkDefinition(
               (val.default as string).trim() !== '',
               `Property '${key}' has an empty default value.`
             )
           }
 
           if (val.default !== undefined) {
-            assert(
+            checkDefinition(
               Object.keys(val.items).includes(String(val.default)),
               `Property '${key}' has a default value not in items list.`
             )
@@ -1156,12 +1191,12 @@ export abstract class InitTemplateBase {
 
         case 'string':
           if (val.default !== undefined) {
-            assert(
+            checkDefinition(
               isString(val.default),
               `Property '${key}' has a non string default value.`
             )
 
-            assert(
+            checkDefinition(
               (val.default as string).trim() !== '',
               `Property '${key}' has an empty default value.`
             )
@@ -1170,7 +1205,7 @@ export abstract class InitTemplateBase {
 
         case 'number':
           if (val.default !== undefined) {
-            assert(
+            checkDefinition(
               isNumber(val.default),
               `Property '${key}' has a non number default value.`
             )
@@ -1179,7 +1214,7 @@ export abstract class InitTemplateBase {
 
         case 'boolean':
           if (val.default !== undefined) {
-            assert(
+            checkDefinition(
               isBoolean(val.default),
               `Property '${key}' has a non boolean default value.`
             )
@@ -1187,12 +1222,9 @@ export abstract class InitTemplateBase {
           break
 
         default:
-          assert(
-            false,
+          throw new ConfigurationError(
             `Property '${key}' has unsupported type '${String(val.type)}'.`
           )
-
-          break
       }
     }
   }

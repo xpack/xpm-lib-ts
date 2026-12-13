@@ -1795,6 +1795,9 @@ export class BuildConfiguration {
    * Retrieves the build folder relative path for this configuration.
    *
    * @returns The build folder relative path.
+   *
+   * @throws {@link ConfigurationError}
+   * If the configuration is hidden, so it has no build folder.
    */
   get buildFolderRelativePath(): string {
     assert(
@@ -1802,6 +1805,11 @@ export class BuildConfiguration {
       'BuildConfiguration must be initialised before ' +
         'accessing buildFolderRelativePath'
     )
+    if (this.isHidden) {
+      throw new ConfigurationError(
+        `hidden build configuration "${this.name}" has no build folder`
+      )
+    }
     assert(
       this._buildFolderRelativePath !== undefined,
       'BuildConfiguration _buildFolderRelativePath not initialised'

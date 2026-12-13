@@ -13,7 +13,6 @@
 
 // import { fileURLToPath } from 'node:url'
 // import * as path from 'node:path'
-import { AssertionError } from 'node:assert'
 
 // ----------------------------------------------------------------------------
 
@@ -541,9 +540,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'is not an object',
       'error message is "not an object"'
     )
@@ -562,9 +561,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'is an empty object',
       'error message is "is an empty object"'
     )
@@ -584,9 +583,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'must have a string label',
       'error message is "must have a string label"'
     )
@@ -608,9 +607,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'must have a string label',
       'error message is "must have a string label"'
     )
@@ -632,9 +631,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has an empty label',
       'error message is "has an empty label"'
     )
@@ -656,9 +655,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'must have a string description',
       'error message is "must have a string description"'
     )
@@ -681,9 +680,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'must have a string description',
       'error message is "must have a string description"'
     )
@@ -706,9 +705,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has an empty description',
       'error message is "has an empty description"'
     )
@@ -732,9 +731,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has a non boolean isMandatory value',
       'error message is "has a non boolean isMandatory value"'
     )
@@ -757,9 +756,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has no type defined',
       'error message is "has no type defined"'
     )
@@ -783,9 +782,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       "type 'select' has no items",
       'error message is "type \'select\' has no items"'
     )
@@ -810,9 +809,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       "type 'select' has invalid items",
       'error message is "type \'select\' has invalid items"'
     )
@@ -837,9 +836,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       "type 'select' has no items",
       'error message is "type \'select\' has no items"'
     )
@@ -866,9 +865,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has invalid item',
       'error message is "has invalid item"'
     )
@@ -898,9 +897,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has invalid item',
       'error message is "has invalid item"'
     )
@@ -930,9 +929,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has invalid item',
       'error message is "has invalid item"'
     )
@@ -960,9 +959,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'must have a default value if not mandatory',
       'error message is "hmust have a default value if not mandatory"'
     )
@@ -991,9 +990,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has a non string default value',
       'error message is "has a non string default value"'
     )
@@ -1022,9 +1021,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has an empty default value',
       'error message is "has an empty default value"'
     )
@@ -1053,9 +1052,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has a default value not in items list',
       'error message is "has a default value not in items list"'
     )
@@ -1080,9 +1079,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has a non string default value',
       'error message is "has a non string default value"'
     )
@@ -1107,9 +1106,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has an empty default value',
       'error message is "has an empty default value"'
     )
@@ -1134,9 +1133,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has a non number default value',
       'error message is "has a non number default value"'
     )
@@ -1161,9 +1160,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has a non boolean default value',
       'error message is "has a non boolean default value"'
     )
@@ -1187,9 +1186,9 @@ t.test('InitTemplateBase - _validatePropertiesDefinitions()', (t): void => {
     })
     t.fail('should have thrown')
   } catch (error) {
-    t.type(error, AssertionError, 'threw an AssertionError')
+    t.type(error, xpm.ConfigurationError, 'threw a ConfigurationError')
     t.match(
-      (error as AssertionError).message,
+      (error as xpm.ConfigurationError).message,
       'has unsupported type',
       'error message is "has unsupported type"'
     )

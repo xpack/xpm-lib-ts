@@ -1143,6 +1143,9 @@ export declare class BuildConfiguration {
      * Retrieves the build folder relative path for this configuration.
      *
      * @returns The build folder relative path.
+     *
+     * @throws {@link ConfigurationError}
+     * If the configuration is hidden, so it has no build folder.
      */
     get buildFolderRelativePath(): string;
     /**

@@ -42,9 +42,15 @@ await t.test('DataModel - constructor', async (t): Promise<void> => {
         jsonPackage: jsonNoXpack as xpm.JsonXpmPackage,
       })
     },
-    /xpack section missing/,
-    'throws AssertionError with \"xpack section missing\"'
+    { message: /xpack section missing/ },
+    'throws with "xpack section missing"'
   )
+  try {
+    new xpm.DataModel({ log, jsonPackage: { name: 'test', version: '1.0.0' } })
+    t.fail('should have thrown')
+  } catch (error) {
+    t.type(error, xpm.ConfigurationError, 'is a ConfigurationError')
+  }
 
   const json = {
     name: 'test-package',
@@ -105,3 +111,28 @@ await t.test('DataModel - constructor', async (t): Promise<void> => {
 })
 
 // ----------------------------------------------------------------------------
+
+await t.test('DataModel - hidden configuration folder', async (t) => {
+  const { buildConfigurations } = new xpm.DataModel({
+    log,
+    jsonPackage: {
+      name: 'test',
+      version: '1.0.0',
+      xpack: { buildConfigurations: { base: { hidden: true } } },
+    },
+  })
+  await buildConfigurations.initialise()
+  const configuration = buildConfigurations.get('base')
+  await configuration.initialise()
+
+  try {
+    t.fail(configuration.buildFolderRelativePath)
+  } catch (error) {
+    t.type(error, xpm.ConfigurationError, 'is a ConfigurationError')
+    t.equal(
+      (error as Error).message,
+      'hidden build configuration "base" has no build folder',
+      'explains the cause'
+    )
+  }
+})

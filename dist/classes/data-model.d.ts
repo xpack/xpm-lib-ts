@@ -237,6 +237,9 @@ export declare class DataModel {
      *
      * @param jsonPackage - The JSON package definition.
      * @param log - The logger instance for output and diagnostics.
+     *
+     * @throws {@link ConfigurationError}
+     * If the <code>package.json</code> has no <code>xpack</code> section.
      */
     constructor({ jsonPackage, log }: DataModelConstructorParameters);
 }

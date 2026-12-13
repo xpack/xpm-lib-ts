@@ -238,6 +238,9 @@ export declare abstract class InitTemplateBase {
      *    <code>templatesFolderPath</code>.
      * @param __dirname - Deprecated, the absolute path to the module folder.
      * @param propertiesDefinitions - The definitions of all supported properties.
+     *
+     * @throws {@link ConfigurationError}
+     * If a property definition is invalid.
      */
     constructor({ context, templatesFolderPath, templatesPath, __dirname, propertiesDefinitions, process: _process, options, policies, }: InitTemplateConstructorParameters);
     /**
@@ -521,8 +524,11 @@ export declare abstract class InitTemplateBase {
      *
      * This validation ensures that templates are correctly configured before
      * use, preventing runtime errors during property processing and interactive
-     * prompting. Any validation failure triggers an assertion error with a
+     * prompting. Any validation failure throws a configuration error with a
      * descriptive message indicating the specific problem.
+     *
+     * @throws {@link ConfigurationError}
+     * If a property definition is invalid.
      */
     protected _validatePropertiesDefinitions(): void;
 }

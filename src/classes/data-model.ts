@@ -25,6 +25,7 @@ import {
 import { isJsonObject } from '../functions/is-something.js'
 import { Actions } from './actions.js'
 import { BuildConfigurations } from './build-configurations.js'
+import { ConfigurationError } from './errors.js'
 import { LiquidEngine } from './liquid-engine.js'
 import { JsonXpmPackage } from '../types/json.js'
 
@@ -283,6 +284,9 @@ export class DataModel {
    *
    * @param jsonPackage - The JSON package definition.
    * @param log - The logger instance for output and diagnostics.
+   *
+   * @throws {@link ConfigurationError}
+   * If the <code>package.json</code> has no <code>xpack</code> section.
    */
   constructor({ jsonPackage, log }: DataModelConstructorParameters) {
     log.trace(`${DataModel.name}()`)
@@ -291,10 +295,9 @@ export class DataModel {
     this._engine = new LiquidEngine({ isFileAccessDisabled: true })
 
     const xpack = jsonPackage.xpack
-    assert(
-      xpack !== undefined && isJsonObject(xpack),
-      'xpack section missing in package.json'
-    )
+    if (xpack === undefined || !isJsonObject(xpack)) {
+      throw new ConfigurationError('xpack section missing in package.json')
+    }
     this._jsonPackage = jsonPackage
 
     // os.version() available since 12.x

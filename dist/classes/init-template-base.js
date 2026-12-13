@@ -7,6 +7,11 @@ import { isString, isObject, isBoolean, isNumber, } from '../functions/is-someth
 import { JsonSyntaxError, InputError, OutputError, ConfigurationError, } from './errors.js';
 import { LiquidEngine } from './liquid-engine.js';
 import { liquidSubstitutionsVariablesBase } from '../data/substitutions-variables.js';
+function checkDefinition(condition, message) {
+    if (!condition) {
+        throw new ConfigurationError(message);
+    }
+}
 export class InitTemplateBase {
     context;
     log;
@@ -329,59 +334,58 @@ export class InitTemplateBase {
         }
     }
     _validatePropertiesDefinitions() {
-        assert(isObject(this.propertiesDefinitions), 'propertiesDefinitions is not an object.');
-        assert(Object.keys(this.propertiesDefinitions).length > 0, 'propertiesDefinitions is an empty object.');
+        checkDefinition(isObject(this.propertiesDefinitions), 'propertiesDefinitions is not an object.');
+        checkDefinition(Object.keys(this.propertiesDefinitions).length > 0, 'propertiesDefinitions is an empty object.');
         for (const [key, val] of Object.entries(this.propertiesDefinitions)) {
-            assert(isString(val.label), `Property '${key}' must have a string label`);
-            assert(val.label.trim() !== '', `Property '${key}' has an empty label`);
-            assert(isString(val.description), `Property '${key}' must have a string description`);
-            assert(val.description.trim() !== '', `Property '${key}' has an empty description`);
+            checkDefinition(isString(val.label), `Property '${key}' must have a string label`);
+            checkDefinition(val.label.trim() !== '', `Property '${key}' has an empty label`);
+            checkDefinition(isString(val.description), `Property '${key}' must have a string description`);
+            checkDefinition(val.description.trim() !== '', `Property '${key}' has an empty description`);
             if (val.isMandatory !== undefined) {
-                assert(isBoolean(val.isMandatory), `Property '${key}' has a non boolean isMandatory value.`);
+                checkDefinition(isBoolean(val.isMandatory), `Property '${key}' has a non boolean isMandatory value.`);
             }
-            assert(val.type !== undefined, `Property '${key}' has no type defined.`);
+            checkDefinition(val.type !== undefined, `Property '${key}' has no type defined.`);
             switch (val.type) {
                 case 'select':
-                    assert(val.items !== undefined, `Property '${key}' of type 'select' has no items.`);
-                    assert(isObject(val.items), `Property '${key}' of type 'select' has invalid items.`);
-                    assert(Object.keys(val.items).length !== 0, `Property '${key}' of type 'select' has no items.`);
+                    checkDefinition(val.items !== undefined, `Property '${key}' of type 'select' has no items.`);
+                    checkDefinition(isObject(val.items), `Property '${key}' of type 'select' has invalid items.`);
+                    checkDefinition(Object.keys(val.items).length !== 0, `Property '${key}' of type 'select' has no items.`);
                     for (const [ikey, ival] of Object.entries(val.items)) {
-                        assert(isString(ival) ||
+                        checkDefinition(isString(ival) ||
                             (isObject(ival) &&
                                 Array.isArray(ival.platforms) &&
                                 isString(ival.message)), `Property '${key}' has invalid item '${ikey}'.`);
                     }
                     if (!val.isMandatory) {
-                        assert(val.default !== undefined, `Property '${key}' of type 'select' ` +
+                        checkDefinition(val.default !== undefined, `Property '${key}' of type 'select' ` +
                             `must have a default value if not mandatory.`);
                     }
                     if (val.default !== undefined) {
-                        assert(isString(val.default), `Property '${key}' has a non string default value.`);
-                        assert(val.default.trim() !== '', `Property '${key}' has an empty default value.`);
+                        checkDefinition(isString(val.default), `Property '${key}' has a non string default value.`);
+                        checkDefinition(val.default.trim() !== '', `Property '${key}' has an empty default value.`);
                     }
                     if (val.default !== undefined) {
-                        assert(Object.keys(val.items).includes(String(val.default)), `Property '${key}' has a default value not in items list.`);
+                        checkDefinition(Object.keys(val.items).includes(String(val.default)), `Property '${key}' has a default value not in items list.`);
                     }
                     break;
                 case 'string':
                     if (val.default !== undefined) {
-                        assert(isString(val.default), `Property '${key}' has a non string default value.`);
-                        assert(val.default.trim() !== '', `Property '${key}' has an empty default value.`);
+                        checkDefinition(isString(val.default), `Property '${key}' has a non string default value.`);
+                        checkDefinition(val.default.trim() !== '', `Property '${key}' has an empty default value.`);
                     }
                     break;
                 case 'number':
                     if (val.default !== undefined) {
-                        assert(isNumber(val.default), `Property '${key}' has a non number default value.`);
+                        checkDefinition(isNumber(val.default), `Property '${key}' has a non number default value.`);
                     }
                     break;
                 case 'boolean':
                     if (val.default !== undefined) {
-                        assert(isBoolean(val.default), `Property '${key}' has a non boolean default value.`);
+                        checkDefinition(isBoolean(val.default), `Property '${key}' has a non boolean default value.`);
                     }
                     break;
                 default:
-                    assert(false, `Property '${key}' has unsupported type '${String(val.type)}'.`);
-                    break;
+                    throw new ConfigurationError(`Property '${key}' has unsupported type '${String(val.type)}'.`);
             }
         }
     }
