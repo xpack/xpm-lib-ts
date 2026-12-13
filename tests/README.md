@@ -19,12 +19,10 @@ To configure TS to compile the tests, add a `tests/tsconfig.json`:
 
 ```json
 {
-  /* https://www.typescriptlang.org/tsconfig */
+  // https://www.typescriptlang.org/tsconfig
   "$schema": "https://json.schemastore.org/tsconfig",
-  "extends": "../tsconfig-common.json",
-  "compilerOptions": {},
-  "exclude": ["./tap"],
-  "include": []
+  // For the editors; the same files and settings as `npm run compile-tests`.
+  "extends": "../maintenance/config/tsconfig-tests.json"
 }
 ```
 
