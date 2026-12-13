@@ -23,6 +23,7 @@ export class Package {
             fileContent = await fs.readFile(jsonFilePath);
         }
         catch (error) {
+            this.jsonPackage = undefined;
             if (withThrow) {
                 if (error instanceof Error) {
                     this._log.trace(error.message);
@@ -37,8 +38,8 @@ export class Package {
             this.jsonPackage = JSON.parse(fileContent.toString().replace(/^\uFEFF/, ''));
         }
         catch (error) {
+            this.jsonPackage = undefined;
             if (withThrow) {
-                this.jsonPackage = undefined;
                 const reason = getErrorMessage(error);
                 this._log.trace(reason);
                 throw new InputError(`invalid package.json in folder ‘${this.packageFolderPath}’: ` +

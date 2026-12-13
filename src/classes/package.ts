@@ -219,6 +219,9 @@ export class Package {
    *
    * A leading byte order mark, as written by some editors, is ignored.
    *
+   * After a failed read, <code>jsonPackage</code> is undefined, even if an
+   * earlier read was successful.
+   *
    * @param withThrow - Whether to throw on missing or invalid `package.json`.
    * @returns The parsed `package.json` content, or undefined when missing or
    * invalid and `withThrow` is false.
@@ -239,6 +242,8 @@ export class Package {
     try {
       fileContent = await fs.readFile(jsonFilePath)
     } catch (error) {
+      // Do not keep the content of an earlier read.
+      this.jsonPackage = undefined
       if (withThrow) {
         if (error instanceof Error) {
           this._log.trace(error.message)
@@ -257,8 +262,8 @@ export class Package {
         fileContent.toString().replace(/^\uFEFF/, '')
       ) as JsonXpmPackage
     } catch (error) {
+      this.jsonPackage = undefined
       if (withThrow) {
-        this.jsonPackage = undefined
         const reason = getErrorMessage(error)
         this._log.trace(reason)
         throw new InputError(

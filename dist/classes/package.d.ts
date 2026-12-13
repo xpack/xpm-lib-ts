@@ -155,6 +155,9 @@ export declare class Package {
      *
      * A leading byte order mark, as written by some editors, is ignored.
      *
+     * After a failed read, <code>jsonPackage</code> is undefined, even if an
+     * earlier read was successful.
+     *
      * @param withThrow - Whether to throw on missing or invalid `package.json`.
      * @returns The parsed `package.json` content, or undefined when missing or
      * invalid and `withThrow` is false.

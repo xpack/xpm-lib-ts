@@ -14,6 +14,7 @@
 // import * as os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import * as path from 'node:path'
+import * as fs from 'node:fs/promises'
 // import * as fs from 'node:fs/promises'
 // import * as os from 'node:os'
 
@@ -273,3 +274,40 @@ t.test('Package - parsePackageSpecifier', (t): void => {
 })
 
 // ----------------------------------------------------------------------------
+
+await t.test('Package - a failed read after a successful one', async (t) => {
+  for (const [kind, content] of [
+    ['missing', undefined],
+    ['invalid', '{ bad'],
+  ]) {
+    for (const withThrow of [false, true]) {
+      const folderPath = t.testdir({
+        'package.json': '{ "name": "a", "version": "1.0.0" }',
+      })
+      const xpmPackage = new xpm.Package({
+        log,
+        packageFolderPath: folderPath,
+      })
+      await xpmPackage.readPackageDotJson()
+
+      const jsonFilePath = path.join(folderPath, 'package.json')
+      if (content === undefined) {
+        await fs.rm(jsonFilePath)
+      } else {
+        await fs.writeFile(jsonFilePath, content)
+      }
+
+      const label = `${String(kind)}, withThrow ${String(withThrow)}`
+      if (withThrow) {
+        await t.rejects(
+          xpmPackage.readPackageDotJson({ withThrow }),
+          { constructor: xpm.InputError, message: /package\.json/ },
+          `${label} throws`
+        )
+      } else {
+        t.equal(await xpmPackage.readPackageDotJson(), undefined, label)
+      }
+      t.equal(xpmPackage.jsonPackage, undefined, `${label} is cleared`)
+    }
+  }
+})
