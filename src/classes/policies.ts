@@ -83,7 +83,7 @@ export class Policies {
   /**
    * The minimum <b>xpm</b> version used to derive policy flags.
    */
-  minVersion = '0.0.0'
+  readonly minVersion: string = '0.0.0'
 
   /**
    * Indicates whether npm dependencies are shared across installations.
@@ -98,7 +98,7 @@ export class Policies {
    *
    * Set to `true` for packages with minimumXpmRequired \< 0.14.0.
    */
-  shareNpmDependencies = false
+  readonly shareNpmDependencies: boolean = false
 
   /**
    * Indicates whether local `xpacks` folders are non-hierarchical.
@@ -113,7 +113,7 @@ export class Policies {
    *
    * Set to `true` for packages with minimumXpmRequired \< 0.16.0.
    */
-  nonHierarchicalLocalXpacksFolder = false
+  readonly nonHierarchicalLocalXpacksFolder: boolean = false
 
   /**
    * Indicates whether dependencies are restricted to string-only notation.
@@ -128,7 +128,7 @@ export class Policies {
    *
    * Set to `true` for packages with minimumXpmRequired \< 0.16.0.
    */
-  onlyStringDependencies = false
+  readonly onlyStringDependencies: boolean = false
 
   /**
    * Indicates whether `xpm init` templates accept a single parameter.
@@ -142,7 +142,7 @@ export class Policies {
    *
    * Set to `true` for packages with minimumXpmRequired \< 0.22.0.
    */
-  singleParameterXpmInitTemplate = false
+  readonly singleParameterXpmInitTemplate: boolean = false
 
   /**
    * Indicates whether `xpm init` templates expose top-level properties.
@@ -158,7 +158,7 @@ export class Policies {
    *
    * Set to `true` for packages with minimumXpmRequired \< 0.23.0.
    */
-  topPropertiesXpmInitTemplate = false
+  readonly topPropertiesXpmInitTemplate: boolean = false
 
   // --------------------------------------------------------------------------
   // Constructor.

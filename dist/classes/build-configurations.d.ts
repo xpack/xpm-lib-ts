@@ -747,7 +747,7 @@ export declare class BuildConfiguration {
      * commonly used for compiler flags, toolchain paths, optimization
      * settings, and build-specific configuration values.
      */
-    properties: JsonProperties;
+    get properties(): JsonProperties;
     /**
      * The resolved dependencies after substitutions.
      *
@@ -772,7 +772,7 @@ export declare class BuildConfiguration {
      * ranges or package selection based on matrix parameters, platform
      * detection, or configuration properties.
      */
-    dependencies: JsonDependencies;
+    get dependencies(): JsonDependencies;
     /**
      * The resolved development dependencies after substitutions.
      *
@@ -797,7 +797,7 @@ export declare class BuildConfiguration {
      * specific to certain configurations (e.g., debug builds might include
      * additional analysis tools).
      */
-    devDependencies: JsonDependencies;
+    get devDependencies(): JsonDependencies;
     /**
      * The JSON build configuration content from package metadata.
      *
@@ -821,7 +821,7 @@ export declare class BuildConfiguration {
      * This immutable storage ensures configurations can be safely referenced
      * during inheritance resolution without side effects.
      */
-    jsonBuildConfiguration: JsonBuildConfigurationContent;
+    readonly jsonBuildConfiguration: JsonBuildConfigurationContent;
     /**
      * Indicates whether this configuration originates from a template.
      *
@@ -853,7 +853,22 @@ export declare class BuildConfiguration {
      * Set to `true` when `templateBuildConfigurationName` is defined,
      * indicating the configuration was generated from a template expansion.
      */
-    isTemplate: boolean;
+    readonly isTemplate: boolean;
+    /**
+     * The value of {@link BuildConfiguration.properties}, assigned only by
+     * the library.
+     */
+    protected _properties: JsonProperties;
+    /**
+     * The value of {@link BuildConfiguration.dependencies}, assigned only by
+     * the library.
+     */
+    protected _dependencies: JsonDependencies;
+    /**
+     * The value of {@link BuildConfiguration.devDependencies}, assigned only by
+     * the library.
+     */
+    protected _devDependencies: JsonDependencies;
     /**
      * The logger instance for output and diagnostics.
      *

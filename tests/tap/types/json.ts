@@ -66,3 +66,28 @@ await t.test('types - substitution variables', (t) => {
   t.ok(check)
   t.end()
 })
+
+await t.test('types - members set only by the library', (t) => {
+  const configuration = {} as xpm.BuildConfiguration
+  const policies = {} as xpm.Policies
+
+  const check = (): void => {
+    // @ts-expect-error -- read only
+    configuration.properties = {}
+    // @ts-expect-error -- read only
+    configuration.dependencies = {}
+    // @ts-expect-error -- read only
+    configuration.devDependencies = {}
+    // @ts-expect-error -- read only
+    configuration.jsonBuildConfiguration = {}
+    // @ts-expect-error -- read only
+    configuration.isTemplate = true
+    // @ts-expect-error -- read only
+    policies.shareNpmDependencies = true
+    // @ts-expect-error -- read only
+    policies.minVersion = '1.0.0'
+  }
+
+  t.ok(check)
+  t.end()
+})

@@ -215,11 +215,20 @@ export class BuildConfiguration {
         return this._inheritsNames;
     }
     isHidden;
-    properties = {};
-    dependencies = {};
-    devDependencies = {};
+    get properties() {
+        return this._properties;
+    }
+    get dependencies() {
+        return this._dependencies;
+    }
+    get devDependencies() {
+        return this._devDependencies;
+    }
     jsonBuildConfiguration;
     isTemplate;
+    _properties = {};
+    _dependencies = {};
+    _devDependencies = {};
     _log;
     _substitutionsVariables;
     matrixParameters;
@@ -268,9 +277,9 @@ export class BuildConfiguration {
     async _initialiseInTurn() {
         if (!this._isInitialised && this._activeInitialisations === 0) {
             this._inheritedNamesSet.clear();
-            this.properties = {};
-            this.dependencies = {};
-            this.devDependencies = {};
+            this._properties = {};
+            this._dependencies = {};
+            this._devDependencies = {};
             this._substitutionsVariables = {
                 ...this.parentBuildConfigurations.substitutionsVariables,
             };
@@ -299,7 +308,7 @@ export class BuildConfiguration {
             localJsonBuildConfiguration = await this._substituteInherits();
         }
         const inheritedActionsMap = await this._processInherits(localJsonBuildConfiguration);
-        this.properties = {
+        this._properties = {
             ...this.properties,
             ...localJsonBuildConfiguration.properties,
         };
@@ -321,11 +330,11 @@ export class BuildConfiguration {
             const properties = this._substitutionsVariables.properties;
             properties.buildFolderRelativePath = this._buildFolderRelativePath;
         }
-        this.dependencies = {
+        this._dependencies = {
             ...this.dependencies,
             ...localJsonBuildConfiguration.dependencies,
         };
-        this.devDependencies = {
+        this._devDependencies = {
             ...this.devDependencies,
             ...localJsonBuildConfiguration.devDependencies,
         };
@@ -346,8 +355,8 @@ export class BuildConfiguration {
                     ` in buildConfiguration "${this.name}" dependencies`;
                 throw new ConfigurationError(message);
             }
-            this.dependencies = parsedDependencies.dependencies ?? {};
-            this.devDependencies = parsedDependencies.devDependencies ?? {};
+            this._dependencies = parsedDependencies.dependencies ?? {};
+            this._devDependencies = parsedDependencies.devDependencies ?? {};
         }
         this._actions = new Actions({
             log: this._log,
@@ -523,15 +532,15 @@ export class BuildConfiguration {
         this._inheritedNamesSet.add(inheritedBuildConfigurationName);
         const inheritedBuildConfiguration = this.parentBuildConfigurations.get(inheritedBuildConfigurationName);
         await inheritedBuildConfiguration._initialiseInTurn();
-        this.properties = {
+        this._properties = {
             ...this.properties,
             ...inheritedBuildConfiguration.properties,
         };
-        this.dependencies = {
+        this._dependencies = {
             ...this.dependencies,
             ...inheritedBuildConfiguration.dependencies,
         };
-        this.devDependencies = {
+        this._devDependencies = {
             ...this.devDependencies,
             ...inheritedBuildConfiguration.devDependencies,
         };

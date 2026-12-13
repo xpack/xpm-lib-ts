@@ -1175,7 +1175,9 @@ export class BuildConfiguration {
    * commonly used for compiler flags, toolchain paths, optimization
    * settings, and build-specific configuration values.
    */
-  properties: JsonProperties = {}
+  get properties(): JsonProperties {
+    return this._properties
+  }
 
   /**
    * The resolved dependencies after substitutions.
@@ -1201,7 +1203,9 @@ export class BuildConfiguration {
    * ranges or package selection based on matrix parameters, platform
    * detection, or configuration properties.
    */
-  dependencies: JsonDependencies = {}
+  get dependencies(): JsonDependencies {
+    return this._dependencies
+  }
 
   /**
    * The resolved development dependencies after substitutions.
@@ -1227,7 +1231,9 @@ export class BuildConfiguration {
    * specific to certain configurations (e.g., debug builds might include
    * additional analysis tools).
    */
-  devDependencies: JsonDependencies = {}
+  get devDependencies(): JsonDependencies {
+    return this._devDependencies
+  }
 
   /**
    * The JSON build configuration content from package metadata.
@@ -1252,7 +1258,7 @@ export class BuildConfiguration {
    * This immutable storage ensures configurations can be safely referenced
    * during inheritance resolution without side effects.
    */
-  jsonBuildConfiguration: JsonBuildConfigurationContent
+  readonly jsonBuildConfiguration: JsonBuildConfigurationContent
 
   /**
    * Indicates whether this configuration originates from a template.
@@ -1285,10 +1291,28 @@ export class BuildConfiguration {
    * Set to `true` when `templateBuildConfigurationName` is defined,
    * indicating the configuration was generated from a template expansion.
    */
-  isTemplate: boolean
+  readonly isTemplate: boolean
 
   // --------------------------------------------------------------------------
   // Protected Members.
+
+  /**
+   * The value of {@link BuildConfiguration.properties}, assigned only by
+   * the library.
+   */
+  protected _properties: JsonProperties = {}
+
+  /**
+   * The value of {@link BuildConfiguration.dependencies}, assigned only by
+   * the library.
+   */
+  protected _dependencies: JsonDependencies = {}
+
+  /**
+   * The value of {@link BuildConfiguration.devDependencies}, assigned only by
+   * the library.
+   */
+  protected _devDependencies: JsonDependencies = {}
 
   /**
    * The logger instance for output and diagnostics.
@@ -1638,9 +1662,9 @@ export class BuildConfiguration {
     // calls are in progress, since they depend on this state.
     if (!this._isInitialised && this._activeInitialisations === 0) {
       this._inheritedNamesSet.clear()
-      this.properties = {}
-      this.dependencies = {}
-      this.devDependencies = {}
+      this._properties = {}
+      this._dependencies = {}
+      this._devDependencies = {}
       this._substitutionsVariables = {
         ...this.parentBuildConfigurations.substitutionsVariables,
       }
@@ -1687,7 +1711,7 @@ export class BuildConfiguration {
       localJsonBuildConfiguration
     )
 
-    this.properties = {
+    this._properties = {
       ...this.properties,
       ...localJsonBuildConfiguration.properties,
     }
@@ -1715,12 +1739,12 @@ export class BuildConfiguration {
       properties.buildFolderRelativePath = this._buildFolderRelativePath
     }
 
-    this.dependencies = {
+    this._dependencies = {
       ...this.dependencies,
       ...localJsonBuildConfiguration.dependencies,
     }
 
-    this.devDependencies = {
+    this._devDependencies = {
       ...this.devDependencies,
       ...localJsonBuildConfiguration.devDependencies,
     }
@@ -1750,8 +1774,8 @@ export class BuildConfiguration {
       // when present, but provides robustness against malformed configuration
       // or future schema changes.
       /* c8 ignore start - safety net, they are always defined */
-      this.dependencies = parsedDependencies.dependencies ?? {}
-      this.devDependencies = parsedDependencies.devDependencies ?? {}
+      this._dependencies = parsedDependencies.dependencies ?? {}
+      this._devDependencies = parsedDependencies.devDependencies ?? {}
       /* c8 ignore stop */
     }
 
@@ -2176,17 +2200,17 @@ export class BuildConfiguration {
 
     // Merge properties, dependencies, devDependencies.
     // Later ones override earlier ones.
-    this.properties = {
+    this._properties = {
       ...this.properties,
       ...inheritedBuildConfiguration.properties,
     }
 
-    this.dependencies = {
+    this._dependencies = {
       ...this.dependencies,
       ...inheritedBuildConfiguration.dependencies,
     }
 
-    this.devDependencies = {
+    this._devDependencies = {
       ...this.devDependencies,
       ...inheritedBuildConfiguration.devDependencies,
     }
