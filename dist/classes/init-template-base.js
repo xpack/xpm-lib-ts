@@ -397,7 +397,7 @@ export class InitTemplateBase {
                         checkDefinition(val.default.trim() !== '', `Property '${key}' has an empty default value.`);
                     }
                     if (val.default !== undefined) {
-                        checkDefinition(Object.keys(val.items).includes(String(val.default)), `Property '${key}' has a default value not in items list.`);
+                        checkDefinition(Object.keys(val.items).includes(val.default), `Property '${key}' has a default value not in items list.`);
                     }
                     break;
                 case 'string':

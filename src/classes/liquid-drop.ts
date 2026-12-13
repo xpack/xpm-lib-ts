@@ -113,8 +113,7 @@ async function renderValue({
     await renderNested({ engine, context, name, template })
 
   const hasTemplate = (element: unknown): boolean =>
-    isString(element) &&
-    ((element as string).includes('{{') || (element as string).includes('{%'))
+    isString(element) && (element.includes('{{') || element.includes('{%'))
 
   if (!Array.isArray(value)) {
     return hasTemplate(value) ? await render(value as string) : value

@@ -996,7 +996,7 @@ export abstract class InitTemplateBase {
               assert(definition.items, 'definition.items is required')
               for (const [ikey, ival] of Object.entries(definition.items)) {
                 if (isString(ival)) {
-                  this.process.stdout.write(`- ${ikey}: ${ival as string}\n`)
+                  this.process.stdout.write(`- ${ikey}: ${ival}\n`)
                 } else if (
                   isObject(ival) &&
                   this.isPlatformSupported(
@@ -1259,14 +1259,14 @@ export abstract class InitTemplateBase {
             )
 
             checkDefinition(
-              (val.default as string).trim() !== '',
+              val.default.trim() !== '',
               `Property '${key}' has an empty default value.`
             )
           }
 
           if (val.default !== undefined) {
             checkDefinition(
-              Object.keys(val.items).includes(String(val.default)),
+              Object.keys(val.items).includes(val.default),
               `Property '${key}' has a default value not in items list.`
             )
           }
@@ -1280,7 +1280,7 @@ export abstract class InitTemplateBase {
             )
 
             checkDefinition(
-              (val.default as string).trim() !== '',
+              val.default.trim() !== '',
               `Property '${key}' has an empty default value.`
             )
           }

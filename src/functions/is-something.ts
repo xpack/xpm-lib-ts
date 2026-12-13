@@ -32,7 +32,9 @@
  * @param value - The value to test.
  * @returns `true` if the value is a primitive or `null`, `false` otherwise.
  */
-export function isPrimitive(value: unknown): boolean {
+export function isPrimitive(
+  value: unknown
+): value is string | number | bigint | boolean | symbol | null | undefined {
   return (
     (typeof value !== 'object' && typeof value !== 'function') || value === null
   )
@@ -60,7 +62,7 @@ export function isPrimitive(value: unknown): boolean {
  * @param value - The value to test.
  * @returns `true` if the value is a string, `false` otherwise.
  */
-export function isString(value: unknown): boolean {
+export function isString(value: unknown): value is string {
   return typeof value === 'string'
 }
 
@@ -83,6 +85,10 @@ export function isString(value: unknown): boolean {
  * Only returns `true` for primitive number values, not Number objects
  * created with `new Number()`.
  *
+ * Since the type guard declares `number`, TypeScript considers that a value
+ * for which it returns `false` is not a number, although it may be `NaN` or
+ * infinite.
+ *
  * The finiteness check is crucial for mathematical operations and ensures
  * that numeric properties in `package.json` or configuration files contain
  * usable values rather than special numeric constants that could cause
@@ -91,7 +97,7 @@ export function isString(value: unknown): boolean {
  * @param value - The value to test.
  * @returns `true` if the value is a finite number, `false` otherwise.
  */
-export function isNumber(value: unknown): boolean {
+export function isNumber(value: unknown): value is number {
   return typeof value === 'number' && isFinite(value)
 }
 
@@ -113,7 +119,7 @@ export function isNumber(value: unknown): boolean {
  * @param value - The value to test.
  * @returns `true` if the value is a boolean, `false` otherwise.
  */
-export function isBoolean(value: unknown): boolean {
+export function isBoolean(value: unknown): value is boolean {
   return typeof value === 'boolean'
 }
 
@@ -125,10 +131,10 @@ export function isBoolean(value: unknown): boolean {
  * when processing JSON structures where both use the object type but require
  * different handling.
  *
- * Returns `true` for: plain objects, class instances, null and other
+ * Returns `true` for: plain objects, class instances, and other
  * object types.
  *
- * Returns `false` for: arrays, primitives, and functions.
+ * Returns `false` for: null, arrays, primitives, and functions.
  *
  * Note: Arrays in JavaScript are objects, so this function explicitly
  * excludes them using `Array.isArray()`. Use `isJsonObject` for
@@ -137,7 +143,7 @@ export function isBoolean(value: unknown): boolean {
  * @param value - The value to test.
  * @returns `true` if the value is a non-array object, `false` otherwise.
  */
-export function isObject(value: unknown): boolean {
+export function isObject<T>(value: T): value is T & Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
@@ -164,7 +170,9 @@ export function isObject(value: unknown): boolean {
  * @param value - The value to test.
  * @returns `true` if the value is a JSON object, `false` otherwise.
  */
-export function isJsonObject(value: unknown): boolean {
+export function isJsonObject<T>(
+  value: T
+): value is T & Record<string, unknown> {
   return value !== undefined && !isPrimitive(value) && !Array.isArray(value)
 }
 
@@ -188,7 +196,7 @@ export function isJsonObject(value: unknown): boolean {
  * @param value - The value to test.
  * @returns `true` if the value is a JSON array, `false` otherwise.
  */
-export function isJsonArray(value: unknown): boolean {
+export function isJsonArray(value: unknown): value is unknown[] {
   return value !== undefined && Array.isArray(value)
 }
 
@@ -217,7 +225,7 @@ export function isJsonArray(value: unknown): boolean {
  * @returns `true` if the value is a non-empty JSON object, `false` otherwise.
  */
 export function isNonEmptyJsonObject(value: unknown): boolean {
-  return isJsonObject(value) && Object.keys(value as object).length > 0
+  return isJsonObject(value) && Object.keys(value).length > 0
 }
 
 // ----------------------------------------------------------------------------

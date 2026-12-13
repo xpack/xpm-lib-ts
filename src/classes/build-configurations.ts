@@ -2026,14 +2026,14 @@ export class BuildConfiguration {
         : input
 
     if (isString(value)) {
-      return await substitute(value as string)
+      return await substitute(value)
     }
 
     if (Array.isArray(value)) {
       const elements = value as unknown[]
       if (
         elements.every((element) => isString(element)) &&
-        elements.some((element) => (element as string).includes('{%'))
+        elements.some((element) => element.includes('{%'))
       ) {
         const block = await substitute(elements.join('\n'))
         return block.split(/\r?\n/)
@@ -2095,11 +2095,11 @@ export class BuildConfiguration {
   ): string[] {
     let jsonInherits: string[] = []
     if (isString(localJsonBuildConfiguration.inherits)) {
-      jsonInherits = [localJsonBuildConfiguration.inherits as string]
+      jsonInherits = [localJsonBuildConfiguration.inherits]
     } else if (Array.isArray(localJsonBuildConfiguration.inherits)) {
       jsonInherits = localJsonBuildConfiguration.inherits
     } else if (isString(localJsonBuildConfiguration.inherit)) {
-      jsonInherits = [localJsonBuildConfiguration.inherit as string]
+      jsonInherits = [localJsonBuildConfiguration.inherit]
     } else if (Array.isArray(localJsonBuildConfiguration.inherit)) {
       jsonInherits = localJsonBuildConfiguration.inherit
     }

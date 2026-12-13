@@ -19,7 +19,7 @@
  * @param value - The value to test.
  * @returns `true` if the value is a primitive or `null`, `false` otherwise.
  */
-export declare function isPrimitive(value: unknown): boolean;
+export declare function isPrimitive(value: unknown): value is string | number | bigint | boolean | symbol | null | undefined;
 /**
  * Determines whether a value is a string.
  *
@@ -42,7 +42,7 @@ export declare function isPrimitive(value: unknown): boolean;
  * @param value - The value to test.
  * @returns `true` if the value is a string, `false` otherwise.
  */
-export declare function isString(value: unknown): boolean;
+export declare function isString(value: unknown): value is string;
 /**
  * Determines whether a value is a finite number.
  *
@@ -62,6 +62,10 @@ export declare function isString(value: unknown): boolean;
  * Only returns `true` for primitive number values, not Number objects
  * created with `new Number()`.
  *
+ * Since the type guard declares `number`, TypeScript considers that a value
+ * for which it returns `false` is not a number, although it may be `NaN` or
+ * infinite.
+ *
  * The finiteness check is crucial for mathematical operations and ensures
  * that numeric properties in `package.json` or configuration files contain
  * usable values rather than special numeric constants that could cause
@@ -70,7 +74,7 @@ export declare function isString(value: unknown): boolean;
  * @param value - The value to test.
  * @returns `true` if the value is a finite number, `false` otherwise.
  */
-export declare function isNumber(value: unknown): boolean;
+export declare function isNumber(value: unknown): value is number;
 /**
  * Determines whether a value is a boolean.
  *
@@ -89,7 +93,7 @@ export declare function isNumber(value: unknown): boolean;
  * @param value - The value to test.
  * @returns `true` if the value is a boolean, `false` otherwise.
  */
-export declare function isBoolean(value: unknown): boolean;
+export declare function isBoolean(value: unknown): value is boolean;
 /**
  * Determines whether a value is a non-array object.
  *
@@ -98,10 +102,10 @@ export declare function isBoolean(value: unknown): boolean;
  * when processing JSON structures where both use the object type but require
  * different handling.
  *
- * Returns `true` for: plain objects, class instances, null and other
+ * Returns `true` for: plain objects, class instances, and other
  * object types.
  *
- * Returns `false` for: arrays, primitives, and functions.
+ * Returns `false` for: null, arrays, primitives, and functions.
  *
  * Note: Arrays in JavaScript are objects, so this function explicitly
  * excludes them using `Array.isArray()`. Use `isJsonObject` for
@@ -110,7 +114,7 @@ export declare function isBoolean(value: unknown): boolean;
  * @param value - The value to test.
  * @returns `true` if the value is a non-array object, `false` otherwise.
  */
-export declare function isObject(value: unknown): boolean;
+export declare function isObject<T>(value: T): value is T & Record<string, unknown>;
 /**
  * Determines whether a value is a JSON object.
  *
@@ -132,7 +136,7 @@ export declare function isObject(value: unknown): boolean;
  * @param value - The value to test.
  * @returns `true` if the value is a JSON object, `false` otherwise.
  */
-export declare function isJsonObject(value: unknown): boolean;
+export declare function isJsonObject<T>(value: T): value is T & Record<string, unknown>;
 /**
  * Determines whether a value is a JSON array.
  *
@@ -153,7 +157,7 @@ export declare function isJsonObject(value: unknown): boolean;
  * @param value - The value to test.
  * @returns `true` if the value is a JSON array, `false` otherwise.
  */
-export declare function isJsonArray(value: unknown): boolean;
+export declare function isJsonArray(value: unknown): value is unknown[];
 /**
  * Determines whether a value is a non-empty JSON object.
  *

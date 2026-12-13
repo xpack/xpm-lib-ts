@@ -22,8 +22,7 @@ async function renderNested({ engine, context, name, template, }) {
 }
 async function renderValue({ engine, context, name, value, }) {
     const render = async (template) => await renderNested({ engine, context, name, template });
-    const hasTemplate = (element) => isString(element) &&
-        (element.includes('{{') || element.includes('{%'));
+    const hasTemplate = (element) => isString(element) && (element.includes('{{') || element.includes('{%'));
     if (!Array.isArray(value)) {
         return hasTemplate(value) ? await render(value) : value;
     }

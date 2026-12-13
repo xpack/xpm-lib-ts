@@ -56,7 +56,7 @@ export function restoreBraces(text: string): string {
  */
 export function protectValue(value: unknown): unknown {
   if (isString(value)) {
-    return protectBraces(value as string)
+    return protectBraces(value)
   }
 
   if (Array.isArray(value)) {
@@ -65,7 +65,7 @@ export function protectValue(value: unknown): unknown {
 
   if (isJsonObject(value)) {
     return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([key, element]) => [
+      Object.entries(value).map(([key, element]) => [
         key,
         protectValue(element),
       ])
@@ -92,10 +92,10 @@ export function protectEnvironment(env: unknown): unknown {
     return env
   }
 
-  return new Proxy(env as Record<string, unknown>, {
+  return new Proxy(env, {
     get(target, key): unknown {
       const value: unknown = Reflect.get(target, key)
-      return isString(value) ? protectBraces(value as string) : value
+      return isString(value) ? protectBraces(value) : value
     },
   })
 }
@@ -119,9 +119,10 @@ export function protectPackage(jsonPackage: unknown): unknown {
   }
 
   return Object.fromEntries(
-    Object.entries(jsonPackage as Record<string, unknown>).map(
-      ([key, value]) => [key, key === 'xpack' ? value : protectValue(value)]
-    )
+    Object.entries(jsonPackage).map(([key, value]) => [
+      key,
+      key === 'xpack' ? value : protectValue(value),
+    ])
   )
 }
 

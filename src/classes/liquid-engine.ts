@@ -282,7 +282,7 @@ export class LiquidEngine extends liquidjs.Liquid {
         return names
       }
       if (isJsonObject(input)) {
-        const keys = Object.keys(input as object)
+        const keys = Object.keys(input)
         // console.log('input object', input)
         // console.log('input keys', keys)
         return keys

@@ -37,6 +37,9 @@ export function protectPackage(jsonPackage) {
     if (!isJsonObject(jsonPackage)) {
         return jsonPackage;
     }
-    return Object.fromEntries(Object.entries(jsonPackage).map(([key, value]) => [key, key === 'xpack' ? value : protectValue(value)]));
+    return Object.fromEntries(Object.entries(jsonPackage).map(([key, value]) => [
+        key,
+        key === 'xpack' ? value : protectValue(value),
+    ]));
 }
 //# sourceMappingURL=protect-substitutions.js.map
