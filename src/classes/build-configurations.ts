@@ -1385,7 +1385,7 @@ export class BuildConfiguration {
    * Example: A template `release-{{ matrix.arch }}` with matrix parameters
    * `{ arch: 'x64' }` becomes the concrete configuration `release-x64`.
    */
-  protected readonly matrixParameters?: LiquidSubstitutionsStrings
+  protected readonly _matrixParameters?: LiquidSubstitutionsStrings
 
   /**
    * The actions associated with this build configuration.
@@ -1558,7 +1558,7 @@ export class BuildConfiguration {
     this.jsonBuildConfiguration = jsonBuildConfiguration
     this.parentBuildConfigurations = parentBuildConfigurations
     if (matrixParameters !== undefined) {
-      this.matrixParameters = matrixParameters
+      this._matrixParameters = matrixParameters
     }
     if (templateBuildConfigurationName !== undefined) {
       this.templateName = templateBuildConfigurationName
@@ -1723,7 +1723,7 @@ export class BuildConfiguration {
         ...this._substitutionsVariables.properties,
         ...this.properties,
       },
-      matrix: this.matrixParameters ?? {},
+      matrix: this._matrixParameters ?? {},
       configuration: {
         ...localJsonBuildConfiguration,
         name: this.name,
@@ -1907,7 +1907,7 @@ export class BuildConfiguration {
         // matrix expansion, but this handles edge cases where initialisation
         // order or template logic might reference matrix before it's set.
         /* c8 ignore start - safety net, they are always defined */
-        matrix: this.matrixParameters ?? {},
+        matrix: this._matrixParameters ?? {},
         /* c8 ignore stop */
         configuration: {
           ...this.jsonBuildConfiguration,

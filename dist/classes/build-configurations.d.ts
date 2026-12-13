@@ -938,7 +938,7 @@ export declare class BuildConfiguration {
      * Example: A template `release-{{ matrix.arch }}` with matrix parameters
      * `{ arch: 'x64' }` becomes the concrete configuration `release-x64`.
      */
-    protected readonly matrixParameters?: LiquidSubstitutionsStrings;
+    protected readonly _matrixParameters?: LiquidSubstitutionsStrings;
     /**
      * The actions associated with this build configuration.
      *

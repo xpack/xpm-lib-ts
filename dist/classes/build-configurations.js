@@ -231,7 +231,7 @@ export class BuildConfiguration {
     _devDependencies = {};
     _log;
     _substitutionsVariables;
-    matrixParameters;
+    _matrixParameters;
     _actions;
     _buildFolderRelativePath;
     _inheritedNamesSet = new Set();
@@ -250,7 +250,7 @@ export class BuildConfiguration {
         this.jsonBuildConfiguration = jsonBuildConfiguration;
         this.parentBuildConfigurations = parentBuildConfigurations;
         if (matrixParameters !== undefined) {
-            this.matrixParameters = matrixParameters;
+            this._matrixParameters = matrixParameters;
         }
         if (templateBuildConfigurationName !== undefined) {
             this.templateName = templateBuildConfigurationName;
@@ -319,7 +319,7 @@ export class BuildConfiguration {
                 ...this._substitutionsVariables.properties,
                 ...this.properties,
             },
-            matrix: this.matrixParameters ?? {},
+            matrix: this._matrixParameters ?? {},
             configuration: {
                 ...localJsonBuildConfiguration,
                 name: this.name,
@@ -395,7 +395,7 @@ export class BuildConfiguration {
         if (hasLiquidSyntax(JSON.stringify(this.jsonBuildConfiguration))) {
             const substitutionsVariables = {
                 ...this._substitutionsVariables,
-                matrix: this.matrixParameters ?? {},
+                matrix: this._matrixParameters ?? {},
                 configuration: {
                     ...this.jsonBuildConfiguration,
                     name: this.name,
