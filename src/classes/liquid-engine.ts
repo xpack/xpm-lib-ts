@@ -305,7 +305,7 @@ export class LiquidEngine extends liquidjs.Liquid {
    *
    * @remarks
    * Their values are rendered only when accessed by name, so converting
-   * the whole object would silently give <code>{}</code>.
+   * the whole object would silently give <code>\{\}</code>.
    */
   protected _registerJsonFilters(): void {
     for (const name of ['json', 'jsonify', 'inspect']) {
