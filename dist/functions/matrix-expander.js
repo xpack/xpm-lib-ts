@@ -5,6 +5,7 @@ import { protectBraces } from './protect-substitutions.js';
 import { performSubstitutions } from './perform-substitutions.js';
 import { hasLiquidSyntax } from './utils.js';
 import { getErrorMessage } from './utils.js';
+import { removeTrailingLineEnding, splitLines } from './split-lines.js';
 export async function processMatrixForExpansion({ matrix, templateName, templateType, engine, substitutionsVariables, log, }) {
     const matrixKeys = [];
     const matrixValues = [];
@@ -42,9 +43,7 @@ export async function processMatrixForExpansion({ matrix, templateName, template
                     `matrix substitution`;
                 throw new ConfigurationError(message);
             }
-            matrixValues.push(protectBraces(substitutedValue)
-                .replace(new RegExp(os.EOL + '$'), '')
-                .split(os.EOL));
+            matrixValues.push(splitLines(removeTrailingLineEnding(protectBraces(substitutedValue))));
         }
         else {
             matrixValues.push(validatedArray);

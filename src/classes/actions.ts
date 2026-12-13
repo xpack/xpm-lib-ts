@@ -38,6 +38,10 @@ import { BuildConfiguration } from './build-configurations.js'
 import { ConfigurationError } from './errors.js'
 import { LiquidEngine } from './liquid-engine.js'
 import { TemplateExpander } from './template-expander.js'
+import {
+  removeTrailingLineEnding,
+  splitLines,
+} from '../functions/split-lines.js'
 
 // ============================================================================
 
@@ -1257,13 +1261,10 @@ export class Action {
       substitutedCommands = inputCommands
     }
 
-    const commandsText = substitutedCommands.replace(
-      new RegExp(os.EOL + '$'),
-      ''
-    )
+    const commandsText = removeTrailingLineEnding(substitutedCommands)
     // Splitting an empty string would give one empty command.
     this._commands = Object.freeze(
-      commandsText === '' ? [] : commandsText.split(os.EOL)
+      commandsText === '' ? [] : splitLines(commandsText)
     )
 
     log.trace(`${Action.name}.initialise() =>`, this.name)

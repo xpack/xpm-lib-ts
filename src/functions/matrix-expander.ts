@@ -26,6 +26,7 @@ import { performSubstitutions } from './perform-substitutions.js'
 import { hasLiquidSyntax } from './utils.js'
 import { getErrorMessage } from './utils.js'
 import { JsonTemplateMatrix } from '../types/json.js'
+import { removeTrailingLineEnding, splitLines } from './split-lines.js'
 
 // ============================================================================
 
@@ -162,9 +163,7 @@ export async function processMatrixForExpansion({
       // The result is data, which must not be evaluated again when used.
       // Split it back into an array, removing a trailing newline, if present.
       matrixValues.push(
-        protectBraces(substitutedValue)
-          .replace(new RegExp(os.EOL + '$'), '')
-          .split(os.EOL)
+        splitLines(removeTrailingLineEnding(protectBraces(substitutedValue)))
       )
     } else {
       // Type assertion safe here after validation

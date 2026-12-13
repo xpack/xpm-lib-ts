@@ -9,6 +9,7 @@ import { Actions } from './actions.js';
 import { buildFolderRelativePathPropertyName } from './data-model.js';
 import { ConfigurationError } from './errors.js';
 import { TemplateExpander } from './template-expander.js';
+import { splitLines } from '../functions/split-lines.js';
 const initialisationQueues = new WeakMap();
 export class BuildConfigurations {
     log;
@@ -502,7 +503,7 @@ export class BuildConfiguration {
         }
         if (jsonInherits.length > 0) {
             const joinedInherits = jsonInherits.join(os.EOL);
-            return joinedInherits.split(os.EOL);
+            return splitLines(joinedInherits);
         }
         return jsonInherits;
     }

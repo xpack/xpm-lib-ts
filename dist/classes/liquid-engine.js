@@ -6,6 +6,7 @@ import { isJsonObject } from '../functions/is-something.js';
 import { PROTECT_RAW_KEY, protectBraces, } from '../functions/protect-substitutions.js';
 import { getDropNames } from './liquid-drop.js';
 import { PlatformDetector } from './platform-detector.js';
+import { splitLines } from '../functions/split-lines.js';
 export class LiquidEngine extends liquidjs.Liquid {
     platformDetector;
     constructor({ platformDetector = new PlatformDetector(), options = {}, isFileAccessDisabled = false, } = {}) {
@@ -68,9 +69,9 @@ export class LiquidEngine extends liquidjs.Liquid {
         });
         this.registerFilter('split_lines', (input) => {
             if (Array.isArray(input)) {
-                return input.join(os.EOL).split(os.EOL);
+                return splitLines(input.join(os.EOL));
             }
-            return input.split(os.EOL);
+            return splitLines(input);
         });
         this.registerFilter('keys', (input) => {
             const names = getDropNames(input);

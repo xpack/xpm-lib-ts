@@ -27,6 +27,7 @@ import {
 } from '../functions/protect-substitutions.js'
 import { getDropNames } from './liquid-drop.js'
 import { PlatformDetector } from './platform-detector.js'
+import { splitLines } from '../functions/split-lines.js'
 
 // ============================================================================
 
@@ -269,9 +270,9 @@ export class LiquidEngine extends liquidjs.Liquid {
       if (Array.isArray(input)) {
         // If already an array, first flatten it, then split it.
         // This is needed in case any of the lines include EOLs.
-        return input.join(os.EOL).split(os.EOL)
+        return splitLines(input.join(os.EOL))
       }
-      return input.split(os.EOL)
+      return splitLines(input)
     })
 
     this.registerFilter('keys', (input: unknown): string[] | string => {

@@ -5,6 +5,7 @@ import { performSubstitutions } from '../functions/perform-substitutions.js';
 import { getErrorMessage, hasLiquidSyntax } from '../functions/utils.js';
 import { ConfigurationError } from './errors.js';
 import { TemplateExpander } from './template-expander.js';
+import { removeTrailingLineEnding, splitLines, } from '../functions/split-lines.js';
 export class Actions {
     log;
     engine;
@@ -293,8 +294,8 @@ export class Action {
         else {
             substitutedCommands = inputCommands;
         }
-        const commandsText = substitutedCommands.replace(new RegExp(os.EOL + '$'), '');
-        this._commands = Object.freeze(commandsText === '' ? [] : commandsText.split(os.EOL));
+        const commandsText = removeTrailingLineEnding(substitutedCommands);
+        this._commands = Object.freeze(commandsText === '' ? [] : splitLines(commandsText));
         log.trace(`${Action.name}.initialise() =>`, this.name);
         log.trace(this.name, 'commands =>', this._commands);
         this._isInitialised = true;
