@@ -413,6 +413,7 @@ export class Actions {
           actionName: inheritedActionName,
           jsonAction: inheritedAction.jsonAction,
           parentActions: this,
+          matrixParameters: inheritedAction.matrixParameters,
         })
         this._actionsMap.set(inheritedActionName, action)
       }
@@ -959,7 +960,7 @@ export class Action {
    * Example: A template with `{{ matrix.arch }}` becomes `x64` when this
    * action's matrix parameters include `{ arch: 'x64' }`.
    */
-  protected readonly _matrixParameters?: LiquidSubstitutionsStrings
+  protected readonly _matrixParameters: LiquidSubstitutionsStrings
 
   /**
    * The array of command strings after variable substitution.
@@ -1044,9 +1045,23 @@ export class Action {
     this.name = actionName
     this.jsonAction = jsonAction
     this.parentActions = parentActions
-    if (matrixParameters !== undefined) {
-      this._matrixParameters = matrixParameters
+
+    // The matrix of the configuration that defines the action, completed
+    // with the matrix of the action template. Inherited actions keep the
+    // values of the configuration that defines them.
+    this._matrixParameters = {
+      ...parentActions.substitutionsVariables.matrix,
+      ...matrixParameters,
     }
+  }
+
+  /**
+   * The values of the matrix parameters used to substitute the commands.
+   *
+   * @returns The matrix parameters, possibly an empty object.
+   */
+  get matrixParameters(): LiquidSubstitutionsStrings {
+    return this._matrixParameters
   }
 
   /**
@@ -1105,7 +1120,7 @@ export class Action {
           engine: this.parentActions.engine,
           substitutionsVariables: {
             ...this.parentActions.substitutionsVariables,
-            matrix: this._matrixParameters ?? {},
+            matrix: this._matrixParameters,
           },
           log,
         })

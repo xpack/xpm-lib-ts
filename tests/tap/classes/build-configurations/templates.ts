@@ -642,3 +642,103 @@ await t.test(
     t.same(quoted.commands, ['echo'], 'double quotes in tags')
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'BuildConfigurations - actions of template configurations',
+  async (t): Promise<void> => {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          properties: { where: 'package' },
+          buildConfigurations: {
+            'c-{{ matrix.n }}': {
+              matrix: { n: ['a'] },
+              template: {
+                properties: { folder: 'f', where: '{{ matrix.n }}' },
+                actions: {
+                  props: 'echo {{ properties.folder }} {{ properties.where }}',
+                  'own-{{ matrix.n }}':
+                    'echo {{ matrix.n }} {{ configuration.name }}',
+                  'run-{{ matrix.os }}': {
+                    matrix: { os: ['l'] },
+                    template: 'echo {{ matrix.os }} {{ matrix.n }}',
+                  },
+                },
+              },
+            },
+            base: {
+              actions: {
+                'base-{{ matrix.os }}': {
+                  matrix: { os: ['m'] },
+                  template: 'echo {{ matrix.os }}',
+                },
+              },
+            },
+            child: { inherits: ['c-a', 'base'] },
+          },
+        },
+      },
+    })
+    await model.buildConfigurations.initialise()
+
+    const commands = async (
+      configurationName: string,
+      actionName: string
+    ): Promise<string[]> => {
+      const configuration = model.buildConfigurations.get(configurationName)
+      await configuration.initialise()
+      await configuration.actions.initialise()
+      const action = configuration.actions.get(actionName)
+      await action.initialise()
+      return action.commands
+    }
+
+    for (const name of ['c-a', 'child']) {
+      t.same(await commands(name, 'props'), ['echo f a'], `${name} properties`)
+      t.same(await commands(name, 'run-l'), ['echo l a'], `${name} matrices`)
+    }
+    t.same(await commands('c-a', 'own-a'), ['echo a c-a'], 'own')
+    t.same(await commands('child', 'own-a'), ['echo a child'], 'inherited')
+    t.same(await commands('child', 'base-m'), ['echo m'], 'inherited matrix')
+  }
+)
+
+await t.test(
+  'BuildConfigurations - Liquid tags spanning property array elements',
+  async (t): Promise<void> => {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          buildConfigurations: {
+            'c-{{ matrix.n }}': {
+              matrix: { n: ['a'] },
+              template: {
+                properties: {
+                  list: [
+                    "{% if matrix.n == 'a' %}",
+                    '{{ matrix.n }}',
+                    '{% endif %}',
+                  ],
+                },
+              },
+            },
+          },
+        },
+      },
+    })
+    await model.buildConfigurations.initialise()
+
+    const configuration = model.buildConfigurations.get('c-a')
+    await configuration.initialise()
+
+    t.same(configuration.properties.list, ['', 'a', ''], 'lines')
+  }
+)

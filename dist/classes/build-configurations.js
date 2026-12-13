@@ -327,18 +327,27 @@ export class BuildConfiguration {
     async _substituteTemplate() {
         let localJsonBuildConfiguration;
         if (hasLiquidSyntax(JSON.stringify(this.jsonBuildConfiguration))) {
+            const substitutionsVariables = {
+                ...this._substitutionsVariables,
+                matrix: this.matrixParameters ?? {},
+                configuration: {
+                    ...this.jsonBuildConfiguration,
+                    name: this.name,
+                },
+            };
+            const { actions, ...content } = this.jsonBuildConfiguration;
             try {
                 localJsonBuildConfiguration = (await this._substituteStrings({
-                    value: this.jsonBuildConfiguration,
-                    substitutionsVariables: {
-                        ...this._substitutionsVariables,
-                        matrix: this.matrixParameters ?? {},
-                        configuration: {
-                            ...this.jsonBuildConfiguration,
-                            name: this.name,
-                        },
-                    },
+                    value: content,
+                    substitutionsVariables,
                 }));
+                if (actions !== undefined) {
+                    localJsonBuildConfiguration.actions =
+                        await this._substituteActionNames({
+                            actions,
+                            substitutionsVariables,
+                        });
+                }
             }
             catch (error) {
                 const message = getErrorMessage(error) + ` in buildConfiguration "${this.name}"`;
@@ -424,6 +433,24 @@ export class BuildConfiguration {
             return Object.fromEntries(entries);
         }
         return value;
+    }
+    async _substituteActionNames({ actions, substitutionsVariables, }) {
+        const entries = [];
+        for (const [name, content] of Object.entries(actions)) {
+            const isActionTemplate = isJsonObject(content) && 'template' in content;
+            entries.push([
+                isActionTemplate || !hasLiquidSyntax(name)
+                    ? name
+                    : await performSubstitutions({
+                        log: this._log,
+                        engine: this.parentBuildConfigurations.engine,
+                        input: name,
+                        substitutionsVariables,
+                    }),
+                content,
+            ]);
+        }
+        return Object.fromEntries(entries);
     }
     _parseInheritsField(localJsonBuildConfiguration) {
         let jsonInherits = [];

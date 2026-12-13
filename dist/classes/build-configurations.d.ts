@@ -1,7 +1,7 @@
 import { Logger } from '@xpack/logger';
 import { LiquidEngine } from './liquid-engine.js';
 import { LiquidSubstitutionsVariables, LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
-import { JsonBuildConfigurations, JsonBuildConfigurationTemplate, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonDependencies } from '../types/json.js';
+import { JsonBuildConfigurations, JsonBuildConfigurationTemplate, JsonBuildConfiguration, JsonBuildConfigurationContent, JsonDependencies, JsonActions } from '../types/json.js';
 import { Actions, Action } from './actions.js';
 /**
  * Configuration parameters for constructing a build configurations collection.
@@ -1182,6 +1182,25 @@ export declare class BuildConfiguration {
         value: unknown;
         substitutionsVariables: LiquidSubstitutionsVariables;
     }): Promise<unknown>;
+    /**
+     * Performs substitutions on the names of the actions of a template.
+     *
+     * @remarks
+     * The commands are not substituted; this is done later, by each
+     * {@link Action}. The names of the action templates are not substituted
+     * either, since they refer to their own matrix.
+     *
+     * @param actions - The JSON actions of the template.
+     * @param substitutionsVariables - The variables available to Liquid.
+     * @returns A promise that resolves to the actions with substituted names.
+     *
+     * @throws {@link TemplateError}
+     * If a substitution fails.
+     */
+    protected _substituteActionNames({ actions, substitutionsVariables, }: {
+        actions: JsonActions;
+        substitutionsVariables: LiquidSubstitutionsVariables;
+    }): Promise<JsonActions>;
     /**
      * Parses the inherits field from JSON configuration.
      *

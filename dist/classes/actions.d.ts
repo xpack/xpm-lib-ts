@@ -627,7 +627,7 @@ export declare class Action {
      * Example: A template with `{{ matrix.arch }}` becomes `x64` when this
      * action's matrix parameters include `{ arch: 'x64' }`.
      */
-    protected readonly _matrixParameters?: LiquidSubstitutionsStrings;
+    protected readonly _matrixParameters: LiquidSubstitutionsStrings;
     /**
      * The array of command strings after variable substitution.
      *
@@ -691,6 +691,12 @@ export declare class Action {
      * template-generated actions.
      */
     constructor({ actionName, jsonAction, parentActions, matrixParameters, }: ActionConstructorParameters);
+    /**
+     * The values of the matrix parameters used to substitute the commands.
+     *
+     * @returns The matrix parameters, possibly an empty object.
+     */
+    get matrixParameters(): LiquidSubstitutionsStrings;
     /**
      * Completes the async initialisation of the action.
      *

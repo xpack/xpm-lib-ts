@@ -39,6 +39,7 @@ export class Actions {
                     actionName: inheritedActionName,
                     jsonAction: inheritedAction.jsonAction,
                     parentActions: this,
+                    matrixParameters: inheritedAction.matrixParameters,
                 });
                 this._actionsMap.set(inheritedActionName, action);
             }
@@ -196,9 +197,13 @@ export class Action {
         this.name = actionName;
         this.jsonAction = jsonAction;
         this.parentActions = parentActions;
-        if (matrixParameters !== undefined) {
-            this._matrixParameters = matrixParameters;
-        }
+        this._matrixParameters = {
+            ...parentActions.substitutionsVariables.matrix,
+            ...matrixParameters,
+        };
+    }
+    get matrixParameters() {
+        return this._matrixParameters;
     }
     async initialise() {
         const log = this.parentActions.log;
@@ -219,7 +224,7 @@ export class Action {
                     engine: this.parentActions.engine,
                     substitutionsVariables: {
                         ...this.parentActions.substitutionsVariables,
-                        matrix: this._matrixParameters ?? {},
+                        matrix: this._matrixParameters,
                     },
                     log,
                 });

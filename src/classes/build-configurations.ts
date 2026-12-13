@@ -34,6 +34,7 @@ import {
   JsonBuildConfiguration,
   JsonBuildConfigurationContent,
   JsonDependencies,
+  JsonActions,
   JsonBuildConfigurationInherits,
 } from '../types/json.js'
 import { Actions, Action } from './actions.js'
@@ -1725,25 +1726,37 @@ export class BuildConfiguration {
     let localJsonBuildConfiguration: JsonBuildConfigurationContent
 
     if (hasLiquidSyntax(JSON.stringify(this.jsonBuildConfiguration))) {
+      const substitutionsVariables: LiquidSubstitutionsVariables = {
+        ...this._substitutionsVariables,
+        // Safety net: This fallback ensures matrix is always an object.
+        // matrixParameters should be defined when processing templates with
+        // matrix expansion, but this handles edge cases where initialisation
+        // order or template logic might reference matrix before it's set.
+        /* c8 ignore start - safety net, they are always defined */
+        matrix: this.matrixParameters ?? {},
+        /* c8 ignore stop */
+        configuration: {
+          ...this.jsonBuildConfiguration,
+          name: this.name,
+        },
+      }
+
+      // The commands of the actions are substituted later, when all the
+      // properties of the configuration are known.
+      const { actions, ...content } = this.jsonBuildConfiguration
       try {
         localJsonBuildConfiguration = (await this._substituteStrings({
-          value: this.jsonBuildConfiguration,
-          substitutionsVariables: {
-            ...this._substitutionsVariables,
-            // Safety net: This fallback ensures matrix is always an object.
-            // matrixParameters should be defined when processing templates with
-            // matrix expansion, but this handles edge cases where
-            // initialisation
-            // order or template logic might reference matrix before it's set.
-            /* c8 ignore start - safety net, they are always defined */
-            matrix: this.matrixParameters ?? {},
-            /* c8 ignore stop */
-            configuration: {
-              ...this.jsonBuildConfiguration,
-              name: this.name,
-            },
-          },
+          value: content,
+          substitutionsVariables,
         })) as JsonBuildConfigurationContent
+
+        if (actions !== undefined) {
+          localJsonBuildConfiguration.actions =
+            await this._substituteActionNames({
+              actions,
+              substitutionsVariables,
+            })
+        }
       } catch (error) {
         const message =
           getErrorMessage(error) + ` in buildConfiguration "${this.name}"`
@@ -1907,6 +1920,47 @@ export class BuildConfiguration {
     }
 
     return value
+  }
+
+  /**
+   * Performs substitutions on the names of the actions of a template.
+   *
+   * @remarks
+   * The commands are not substituted; this is done later, by each
+   * {@link Action}. The names of the action templates are not substituted
+   * either, since they refer to their own matrix.
+   *
+   * @param actions - The JSON actions of the template.
+   * @param substitutionsVariables - The variables available to Liquid.
+   * @returns A promise that resolves to the actions with substituted names.
+   *
+   * @throws {@link TemplateError}
+   * If a substitution fails.
+   */
+  protected async _substituteActionNames({
+    actions,
+    substitutionsVariables,
+  }: {
+    actions: JsonActions
+    substitutionsVariables: LiquidSubstitutionsVariables
+  }): Promise<JsonActions> {
+    const entries: [string, JsonActions[string]][] = []
+    for (const [name, content] of Object.entries(actions)) {
+      const isActionTemplate =
+        isJsonObject(content) && 'template' in (content as object)
+      entries.push([
+        isActionTemplate || !hasLiquidSyntax(name)
+          ? name
+          : await performSubstitutions({
+              log: this._log,
+              engine: this.parentBuildConfigurations.engine,
+              input: name,
+              substitutionsVariables,
+            }),
+        content,
+      ])
+    }
+    return Object.fromEntries(entries)
   }
 
   /**
