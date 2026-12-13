@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import semver from 'semver';
 import { ConfigurationError, InputError, PrerequisitesError } from './errors.js';
 import { isString } from '../functions/is-something.js';
-import { hasLiquidSyntax } from '../functions/utils.js';
+import { getErrorMessage, hasLiquidSyntax } from '../functions/utils.js';
 export class Package {
     packageFolderPath;
     jsonPackage;
@@ -38,10 +38,10 @@ export class Package {
         catch (error) {
             if (withThrow) {
                 this.jsonPackage = undefined;
-                if (error instanceof Error) {
-                    this._log.trace(error.message);
-                }
-                throw new InputError(`invalid package.json in folder ‘${this.packageFolderPath}’`);
+                const reason = getErrorMessage(error);
+                this._log.trace(reason);
+                throw new InputError(`invalid package.json in folder ‘${this.packageFolderPath}’: ` +
+                    reason, { cause: error });
             }
             else {
                 return undefined;

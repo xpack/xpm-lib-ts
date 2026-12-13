@@ -25,7 +25,7 @@ import { Logger } from '@xpack/logger'
 
 import { ConfigurationError, InputError, PrerequisitesError } from './errors.js'
 import { isString } from '../functions/is-something.js'
-import { hasLiquidSyntax } from '../functions/utils.js'
+import { getErrorMessage, hasLiquidSyntax } from '../functions/utils.js'
 import {
   JsonBuildConfigurationContent,
   JsonBuildConfigurationTemplate,
@@ -223,7 +223,9 @@ export class Package {
    * invalid and `withThrow` is false.
    *
    * @throws {@link InputError}
-   * If `package.json` is missing or invalid and `withThrow` is true.
+   * If `package.json` is missing or invalid and `withThrow` is true. For an
+   * invalid file, the message includes the reason given by the parser, and
+   * `cause` is the original error.
    */
   async readPackageDotJson({
     withThrow = false,
@@ -256,11 +258,12 @@ export class Package {
     } catch (error) {
       if (withThrow) {
         this.jsonPackage = undefined
-        if (error instanceof Error) {
-          this._log.trace(error.message)
-        }
+        const reason = getErrorMessage(error)
+        this._log.trace(reason)
         throw new InputError(
-          `invalid package.json in folder ‘${this.packageFolderPath}’`
+          `invalid package.json in folder ‘${this.packageFolderPath}’: ` +
+            reason,
+          { cause: error }
         )
       } else {
         return undefined

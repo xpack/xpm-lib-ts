@@ -160,7 +160,9 @@ export declare class Package {
      * invalid and `withThrow` is false.
      *
      * @throws {@link InputError}
-     * If `package.json` is missing or invalid and `withThrow` is true.
+     * If `package.json` is missing or invalid and `withThrow` is true. For an
+     * invalid file, the message includes the reason given by the parser, and
+     * `cause` is the original error.
      */
     readPackageDotJson({ withThrow, }?: {
         withThrow?: boolean;

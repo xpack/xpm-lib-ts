@@ -90,6 +90,17 @@ await t.test('Package - bad package.json', async (t): Promise<void> => {
     },
     'throws InputError for invalid package.json'
   )
+
+  try {
+    await xpmPackage.readPackageDotJson({ withThrow: true })
+  } catch (error) {
+    const { message, cause } = error as xpm.InputError
+    t.type(cause, SyntaxError, 'the cause is the parser error')
+    t.ok(
+      message.endsWith(`: ${(cause as SyntaxError).message}`),
+      'the message gives the reason'
+    )
+  }
 })
 
 await t.test('Package - rewritePackageDotJson', async (t): Promise<void> => {
