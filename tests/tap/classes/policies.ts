@@ -30,7 +30,7 @@ import { log } from '../../helpers/index.js'
 // ----------------------------------------------------------------------------
 
 t.test('Policies - default version', (t): void => {
-  const policies = new xpm.Policies({ log, minVersion: 'x.y.z' })
+  const policies = new xpm.Policies({ log })
   t.equal(policies.minVersion, '0.0.0', 'minVersion set to default')
   t.equal(policies.shareNpmDependencies, false, 'shareNpmDependencies false')
   t.equal(
@@ -186,3 +186,22 @@ t.test('Policies - version 0.23.0', (t): void => {
 })
 
 // ----------------------------------------------------------------------------
+
+// ----------------------------------------------------------------------------
+
+t.test('Policies - invalid and normalised versions', (t): void => {
+  for (const minVersion of ['0.20', 'abc', 'x.y.z']) {
+    t.throws(() => new xpm.Policies({ log, minVersion }), {
+      constructor: xpm.ConfigurationError,
+      message: `minimumXpmRequired "${minVersion}" is not a valid version`,
+    })
+  }
+
+  t.equal(new xpm.Policies({ log }).minVersion, '0.0.0')
+  t.equal(new xpm.Policies({ log, minVersion: '' }).minVersion, '0.0.0')
+
+  const policies = new xpm.Policies({ log, minVersion: 'v0.20.0' })
+  t.equal(policies.minVersion, '0.20.0')
+
+  t.end()
+})

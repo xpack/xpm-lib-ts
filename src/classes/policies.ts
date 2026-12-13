@@ -11,13 +11,13 @@
 
 // ----------------------------------------------------------------------------
 
-import assert from 'node:assert'
-
 // https://nodejs.org/docs/latest/api/
 import { Logger } from '@xpack/logger'
 
 // https://www.npmjs.com/package/semver
 import semver from 'semver'
+
+import { ConfigurationError } from './errors.js'
 
 // ============================================================================
 
@@ -173,9 +173,10 @@ export class Policies {
    * Evaluation process:
    *
    * <ol>
-   * <li>Validate that <code>minVersion</code> is a valid semver string.</li>
-   * <li>If invalid, retain default values (all flags false = modern
-   * behavior).</li>
+   * <li>If <code>minVersion</code> is not defined or empty, retain the
+   *    default values (all flags false = modern behavior).</li>
+   * <li>Otherwise check that it is a valid semver string, and store the
+   *    normalised version.</li>
    * <li>For each policy, use <code>semver.lt()</code> to check if
    *    <code>minVersion</code> is less than
    *    the threshold version.</li>
@@ -187,17 +188,25 @@ export class Policies {
    *
    * This ensures that packages explicitly declaring their minimum version
    * get the behavior that was current at that version, while packages
-   * without a valid minimum version default to the most modern behavior.
+   * without a minimum version default to the most modern behavior.
    *
    * @param minVersion - The minimum <b>xpm</b> version to evaluate.
    * @param log - The logger instance for output and diagnostics.
+   *
+   * @throws {@link ConfigurationError}
+   * If <code>minVersion</code> is not empty and not a valid version.
    */
   constructor({ minVersion, log }: PoliciesConstructorParameters) {
     log.trace(`${Policies.name}({minVersion: ${String(minVersion)}})`)
 
-    if (semver.valid(minVersion) !== null) {
-      assert(minVersion)
-      this.minVersion = minVersion
+    if (minVersion) {
+      const version = semver.valid(minVersion)
+      if (version === null) {
+        throw new ConfigurationError(
+          `minimumXpmRequired "${minVersion}" is not a valid version`
+        )
+      }
+      this.minVersion = version
 
       this.shareNpmDependencies = semver.lt(this.minVersion, '0.14.0')
 

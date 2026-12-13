@@ -1,5 +1,5 @@
-import assert from 'node:assert';
 import semver from 'semver';
+import { ConfigurationError } from './errors.js';
 export class Policies {
     minVersion = '0.0.0';
     shareNpmDependencies = false;
@@ -9,9 +9,12 @@ export class Policies {
     topPropertiesXpmInitTemplate = false;
     constructor({ minVersion, log }) {
         log.trace(`${Policies.name}({minVersion: ${String(minVersion)}})`);
-        if (semver.valid(minVersion) !== null) {
-            assert(minVersion);
-            this.minVersion = minVersion;
+        if (minVersion) {
+            const version = semver.valid(minVersion);
+            if (version === null) {
+                throw new ConfigurationError(`minimumXpmRequired "${minVersion}" is not a valid version`);
+            }
+            this.minVersion = version;
             this.shareNpmDependencies = semver.lt(this.minVersion, '0.14.0');
             this.nonHierarchicalLocalXpacksFolder = semver.lt(this.minVersion, '0.16.0');
             this.onlyStringDependencies = semver.lt(this.minVersion, '0.16.0');
