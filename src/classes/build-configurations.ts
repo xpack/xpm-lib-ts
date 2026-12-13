@@ -1761,10 +1761,7 @@ export class BuildConfiguration {
       buildConfiguration: this,
     })
 
-    log.trace(
-      `${BuildConfiguration.name}.initialise() `,
-      `@{this.buildConfigurationName}`
-    )
+    log.trace(`${BuildConfiguration.name}.initialise() `, this.name)
 
     if (!this.isHidden) {
       log.trace(

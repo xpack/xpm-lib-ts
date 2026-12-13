@@ -20,7 +20,7 @@ import * as path from 'node:path'
 // https://www.npmjs.com/package/tap
 import t from 'tap'
 
-// import { Logger } from '@xpack/logger'
+import { Logger } from '@xpack/logger'
 
 // ----------------------------------------------------------------------------
 
@@ -316,3 +316,29 @@ await t.test(
     )
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test('BuildConfiguration - trace messages', async (t) => {
+  const messages: string[] = []
+  const traceLog = new Logger({ level: 'silent' })
+  traceLog.trace = (...args: unknown[]): void => {
+    messages.push(args.map(String).join(''))
+  }
+
+  const dataModel = new xpm.DataModel({
+    log: traceLog,
+    jsonPackage: {
+      name: 'a',
+      version: '1.0.0',
+      xpack: { buildConfigurations: { debug: {} } },
+    },
+  })
+  await dataModel.buildConfigurations.initialise()
+  await dataModel.buildConfigurations.get('debug').initialise()
+
+  t.ok(
+    messages.includes('BuildConfiguration.initialise() debug'),
+    'the name is shown'
+  )
+})

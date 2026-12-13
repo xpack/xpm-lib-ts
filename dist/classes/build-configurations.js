@@ -357,7 +357,7 @@ export class BuildConfiguration {
             jsonActions: localJsonBuildConfiguration.actions,
             buildConfiguration: this,
         });
-        log.trace(`${BuildConfiguration.name}.initialise() `, `@{this.buildConfigurationName}`);
+        log.trace(`${BuildConfiguration.name}.initialise() `, this.name);
         if (!this.isHidden) {
             log.trace(this.name, 'buildFolderRelativePath =>', this._buildFolderRelativePath);
         }
