@@ -232,75 +232,80 @@ export class InitTemplateBase {
             input: this.process.stdin,
             output: this.process.stdout,
         });
-        for (const [name, definition] of Object.entries(this.propertiesDefinitions)) {
-            if (!this._isMissing(config.properties[name])) {
-                continue;
-            }
-            let prompt = `${definition.label}?`;
-            switch (definition.type) {
-                case 'select': {
-                    prompt += ' (';
-                    const validItems = [];
-                    assert(definition.items, 'definition.items is required');
-                    for (const [ikey, ival] of Object.entries(definition.items)) {
-                        if (isString(ival)) {
-                            validItems.push(ikey);
-                        }
-                        else if (isObject(ival) &&
-                            this.isPlatformSupported(ival.platforms)) {
-                            validItems.push(ikey);
-                        }
-                    }
-                    prompt += validItems.join(', ');
-                    prompt += ', ?)';
-                    break;
+        try {
+            for (const [name, definition] of Object.entries(this.propertiesDefinitions)) {
+                if (!this._isMissing(config.properties[name])) {
+                    continue;
                 }
-                case 'string':
-                    prompt += ' (string, ?)';
-                    break;
-                case 'number':
-                    prompt += ' (number, ?)';
-                    break;
-                case 'boolean':
-                    prompt += ' (true, false, ?)';
-                    break;
-            }
-            if (definition.default !== undefined) {
-                prompt += ` [${String(definition.default)}]`;
-            }
-            prompt += ': ';
-            const MAX_RETRIES = 42;
-            let retryCount = 0;
-            while (true) {
-                if (++retryCount > MAX_RETRIES) {
-                    throw new InputError(`Too many invalid attempts for property '${name}' ` +
-                        `(limit: ${String(MAX_RETRIES)})`);
-                }
-                const answer = (await rl.question(prompt)).trim();
-                try {
-                    const value = this.validatePropertyValue(name, answer);
-                    config.properties[name] = value;
-                    break;
-                }
-                catch (error) {
-                    if (error instanceof Error) {
-                        this.log.trace(error.message);
-                    }
-                    this.process.stdout.write(`${definition.description}\n`);
-                    if (definition.type === 'select') {
+                let prompt = `${definition.label}?`;
+                switch (definition.type) {
+                    case 'select': {
+                        prompt += ' (';
+                        const validItems = [];
                         assert(definition.items, 'definition.items is required');
                         for (const [ikey, ival] of Object.entries(definition.items)) {
                             if (isString(ival)) {
-                                this.process.stdout.write(`- ${ikey}: ${ival}\n`);
+                                validItems.push(ikey);
                             }
                             else if (isObject(ival) &&
                                 this.isPlatformSupported(ival.platforms)) {
-                                this.process.stdout.write(`- ${ikey}: ${ival.message}\n`);
+                                validItems.push(ikey);
+                            }
+                        }
+                        prompt += validItems.join(', ');
+                        prompt += ', ?)';
+                        break;
+                    }
+                    case 'string':
+                        prompt += ' (string, ?)';
+                        break;
+                    case 'number':
+                        prompt += ' (number, ?)';
+                        break;
+                    case 'boolean':
+                        prompt += ' (true, false, ?)';
+                        break;
+                }
+                if (definition.default !== undefined) {
+                    prompt += ` [${String(definition.default)}]`;
+                }
+                prompt += ': ';
+                const MAX_RETRIES = 42;
+                let retryCount = 0;
+                while (true) {
+                    if (++retryCount > MAX_RETRIES) {
+                        throw new InputError(`Too many invalid attempts for property '${name}' ` +
+                            `(limit: ${String(MAX_RETRIES)})`);
+                    }
+                    const answer = (await rl.question(prompt)).trim();
+                    try {
+                        const value = this.validatePropertyValue(name, answer);
+                        config.properties[name] = value;
+                        break;
+                    }
+                    catch (error) {
+                        if (error instanceof Error) {
+                            this.log.trace(error.message);
+                        }
+                        this.process.stdout.write(`${definition.description}\n`);
+                        if (definition.type === 'select') {
+                            assert(definition.items, 'definition.items is required');
+                            for (const [ikey, ival] of Object.entries(definition.items)) {
+                                if (isString(ival)) {
+                                    this.process.stdout.write(`- ${ikey}: ${ival}\n`);
+                                }
+                                else if (isObject(ival) &&
+                                    this.isPlatformSupported(ival.platforms)) {
+                                    this.process.stdout.write(`- ${ikey}: ${ival.message}\n`);
+                                }
                             }
                         }
                     }
                 }
             }
+        }
+        finally {
+            rl.close();
         }
     }
     _isMissing(value) {

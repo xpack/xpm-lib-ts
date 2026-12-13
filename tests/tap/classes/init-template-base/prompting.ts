@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------------------
 
-import { Readable, Writable } from 'node:stream'
+import { PassThrough, Readable, Writable } from 'node:stream'
 
 // ----------------------------------------------------------------------------
 
@@ -643,5 +643,44 @@ await t.test(
 
     t.match(properties, { flag: false, count: 0, name: 'abc' }, 'values')
     t.notMatch(stdout.output.join(''), /Flag\?|Count\?/, 'not asked')
+  }
+)
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'InitTemplateBase - stdin is released after the prompts',
+  async (t): Promise<void> => {
+    // As a terminal, the stream does not end after the answer.
+    const stdin = Object.assign(new PassThrough(), { isTTY: true })
+    const stdout = new MockStdout()
+
+    const template = new XpmInitTemplate({
+      context: {
+        log: new Logger({ level: 'silent' }),
+        config: {
+          projectName: 'test-project',
+          properties: {},
+          cwd: process.cwd(),
+        },
+        rootPath: '/my/root',
+      },
+      templatesFolderPath: '/my/templates',
+      propertiesDefinitions: {
+        stringProp: {
+          label: 'String Property',
+          description: 'A string property for testing',
+          type: 'string',
+          isMandatory: true,
+        },
+      },
+      process: { env: {}, stdin, stdout } as unknown as NodeJS.Process,
+      policies,
+    })
+
+    setImmediate(() => stdin.write('answer\n'))
+    await template.run()
+
+    t.ok(stdin.isPaused(), 'stdin is paused')
   }
 )

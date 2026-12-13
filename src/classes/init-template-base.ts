@@ -854,96 +854,102 @@ export abstract class InitTemplateBase {
       output: this.process.stdout,
     })
 
-    for (const [name, definition] of Object.entries(
-      this.propertiesDefinitions
-    )) {
-      if (!this._isMissing(config.properties[name])) {
-        continue
-      }
-      let prompt = `${definition.label}?`
-      switch (definition.type) {
-        case 'select': {
-          prompt += ' ('
-          const validItems = []
-          assert(definition.items, 'definition.items is required')
-          for (const [ikey, ival] of Object.entries(definition.items)) {
-            if (isString(ival)) {
-              validItems.push(ikey)
-            } else if (
-              isObject(ival) &&
-              this.isPlatformSupported(
-                (ival as InitTemplateItemValue).platforms
-              )
-            ) {
-              validItems.push(ikey)
-            }
-          }
-          prompt += validItems.join(', ')
-          prompt += ', ?)'
-          break
+    // Close the interface, otherwise stdin is still read after the last
+    // answer, and the process does not terminate by itself.
+    try {
+      for (const [name, definition] of Object.entries(
+        this.propertiesDefinitions
+      )) {
+        if (!this._isMissing(config.properties[name])) {
+          continue
         }
-        case 'string':
-          prompt += ' (string, ?)'
-          break
-        case 'number':
-          prompt += ' (number, ?)'
-          break
-        case 'boolean':
-          prompt += ' (true, false, ?)'
-          break
-        // No default, the definition was already validated.
-      }
-
-      if (definition.default !== undefined) {
-        prompt += ` [${String(definition.default)}]`
-      }
-      prompt += ': '
-
-      const MAX_RETRIES = 42
-      let retryCount = 0
-
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      while (true) {
-        /* c8 ignore start - Defensive check. */
-        if (++retryCount > MAX_RETRIES) {
-          throw new InputError(
-            `Too many invalid attempts for property '${name}' ` +
-              `(limit: ${String(MAX_RETRIES)})`
-          )
-        }
-        /* c8 ignore stop */
-
-        const answer = (await rl.question(prompt)).trim()
-        // console.log('{' + answer + '}')
-        try {
-          const value = this.validatePropertyValue(name, answer)
-          // console.log('[' + value + ']')
-          config.properties[name] = value
-          break
-        } catch (error) {
-          if (error instanceof Error) {
-            this.log.trace(error.message)
-          }
-          this.process.stdout.write(`${definition.description}\n`)
-          if (definition.type === 'select') {
+        let prompt = `${definition.label}?`
+        switch (definition.type) {
+          case 'select': {
+            prompt += ' ('
+            const validItems = []
             assert(definition.items, 'definition.items is required')
             for (const [ikey, ival] of Object.entries(definition.items)) {
               if (isString(ival)) {
-                this.process.stdout.write(`- ${ikey}: ${ival as string}\n`)
+                validItems.push(ikey)
               } else if (
                 isObject(ival) &&
                 this.isPlatformSupported(
                   (ival as InitTemplateItemValue).platforms
                 )
               ) {
-                this.process.stdout.write(
-                  `- ${ikey}: ${(ival as InitTemplateItemValue).message}\n`
-                )
+                validItems.push(ikey)
+              }
+            }
+            prompt += validItems.join(', ')
+            prompt += ', ?)'
+            break
+          }
+          case 'string':
+            prompt += ' (string, ?)'
+            break
+          case 'number':
+            prompt += ' (number, ?)'
+            break
+          case 'boolean':
+            prompt += ' (true, false, ?)'
+            break
+          // No default, the definition was already validated.
+        }
+
+        if (definition.default !== undefined) {
+          prompt += ` [${String(definition.default)}]`
+        }
+        prompt += ': '
+
+        const MAX_RETRIES = 42
+        let retryCount = 0
+
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+        while (true) {
+          /* c8 ignore start - Defensive check. */
+          if (++retryCount > MAX_RETRIES) {
+            throw new InputError(
+              `Too many invalid attempts for property '${name}' ` +
+                `(limit: ${String(MAX_RETRIES)})`
+            )
+          }
+          /* c8 ignore stop */
+
+          const answer = (await rl.question(prompt)).trim()
+          // console.log('{' + answer + '}')
+          try {
+            const value = this.validatePropertyValue(name, answer)
+            // console.log('[' + value + ']')
+            config.properties[name] = value
+            break
+          } catch (error) {
+            if (error instanceof Error) {
+              this.log.trace(error.message)
+            }
+            this.process.stdout.write(`${definition.description}\n`)
+            if (definition.type === 'select') {
+              assert(definition.items, 'definition.items is required')
+              for (const [ikey, ival] of Object.entries(definition.items)) {
+                if (isString(ival)) {
+                  this.process.stdout.write(`- ${ikey}: ${ival as string}\n`)
+                } else if (
+                  isObject(ival) &&
+                  this.isPlatformSupported(
+                    (ival as InitTemplateItemValue).platforms
+                  )
+                ) {
+                  this.process.stdout.write(
+                    `- ${ikey}: ${(ival as InitTemplateItemValue).message}\n`
+                  )
+                }
               }
             }
           }
         }
       }
+    } finally {
+      rl.close()
     }
   }
 
