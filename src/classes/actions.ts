@@ -361,7 +361,7 @@ export class Actions {
    * `Array.from(map.keys())` on every access whilst still
    * providing a clean getter interface.
    */
-  protected _names: string[] = []
+  protected _names: readonly string[] = []
 
   /**
    * The initialisation in progress, if any.
@@ -525,7 +525,7 @@ export class Actions {
       }
     }
     const names = Array.from(this._actionsMap.keys())
-    this._names = names
+    this._names = Object.freeze(names)
 
     this.log.trace(`${Actions.name}.initialise() =>`, names)
 
@@ -585,7 +585,7 @@ export class Actions {
    *
    * @returns An array of action names.
    */
-  get names(): string[] {
+  get names(): readonly string[] {
     assert(
       this._isInitialised,
       'Actions collection must be initialised before accessing names'
@@ -1082,7 +1082,7 @@ export class Action {
    * Attempting to access via the `commands` getter before initialisation
    * will trigger an assertion error, enforcing correct usage order.
    */
-  protected _commands?: string[]
+  protected _commands?: readonly string[]
 
   /**
    * Flag indicating whether the action has been initialised.
@@ -1163,7 +1163,7 @@ export class Action {
     this.name = actionName
     this.jsonAction = jsonAction
     this.parentActions = parentActions
-    this.origin = origin
+    this.origin = Object.freeze([...origin])
     this.originalName = origin.at(-1) ?? actionName
 
     // The matrix of the configuration that defines the action, completed
@@ -1262,7 +1262,9 @@ export class Action {
       ''
     )
     // Splitting an empty string would give one empty command.
-    this._commands = commandsText === '' ? [] : commandsText.split(os.EOL)
+    this._commands = Object.freeze(
+      commandsText === '' ? [] : commandsText.split(os.EOL)
+    )
 
     log.trace(`${Action.name}.initialise() =>`, this.name)
     log.trace(this.name, 'commands =>', this._commands)
@@ -1318,7 +1320,7 @@ export class Action {
    *
    * @returns The array of command strings after variable substitution.
    */
-  get commands(): string[] {
+  get commands(): readonly string[] {
     assert(
       this._isInitialised,
       'Action must be initialised before accessing commands'

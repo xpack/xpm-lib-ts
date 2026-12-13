@@ -296,7 +296,7 @@ export declare class Actions {
      * `Array.from(map.keys())` on every access whilst still
      * providing a clean getter interface.
      */
-    protected _names: string[];
+    protected _names: readonly string[];
     /**
      * The initialisation in progress, if any.
      */
@@ -374,7 +374,7 @@ export declare class Actions {
      *
      * @returns An array of action names.
      */
-    get names(): string[];
+    get names(): readonly string[];
     /**
      * Checks whether an action with the specified name exists.
      *
@@ -692,7 +692,7 @@ export declare class Action {
      * Attempting to access via the `commands` getter before initialisation
      * will trigger an assertion error, enforcing correct usage order.
      */
-    protected _commands?: string[];
+    protected _commands?: readonly string[];
     /**
      * Flag indicating whether the action has been initialised.
      *
@@ -812,6 +812,6 @@ export declare class Action {
      *
      * @returns The array of command strings after variable substitution.
      */
-    get commands(): string[];
+    get commands(): readonly string[];
 }
 //# sourceMappingURL=actions.d.ts.map

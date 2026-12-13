@@ -72,7 +72,7 @@ export class BuildConfigurations {
             }
         }
         const names = Array.from(this._buildConfigurationsMap.keys());
-        this._names = names;
+        this._names = Object.freeze(names);
         log.trace(`${BuildConfigurations.name}.initialise() =>`, names);
         this._isInitialised = true;
         return true;
@@ -209,7 +209,10 @@ export class BuildConfiguration {
     name;
     templateName;
     parentBuildConfigurations;
-    inheritsNames = [];
+    _inheritsNames = Object.freeze([]);
+    get inheritsNames() {
+        return this._inheritsNames;
+    }
     isHidden;
     properties = {};
     dependencies = {};
@@ -248,7 +251,11 @@ export class BuildConfiguration {
         this.isHidden = this.jsonBuildConfiguration.hidden ?? false;
         this.isTemplate = this.templateName !== undefined;
         this.originalName = this.templateName ?? this.name;
-        this.origin = ['xpack', 'buildConfigurations', this.originalName];
+        this.origin = Object.freeze([
+            'xpack',
+            'buildConfigurations',
+            this.originalName,
+        ]);
     }
     async initialise() {
         const collection = this.parentBuildConfigurations;
@@ -536,7 +543,7 @@ export class BuildConfiguration {
     async _processInherits(localJsonBuildConfiguration) {
         const log = this._log;
         const inheritsNames = this._parseInheritsField(localJsonBuildConfiguration);
-        this.inheritsNames = inheritsNames;
+        this._inheritsNames = Object.freeze(inheritsNames);
         log.trace(this.name, 'inherits from', this.inheritsNames);
         const inheritedActionsMap = new Map();
         for (const inheritedBuildConfigurationName of new Set(inheritsNames)) {

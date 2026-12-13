@@ -257,7 +257,7 @@ export declare class BuildConfigurations {
      * `Array.from(map.keys())` on every access whilst still
      * providing a clean getter interface.
      */
-    protected _names: string[];
+    protected _names: readonly string[];
     /**
      * The initialisation in progress, if any.
      */
@@ -362,7 +362,7 @@ export declare class BuildConfigurations {
      *
      * @returns An array of build configuration names.
      */
-    get names(): string[];
+    get names(): readonly string[];
     /**
      * Retrieves the JSON configuration name for a build configuration.
      *
@@ -668,6 +668,10 @@ export declare class BuildConfiguration {
      */
     readonly parentBuildConfigurations: BuildConfigurations;
     /**
+     * The names of the inherited configurations.
+     */
+    protected _inheritsNames: readonly string[];
+    /**
      * The list of inherited configuration names.
      *
      * @remarks
@@ -691,7 +695,7 @@ export declare class BuildConfiguration {
      *    ones, and local properties override all inherited ones.</li>
      * </ol>
      */
-    inheritsNames: string[];
+    get inheritsNames(): readonly string[];
     /**
      * Indicates whether the configuration is hidden.
      *

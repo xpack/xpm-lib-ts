@@ -288,7 +288,7 @@ await t.test('Action - errors', async (t): Promise<void> => {
 await t.test(
   'Actions - content of the wrong type',
   async (t): Promise<void> => {
-    const commands = async (value: unknown): Promise<string[]> => {
+    const commands = async (value: unknown): Promise<readonly string[]> => {
       const model = new xpm.DataModel({
         log,
         jsonPackage: {

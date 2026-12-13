@@ -259,3 +259,41 @@ await t.test('Actions - empty actions', async (t): Promise<void> => {
     )
   }
 })
+
+await t.test('read only arrays', async (t): Promise<void> => {
+  const { actions, buildConfigurations } = new xpm.DataModel({
+    log,
+    jsonPackage: {
+      name: 'n',
+      version: '1.0.0',
+      xpack: {
+        actions: { a: 'x' },
+        buildConfigurations: { base: {}, c: { inherits: ['base'] } },
+      },
+    },
+  })
+  await actions.initialise()
+  await buildConfigurations.initialise()
+  const action = actions.get('a')
+  await action.initialise()
+  const configuration = buildConfigurations.get('c')
+  await configuration.initialise()
+
+  const arrays = {
+    'actions.names': actions.names,
+    'buildConfigurations.names': buildConfigurations.names,
+    'action.commands': action.commands,
+    'action.origin': action.origin,
+    'configuration.origin': configuration.origin,
+    'configuration.inheritsNames': configuration.inheritsNames,
+  }
+  for (const [name, array] of Object.entries(arrays)) {
+    t.throws(
+      () => {
+        ;(array as string[]).push('zzz')
+      },
+      { constructor: TypeError, message: /not extensible/ },
+      `${name} cannot be changed`
+    )
+  }
+})

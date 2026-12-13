@@ -330,7 +330,7 @@ export class BuildConfigurations {
    * `Array.from(map.keys())` on every access whilst still
    * providing a clean getter interface.
    */
-  protected _names: string[] = []
+  protected _names: readonly string[] = []
 
   /**
    * The initialisation in progress, if any.
@@ -480,7 +480,7 @@ export class BuildConfigurations {
     }
 
     const names = Array.from(this._buildConfigurationsMap.keys())
-    this._names = names
+    this._names = Object.freeze(names)
 
     log.trace(`${BuildConfigurations.name}.initialise() =>`, names)
 
@@ -542,7 +542,7 @@ export class BuildConfigurations {
    *
    * @returns An array of build configuration names.
    */
-  get names(): string[] {
+  get names(): readonly string[] {
     assert(
       this._isInitialised,
       'BuildConfigurations collection must be initialised before ' +
@@ -1087,6 +1087,11 @@ export class BuildConfiguration {
   readonly parentBuildConfigurations: BuildConfigurations
 
   /**
+   * The names of the inherited configurations.
+   */
+  protected _inheritsNames: readonly string[] = Object.freeze([])
+
+  /**
    * The list of inherited configuration names.
    *
    * @remarks
@@ -1110,7 +1115,9 @@ export class BuildConfiguration {
    *    ones, and local properties override all inherited ones.</li>
    * </ol>
    */
-  inheritsNames: string[] = []
+  get inheritsNames(): readonly string[] {
+    return this._inheritsNames
+  }
 
   /**
    * Indicates whether the configuration is hidden.
@@ -1538,7 +1545,11 @@ export class BuildConfiguration {
     this.isTemplate = this.templateName !== undefined
 
     this.originalName = this.templateName ?? this.name
-    this.origin = ['xpack', 'buildConfigurations', this.originalName]
+    this.origin = Object.freeze([
+      'xpack',
+      'buildConfigurations',
+      this.originalName,
+    ])
 
     // The rest of the initialisation is done in the async initialiser.
   }
@@ -2254,7 +2265,7 @@ export class BuildConfiguration {
     const log = this._log
 
     const inheritsNames = this._parseInheritsField(localJsonBuildConfiguration)
-    this.inheritsNames = inheritsNames
+    this._inheritsNames = Object.freeze(inheritsNames)
 
     log.trace(this.name, 'inherits from', this.inheritsNames)
 

@@ -690,7 +690,7 @@ await t.test(
     const commands = async (
       configurationName: string,
       actionName: string
-    ): Promise<string[]> => {
+    ): Promise<readonly string[]> => {
       const configuration = model.buildConfigurations.get(configurationName)
       await configuration.initialise()
       await configuration.actions.initialise()

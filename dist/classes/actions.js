@@ -104,7 +104,7 @@ export class Actions {
             }
         }
         const names = Array.from(this._actionsMap.keys());
-        this._names = names;
+        this._names = Object.freeze(names);
         this.log.trace(`${Actions.name}.initialise() =>`, names);
         this._isInitialised = true;
         return true;
@@ -249,7 +249,7 @@ export class Action {
         this.name = actionName;
         this.jsonAction = jsonAction;
         this.parentActions = parentActions;
-        this.origin = origin;
+        this.origin = Object.freeze([...origin]);
         this.originalName = origin.at(-1) ?? actionName;
         this._matrixParameters = {
             ...parentActions.substitutionsVariables.matrix,
@@ -294,7 +294,7 @@ export class Action {
             substitutedCommands = inputCommands;
         }
         const commandsText = substitutedCommands.replace(new RegExp(os.EOL + '$'), '');
-        this._commands = commandsText === '' ? [] : commandsText.split(os.EOL);
+        this._commands = Object.freeze(commandsText === '' ? [] : commandsText.split(os.EOL));
         log.trace(`${Action.name}.initialise() =>`, this.name);
         log.trace(this.name, 'commands =>', this._commands);
         this._isInitialised = true;
