@@ -27,6 +27,61 @@ import { TemplateError } from './errors.js'
 
 // https://liquidjs.com/
 
+// The names of the values being rendered, for each render context. It is
+// shared by the two drops, since a cycle may pass through both.
+const namesBeingRendered = new WeakMap<liquidjs.Context, Set<string>>()
+
+/**
+ * Renders the template found in a property or matrix value.
+ *
+ * @remarks
+ * A value which refers to itself, directly or through other values, would
+ * be rendered recursively until the process runs out of memory, so the
+ * names being rendered are remembered, and a repeated one is an error.
+ *
+ * @param engine - The Liquid engine used to render the value.
+ * @param context - The render context of the outer template.
+ * @param name - The full name of the value, like <code>properties.a</code>.
+ * @param template - The value.
+ * @returns A promise that resolves to the rendered value.
+ *
+ * @throws {@link TemplateError}
+ * If the value refers to itself.
+ */
+async function renderNested({
+  engine,
+  context,
+  name,
+  template,
+}: {
+  engine: liquidjs.Liquid
+  context: liquidjs.Context
+  name: string
+  template: string
+}): Promise<string> {
+  let names = namesBeingRendered.get(context)
+  if (names === undefined) {
+    names = new Set()
+    namesBeingRendered.set(context, names)
+  }
+
+  if (names.has(name)) {
+    const chain = [...names, name]
+    throw new TemplateError(
+      `circular reference: ${chain.slice(chain.indexOf(name)).join(' -> ')}`
+    )
+  }
+
+  names.add(name)
+  try {
+    return (await engine.parseAndRender(template, context)) as string
+  } finally {
+    names.delete(name)
+  }
+}
+
+// ============================================================================
+
 /**
  * Configuration parameters for constructing a properties drop instance.
  *
@@ -190,10 +245,12 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
     // If the property value is an array, merge them into a single string.
     const valueString = Array.isArray(value) ? value.join('') : value
     if (valueString.includes('{{') || valueString.includes('{%')) {
-      result = (await this._engine.parseAndRender(
-        valueString,
-        context
-      )) as string
+      result = await renderNested({
+        engine: this._engine,
+        context,
+        name: `properties.${key}`,
+        template: valueString,
+      })
     } else {
       result = value
     }
@@ -359,10 +416,12 @@ export class LiquidMatrixDrop extends liquidjs.Drop {
     // If the property value is an array, merge them into a single string.
     const valueString = Array.isArray(value) ? value.join('') : value
     if (valueString.includes('{{') || valueString.includes('{%')) {
-      result = (await this._engine.parseAndRender(
-        valueString,
-        context
-      )) as string
+      result = await renderNested({
+        engine: this._engine,
+        context,
+        name: `matrix.${key}`,
+        template: valueString,
+      })
     } else {
       result = value
     }

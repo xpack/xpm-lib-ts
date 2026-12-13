@@ -368,3 +368,61 @@ await t.test(
     }
   }
 )
+
+await t.test('circular references', async (t): Promise<void> => {
+  const substitutionsVariables = {
+    properties: {
+      self: '{{ properties.self }}',
+      a: '{{ properties.b }}',
+      b: '{{ properties.a }}',
+      entry: 'x {{ properties.a }}',
+      viaArray: ['{% if true %}', '{{ properties.viaArray }}', '{% endif %}'],
+      viaMatrix: '{{ matrix.m }}',
+      one: '1',
+      twice: '{{ properties.one }}{{ properties.one }}',
+      thrice: '{{ properties.twice }}{{ properties.one }}',
+    },
+    matrix: {
+      m: '{{ properties.viaMatrix }}',
+      n: '{{ matrix.n }}',
+    },
+  }
+
+  const rejects = async (input: string, chain: string): Promise<void> => {
+    try {
+      await performSubstitutionsHelper(input, substitutionsVariables)
+      t.fail(`${input} did not fail`)
+    } catch (error) {
+      t.ok(error instanceof xpm.TemplateError, `${input} is a TemplateError`)
+      t.equal(
+        (error as Error).message,
+        `circular reference: ${chain}`,
+        `${input} shows the chain`
+      )
+    }
+  }
+
+  await rejects('{{ properties.self }}', 'properties.self -> properties.self')
+  await rejects(
+    '{{ properties.entry }}',
+    'properties.a -> properties.b -> properties.a'
+  )
+  await rejects(
+    '{{ properties.viaArray }}',
+    'properties.viaArray -> properties.viaArray'
+  )
+  await rejects(
+    '{{ properties.viaMatrix }}',
+    'properties.viaMatrix -> matrix.m -> properties.viaMatrix'
+  )
+  await rejects('{{ matrix.n }}', 'matrix.n -> matrix.n')
+
+  t.equal(
+    await performSubstitutionsHelper(
+      '{{ properties.thrice }} {{ properties.thrice }}',
+      substitutionsVariables
+    ),
+    '111 111',
+    'repeated use is not a cycle'
+  )
+})

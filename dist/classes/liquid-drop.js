@@ -1,6 +1,25 @@
 import * as liquidjs from 'liquidjs';
 import { isJsonObject, isString } from '../functions/is-something.js';
 import { TemplateError } from './errors.js';
+const namesBeingRendered = new WeakMap();
+async function renderNested({ engine, context, name, template, }) {
+    let names = namesBeingRendered.get(context);
+    if (names === undefined) {
+        names = new Set();
+        namesBeingRendered.set(context, names);
+    }
+    if (names.has(name)) {
+        const chain = [...names, name];
+        throw new TemplateError(`circular reference: ${chain.slice(chain.indexOf(name)).join(' -> ')}`);
+    }
+    names.add(name);
+    try {
+        return (await engine.parseAndRender(template, context));
+    }
+    finally {
+        names.delete(name);
+    }
+}
 export class LiquidPropertiesDrop extends liquidjs.Drop {
     _log;
     _properties;
@@ -25,7 +44,12 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
         }
         const valueString = Array.isArray(value) ? value.join('') : value;
         if (valueString.includes('{{') || valueString.includes('{%')) {
-            result = (await this._engine.parseAndRender(valueString, context));
+            result = await renderNested({
+                engine: this._engine,
+                context,
+                name: `properties.${key}`,
+                template: valueString,
+            });
         }
         else {
             result = value;
@@ -58,7 +82,12 @@ export class LiquidMatrixDrop extends liquidjs.Drop {
         }
         const valueString = Array.isArray(value) ? value.join('') : value;
         if (valueString.includes('{{') || valueString.includes('{%')) {
-            result = (await this._engine.parseAndRender(valueString, context));
+            result = await renderNested({
+                engine: this._engine,
+                context,
+                name: `matrix.${key}`,
+                template: valueString,
+            });
         }
         else {
             result = value;
