@@ -213,4 +213,5 @@ naming only that one.
 8. After the commit, mark the item `(fixed)` in the report that lists
    it, as described under "Review Documents" in the `github-commit`
    skill. Leave the report uncommitted; the user commits it separately,
-   when they ask (after one fix, or once after several).
+   when they ask (after one fix, or once after several). Do not commit
+   it, and do not propose to commit it, after each fix.

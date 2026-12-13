@@ -380,7 +380,8 @@ write `Withdrawn (GitHub issue #N): <reason>.` instead, and add
 Do not change the `Date:` line of the document, which records when the
 review was made, and decides which report is the most recent. These
 documents are often untracked or have unrelated changes; do not stage
-or commit them unless the user asks.
+or commit them unless the user asks. In particular, do not commit them,
+or propose to commit them, after each fix; the user decides when.
 
 ## CHANGELOG
 
