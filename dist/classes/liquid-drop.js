@@ -1,5 +1,5 @@
 import * as liquidjs from 'liquidjs';
-import { isJsonObject } from '../functions/is-something.js';
+import { isJsonObject, isString } from '../functions/is-something.js';
 import { TemplateError } from './errors.js';
 export class LiquidPropertiesDrop extends liquidjs.Drop {
     _log;
@@ -20,7 +20,7 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
         const value = this._properties[key];
         log.trace(`${LiquidPropertiesDrop.name}.liquidMethodMissing('${key}') in (`, value, ')');
         let result;
-        if (isJsonObject(value)) {
+        if (!isString(value) && !Array.isArray(value)) {
             return value;
         }
         const valueString = Array.isArray(value) ? value.join('') : value;

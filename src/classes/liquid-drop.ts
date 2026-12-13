@@ -20,7 +20,7 @@ import { Logger } from '@xpack/logger'
 // ----------------------------------------------------------------------------
 
 import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js'
-import { isJsonObject } from '../functions/is-something.js'
+import { isJsonObject, isString } from '../functions/is-something.js'
 import { TemplateError } from './errors.js'
 
 // ============================================================================
@@ -141,8 +141,10 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
    * <ol>
    * <li>Validate the property exists, throw <code>InputError</code> if
    * not.</li>
-   * <li>Retrieve the property value (string, array, or object).</li>
-   * <li>If object, return as-is for Liquid to access nested properties.</li>
+   * <li>Retrieve the property value (any JSON value).</li>
+   * <li>If neither a string nor an array, return as-is: objects, for Liquid
+   *    to access nested properties, and numbers, booleans, and
+   *    <code>null</code>, for Liquid to render and test them.</li>
    * <li>If array, join elements into a single string for processing.</li>
    * <li>If the value contains Liquid syntax, recursively render it with the
    *    current context to resolve nested references.</li>
@@ -181,7 +183,7 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
 
     let result: string | string[]
 
-    if (isJsonObject(value)) {
+    if (!isString(value) && !Array.isArray(value)) {
       return value
     }
 

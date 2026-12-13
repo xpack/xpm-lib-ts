@@ -22,7 +22,7 @@ import t from 'tap'
 // ----------------------------------------------------------------------------
 
 import * as xpm from '../../../src/index.js'
-import { performSubstitutionsHelper } from '../../helpers/index.js'
+import { log, performSubstitutionsHelper } from '../../helpers/index.js'
 
 // ============================================================================
 
@@ -159,17 +159,13 @@ await t.test(
       'throws TemplateError for undefined property with parameter'
     )
 
-    await t.rejects(
-      async () =>
-        await performSubstitutionsHelper(
-          'a{{ properties.other }}b',
-          substitutionsVariables
-        ),
-      {
-        constructor: xpm.TemplateError,
-        message: /Cannot read properties/,
-      },
-      'throws TemplateError when accessing null property'
+    t.equal(
+      await performSubstitutionsHelper(
+        'a{{ properties.other }}b',
+        substitutionsVariables
+      ),
+      'ab',
+      'null property renders as empty'
     )
   }
 )
@@ -322,3 +318,53 @@ await t.test('LiquidMatrixDrop - context missing', async (t): Promise<void> => {
 })
 
 // ----------------------------------------------------------------------------
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'LiquidPropertiesDrop - numbers, booleans, and null',
+  async (t): Promise<void> => {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          properties: { one: 1, zero: 0, yes: true, no: false, none: null },
+        },
+      },
+    })
+
+    const substitute = async (input: string): Promise<string> =>
+      await performSubstitutionsHelper(input, {
+        properties: model.substitutionsVariables.properties,
+      })
+
+    for (const [name, expected] of [
+      ['one', '1'],
+      ['zero', '0'],
+      ['yes', 'true'],
+      ['no', 'false'],
+      ['none', ''],
+    ]) {
+      t.equal(
+        await substitute(`{{ properties.${String(name)} }}`),
+        expected,
+        `renders ${String(name)}`
+      )
+    }
+
+    t.equal(
+      await substitute('{{ properties.one | plus: 2 }}'),
+      '3',
+      'number filter'
+    )
+    for (const name of ['no', 'none']) {
+      t.equal(
+        await substitute(`{% if properties.${name} %}a{% else %}b{% endif %}`),
+        'b',
+        `${name} is false`
+      )
+    }
+  }
+)
