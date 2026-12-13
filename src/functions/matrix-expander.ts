@@ -21,6 +21,7 @@ import { LiquidEngine } from '../classes/liquid-engine.js'
 import { LiquidSubstitutionsVariables } from '../data/substitutions-variables.js'
 import { ConfigurationError } from '../classes/errors.js'
 import { isJsonArray, isString } from './is-something.js'
+import { protectBraces } from './protect-substitutions.js'
 import { performSubstitutions } from './perform-substitutions.js'
 import { hasLiquidSyntax } from './utils.js'
 import { getErrorMessage } from './utils.js'
@@ -67,6 +68,8 @@ export interface ProcessedMatrix {
  *   <li>Collects the parameter name (key).</li>
  *   <li>Joins array values with line breaks for substitution.</li>
  *   <li>If values contain Liquid syntax, performs substitutions.</li>
+ *   <li>Protects the braces of the result, which is data and must not be
+ *     evaluated again; they are restored by the next substitution.</li>
  *   <li>Splits the result back into individual values.</li>
  *   </ul>
  * </li>
@@ -156,9 +159,12 @@ export async function processMatrixForExpansion({
         throw new ConfigurationError(message)
       }
 
-      // Split back into array, removing trailing newline if present
+      // The result is data, which must not be evaluated again when used.
+      // Split it back into an array, removing a trailing newline, if present.
       matrixValues.push(
-        substitutedValue.replace(new RegExp(os.EOL + '$'), '').split(os.EOL)
+        protectBraces(substitutedValue)
+          .replace(new RegExp(os.EOL + '$'), '')
+          .split(os.EOL)
       )
     } else {
       // Type assertion safe here after validation

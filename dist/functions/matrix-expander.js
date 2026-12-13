@@ -1,6 +1,7 @@
 import * as os from 'node:os';
 import { ConfigurationError } from '../classes/errors.js';
 import { isJsonArray, isString } from './is-something.js';
+import { protectBraces } from './protect-substitutions.js';
 import { performSubstitutions } from './perform-substitutions.js';
 import { hasLiquidSyntax } from './utils.js';
 import { getErrorMessage } from './utils.js';
@@ -41,7 +42,9 @@ export async function processMatrixForExpansion({ matrix, templateName, template
                     `matrix substitution`;
                 throw new ConfigurationError(message);
             }
-            matrixValues.push(substitutedValue.replace(new RegExp(os.EOL + '$'), '').split(os.EOL));
+            matrixValues.push(protectBraces(substitutedValue)
+                .replace(new RegExp(os.EOL + '$'), '')
+                .split(os.EOL));
         }
         else {
             matrixValues.push(validatedArray);

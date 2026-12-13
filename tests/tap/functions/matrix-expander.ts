@@ -292,3 +292,46 @@ await t.test(
 )
 
 // ----------------------------------------------------------------------------
+
+// ----------------------------------------------------------------------------
+
+await t.test('matrix values - data is not evaluated again', async (t) => {
+  // Set before the data model, which reads the environment.
+  process.env.XPM_TEST_MATRIX = '{{ os.platform }}'
+  t.teardown(() => {
+    delete process.env.XPM_TEST_MATRIX
+  })
+
+  const dataModel = new xpm.DataModel({
+    log,
+    jsonPackage: {
+      name: 'a',
+      version: '1.0.0',
+      xpack: {
+        properties: { inner: 'value', outer: '{{ properties.inner }}' },
+        actions: {
+          'data-{{ matrix.v }}': {
+            matrix: { v: ['{{ env.XPM_TEST_MATRIX }}'] },
+            template: 'echo {{ matrix.v }}',
+          },
+          'nested-{{ matrix.v }}': {
+            matrix: { v: ['{{ properties.outer }}'] },
+            template: 'echo {{ matrix.v }}',
+          },
+        },
+      },
+    },
+  })
+
+  const actions = dataModel.actions
+  await actions.initialise()
+  t.same(actions.names, ['data-{{ os.platform }}', 'nested-value'])
+
+  const commands: string[][] = []
+  for (const name of actions.names) {
+    const action = actions.get(name)
+    await action.initialise()
+    commands.push([...action.commands])
+  }
+  t.same(commands, [['echo {{ os.platform }}'], ['echo value']])
+})
