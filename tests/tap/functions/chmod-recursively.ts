@@ -110,3 +110,30 @@ await t.test('chmodRecursively - depth limit', async (t): Promise<void> => {
     'throws InputError'
   )
 })
+
+await t.test(
+  'chmodRecursively - depth limit below the top folder',
+  async (t): Promise<void> => {
+    const folderPath = t.testdir({ one: { two: { 'file.txt': 'x' } } })
+
+    for (const readOnly of [true, false]) {
+      await t.rejects(
+        xpm.chmodRecursively({
+          inputPath: folderPath,
+          readOnly,
+          log,
+          maxDepth: 1,
+        }),
+        { constructor: xpm.InputError, message: /\(1 levels\)/ },
+        `the limit applies to the nested folders, readOnly ${String(readOnly)}`
+      )
+    }
+
+    // Leave the folders writable, so that they can be removed.
+    await xpm.chmodRecursively({
+      inputPath: folderPath,
+      readOnly: false,
+      log,
+    })
+  }
+)

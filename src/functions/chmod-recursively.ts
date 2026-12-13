@@ -134,6 +134,7 @@ export async function chmodRecursively({
         readOnly,
         log,
         depth: depth + 1,
+        maxDepth,
       })
     }
   }
@@ -186,6 +187,7 @@ export async function chmodRecursively({
         readOnly,
         log,
         depth: depth + 1,
+        maxDepth,
       })
     }
   }

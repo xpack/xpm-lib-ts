@@ -28,6 +28,7 @@ export async function chmodRecursively({ inputPath, readOnly, log, depth = 0, ma
                 readOnly,
                 log,
                 depth: depth + 1,
+                maxDepth,
             });
         }
     }
@@ -59,6 +60,7 @@ export async function chmodRecursively({ inputPath, readOnly, log, depth = 0, ma
                 readOnly,
                 log,
                 depth: depth + 1,
+                maxDepth,
             });
         }
     }
