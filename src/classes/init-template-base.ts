@@ -805,10 +805,10 @@ export abstract class InitTemplateBase {
       await fs.writeFile(destinationPath, fileContent, 'utf8')
     } catch (error) {
       if (error instanceof LiquidError) {
-        throw new TemplateError(error.message)
+        throw new TemplateError(error.message, { cause: error })
       }
       if (error instanceof Error) {
-        throw new OutputError(error.message)
+        throw new OutputError(error.message, { cause: error })
       }
       throw error
     }

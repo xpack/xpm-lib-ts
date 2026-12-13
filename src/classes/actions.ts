@@ -703,7 +703,7 @@ export class Actions {
       })
     } catch (error) {
       const message = getErrorMessage(error) + ` in action "${actionName}"`
-      throw new ConfigurationError(message)
+      throw new ConfigurationError(message, { cause: error })
     }
   }
 
@@ -792,7 +792,7 @@ export class Actions {
       }
     } catch (error) {
       const message = getErrorMessage(error) + ` in action "${actionName}"`
-      throw new ConfigurationError(message)
+      throw new ConfigurationError(message, { cause: error })
     }
   }
 
@@ -1255,7 +1255,7 @@ export class Action {
         const message =
           getErrorMessage(error) +
           ` in action "${this.name}" commands substitution`
-        throw new ConfigurationError(message)
+        throw new ConfigurationError(message, { cause: error })
       }
     } else {
       substitutedCommands = inputCommands

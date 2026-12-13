@@ -66,10 +66,10 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
             if (error instanceof Error) {
                 log.trace(`Liquid error: ${error.message}`);
                 const cleanMessage = restoreBraces(error.message.replace(/, line:.*/g, ''));
-                throw new TemplateError(cleanMessage);
+                throw new TemplateError(cleanMessage, { cause: error });
             }
             else {
-                throw new TemplateError(String(error));
+                throw new TemplateError(String(error), { cause: error });
             }
         }
         log.trace(`performSubstitutions() step ${String(count)} => (`, substituted, ')');

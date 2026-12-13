@@ -159,7 +159,7 @@ export class Actions {
         }
         catch (error) {
             const message = getErrorMessage(error) + ` in action "${actionName}"`;
-            throw new ConfigurationError(message);
+            throw new ConfigurationError(message, { cause: error });
         }
     }
     _getOrigin(jsonActionName) {
@@ -194,7 +194,7 @@ export class Actions {
         }
         catch (error) {
             const message = getErrorMessage(error) + ` in action "${actionName}"`;
-            throw new ConfigurationError(message);
+            throw new ConfigurationError(message, { cause: error });
         }
     }
     async _expandTemplateActions({ actionName, jsonActionTemplate, }) {
@@ -288,7 +288,7 @@ export class Action {
             catch (error) {
                 const message = getErrorMessage(error) +
                     ` in action "${this.name}" commands substitution`;
-                throw new ConfigurationError(message);
+                throw new ConfigurationError(message, { cause: error });
             }
         }
         else {

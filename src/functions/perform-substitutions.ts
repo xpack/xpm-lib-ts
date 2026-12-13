@@ -250,7 +250,7 @@ export async function performSubstitutions({
         const cleanMessage = restoreBraces(
           error.message.replace(/, line:.*/g, '')
         )
-        throw new TemplateError(cleanMessage)
+        throw new TemplateError(cleanMessage, { cause: error })
         // Safety net: This handles the unlikely case where something other than
         // an Error is thrown. JavaScript/TypeScript allows throwing any value,
         // but Liquid engine and Node.js fs operations consistently throw Error
@@ -258,7 +258,7 @@ export async function performSubstitutions({
         // scenarios.
         /* c8 ignore start - safety net, currently all are Errors */
       } else {
-        throw new TemplateError(String(error))
+        throw new TemplateError(String(error), { cause: error })
       }
       /* c8 ignore stop */
     }

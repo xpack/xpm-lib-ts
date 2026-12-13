@@ -249,7 +249,8 @@ export class Package {
           this._log.trace(error.message)
         }
         throw new InputError(
-          `no package.json in folder ‘${this.packageFolderPath}’`
+          `no package.json in folder ‘${this.packageFolderPath}’`,
+          { cause: error }
         )
       } else {
         return undefined

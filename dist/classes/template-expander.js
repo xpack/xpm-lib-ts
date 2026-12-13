@@ -60,7 +60,7 @@ export class TemplateExpander {
         catch (error) {
             const message = getErrorMessage(error) +
                 ` in ${templateType} "${templateName}" name substitution`;
-            throw new ConfigurationError(message);
+            throw new ConfigurationError(message, { cause: error });
         }
     }
 }

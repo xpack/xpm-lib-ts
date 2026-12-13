@@ -41,7 +41,7 @@ export async function processMatrixForExpansion({ matrix, templateName, template
                 const message = getErrorMessage(error) +
                     ` in ${templateType} "${templateName}" ` +
                     `matrix substitution`;
-                throw new ConfigurationError(message);
+                throw new ConfigurationError(message, { cause: error });
             }
             matrixValues.push(splitLines(removeTrailingLineEnding(protectBraces(substitutedValue))));
         }

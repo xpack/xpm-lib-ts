@@ -157,7 +157,7 @@ export async function processMatrixForExpansion({
           getErrorMessage(error) +
           ` in ${templateType} "${templateName}" ` +
           `matrix substitution`
-        throw new ConfigurationError(message)
+        throw new ConfigurationError(message, { cause: error })
       }
 
       // The result is data, which must not be evaluated again when used.

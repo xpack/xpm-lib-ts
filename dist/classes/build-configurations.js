@@ -171,7 +171,7 @@ export class BuildConfigurations {
         catch (error) {
             const message = getErrorMessage(error) +
                 ` in buildConfiguration "${buildConfigurationName}"`;
-            throw new ConfigurationError(message);
+            throw new ConfigurationError(message, { cause: error });
         }
     }
     async _expandTemplateBuildConfigurations({ buildConfigurationName, jsonBuildConfigurationTemplate, }) {
@@ -353,7 +353,7 @@ export class BuildConfiguration {
             catch (error) {
                 const message = getErrorMessage(error) +
                     ` in buildConfiguration "${this.name}" dependencies`;
-                throw new ConfigurationError(message);
+                throw new ConfigurationError(message, { cause: error });
             }
             this._dependencies = parsedDependencies.dependencies ?? {};
             this._devDependencies = parsedDependencies.devDependencies ?? {};
@@ -413,7 +413,7 @@ export class BuildConfiguration {
             }
             catch (error) {
                 const message = getErrorMessage(error) + ` in buildConfiguration "${this.name}"`;
-                throw new ConfigurationError(message);
+                throw new ConfigurationError(message, { cause: error });
             }
         }
         else {
@@ -441,7 +441,7 @@ export class BuildConfiguration {
             catch (error) {
                 const message = getErrorMessage(error) +
                     ` in buildConfiguration "${this.name}" inherits`;
-                throw new ConfigurationError(message);
+                throw new ConfigurationError(message, { cause: error });
             }
             localJsonBuildConfiguration = {
                 ...this.jsonBuildConfiguration,
@@ -579,7 +579,7 @@ export class BuildConfiguration {
                 }
                 catch (error) {
                     const message = getErrorMessage(error) + ` in buildConfiguration "${this.name}"`;
-                    throw new ConfigurationError(message);
+                    throw new ConfigurationError(message, { cause: error });
                 }
             }
         }

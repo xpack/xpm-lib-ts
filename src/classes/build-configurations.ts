@@ -852,7 +852,7 @@ export class BuildConfigurations {
       const message =
         getErrorMessage(error) +
         ` in buildConfiguration "${buildConfigurationName}"`
-      throw new ConfigurationError(message)
+      throw new ConfigurationError(message, { cause: error })
     }
   }
 
@@ -1765,7 +1765,7 @@ export class BuildConfiguration {
         const message =
           getErrorMessage(error) +
           ` in buildConfiguration "${this.name}" dependencies`
-        throw new ConfigurationError(message)
+        throw new ConfigurationError(message, { cause: error })
       }
 
       // Safety net: These fallbacks to empty objects handle cases where the
@@ -1930,7 +1930,7 @@ export class BuildConfiguration {
       } catch (error) {
         const message =
           getErrorMessage(error) + ` in buildConfiguration "${this.name}"`
-        throw new ConfigurationError(message)
+        throw new ConfigurationError(message, { cause: error })
       }
     } else {
       localJsonBuildConfiguration = this.jsonBuildConfiguration
@@ -2001,7 +2001,7 @@ export class BuildConfiguration {
         const message =
           getErrorMessage(error) +
           ` in buildConfiguration "${this.name}" inherits`
-        throw new ConfigurationError(message)
+        throw new ConfigurationError(message, { cause: error })
       }
 
       localJsonBuildConfiguration = {
@@ -2356,7 +2356,7 @@ export class BuildConfiguration {
         } catch (error) {
           const message =
             getErrorMessage(error) + ` in buildConfiguration "${this.name}"`
-          throw new ConfigurationError(message)
+          throw new ConfigurationError(message, { cause: error })
         }
       }
     }
