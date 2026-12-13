@@ -143,7 +143,8 @@ t.test('InitTemplateBase - constructor assertions', (t): void => {
     )
   }
 
-  try {
+  // The rootPath is not used.
+  t.doesNotThrow(() => {
     new XpmInitTemplate({
       context: {
         log: new Logger({ level: 'info' }),
@@ -156,14 +157,11 @@ t.test('InitTemplateBase - constructor assertions', (t): void => {
         } as xpm.Config,
       } as xpm.Context,
       templatesFolderPath: '/my/templates',
-      propertiesDefinitions: {},
+      propertiesDefinitions,
       process: mockProcess,
       policies,
     })
-    t.fail('should have thrown for missing context.rootPath')
-  } catch (error) {
-    t.type(error, AssertionError, 'threw an error for missing context.rootPath')
-  }
+  })
 
   try {
     new XpmInitTemplate({
@@ -331,3 +329,35 @@ await t.test('InitTemplateBase - default process', async (t): Promise<void> => {
 })
 
 // ----------------------------------------------------------------------------
+
+await t.test(
+  'InitTemplateBase - deprecated names',
+  async (t): Promise<void> => {
+    class XpmInitTemplate extends xpm.InitTemplateBase {
+      async generate(): Promise<void> {}
+    }
+
+    const parameters = {
+      context: mockContext,
+      propertiesDefinitions,
+      policies,
+    }
+
+    const old = new XpmInitTemplate({
+      ...parameters,
+      templatesPath: '/my/old',
+      __dirname: '/my/module',
+    })
+    t.equal(old.templatesFolderPath, '/my/old')
+    t.equal(old.templatesPath, '/my/old')
+    t.equal(old.__dirname, '/my/module')
+
+    const current = new XpmInitTemplate({
+      ...parameters,
+      templatesFolderPath: '/my/new',
+      templatesPath: '/my/old',
+    })
+    t.equal(current.templatesFolderPath, '/my/new', 'takes precedence')
+    t.equal(current.__dirname, '')
+  }
+)

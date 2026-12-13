@@ -12,24 +12,29 @@ export class InitTemplateBase {
     log;
     propertiesDefinitions = {};
     templatesFolderPath;
+    __dirname;
     engine;
     substitutionsVariables;
     isInteractive = false;
     process;
     policies;
-    constructor({ context, templatesFolderPath, propertiesDefinitions, process: _process = process, options, policies, }) {
+    get templatesPath() {
+        return this.templatesFolderPath;
+    }
+    constructor({ context, templatesFolderPath, templatesPath, __dirname, propertiesDefinitions, process: _process = process, options, policies, }) {
         assert(context, 'context is required');
         assert(context.log, 'context.log is required');
         assert(context.config, 'context.config is required');
         assert(context.config.projectName, 'context.config.projectName is required');
         assert(context.config.properties, 'context.config.properties is required');
-        assert(context.rootPath, 'context.rootPath is required');
-        assert(templatesFolderPath, 'templatesPath is required');
+        const folderPath = templatesFolderPath ?? templatesPath;
+        assert(folderPath, 'templatesFolderPath is required');
         assert(propertiesDefinitions, 'propertiesDefinitions is required');
         this.context = context;
         this.log = context.log;
         this.propertiesDefinitions = propertiesDefinitions;
-        this.templatesFolderPath = templatesFolderPath;
+        this.templatesFolderPath = folderPath;
+        this.__dirname = __dirname ?? '';
         this.process = _process;
         this.policies = policies;
         this._validatePropertiesDefinitions();

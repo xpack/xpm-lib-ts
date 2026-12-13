@@ -24,8 +24,24 @@ export interface InitTemplateConstructorParameters {
     context: Context;
     /**
      * The absolute path to the templates folder.
+     *
+     * @remarks
+     * Mandatory, unless the deprecated <code>templatesPath</code> is used.
      */
-    templatesFolderPath: string;
+    templatesFolderPath?: string;
+    /**
+     * The former name of <code>templatesFolderPath</code>, ignored when that
+     * is defined.
+     *
+     * @deprecated Use <code>templatesFolderPath</code>.
+     */
+    templatesPath?: string;
+    /**
+     * The absolute path to the module folder.
+     *
+     * @deprecated Compute it in the template.
+     */
+    __dirname?: string;
     /**
      * Definitions of all properties supported by this template.
      */
@@ -42,7 +58,8 @@ export interface InitTemplateConstructorParameters {
      * @remarks
      * These options customise the behaviour of the Liquid template engine
      * used for rendering template files. The options are merged with the
-     * required `root` property (set to `templatesPath`) when initialising
+     * required `root` property (set to `templatesFolderPath`) when
+     * initialising
      * the engine. Common options include `strictFilters`,
      * `strictVariables`, and `trimOutputLeft`/`trimOutputRight` for
      * controlling whitespace handling.
@@ -116,6 +133,13 @@ export declare abstract class InitTemplateBase {
      * The absolute path to the templates folder.
      */
     readonly templatesFolderPath: string;
+    /**
+     * The absolute path to the module folder, or an empty string if not
+     * passed to the constructor.
+     *
+     * @deprecated Compute it in the template.
+     */
+    readonly __dirname: string;
     /**
      * The Liquid templating engine instance.
      */
@@ -197,15 +221,25 @@ export declare abstract class InitTemplateBase {
      */
     policies: Policies;
     /**
+     * The former name of `templatesFolderPath`.
+     *
+     * @returns The absolute path to the templates folder.
+     *
+     * @deprecated Use `templatesFolderPath`.
+     */
+    get templatesPath(): string;
+    /**
      * Constructs an `xpm init` template instance.
      *
      * @param context - The <b>xpm</b> context containing configuration and
      *    logging.
-     * @param __dirname - The absolute path to the module folder.
      * @param templatesFolderPath - The absolute path to the templates folder.
+     * @param templatesPath - Deprecated name of
+     *    <code>templatesFolderPath</code>.
+     * @param __dirname - Deprecated, the absolute path to the module folder.
      * @param propertiesDefinitions - The definitions of all supported properties.
      */
-    constructor({ context, templatesFolderPath, propertiesDefinitions, process: _process, options, policies, }: InitTemplateConstructorParameters);
+    constructor({ context, templatesFolderPath, templatesPath, __dirname, propertiesDefinitions, process: _process, options, policies, }: InitTemplateConstructorParameters);
     /**
      * Executes the template initialisation process.
      *

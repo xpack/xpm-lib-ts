@@ -70,8 +70,26 @@ export interface InitTemplateConstructorParameters {
 
   /**
    * The absolute path to the templates folder.
+   *
+   * @remarks
+   * Mandatory, unless the deprecated <code>templatesPath</code> is used.
    */
-  templatesFolderPath: string
+  templatesFolderPath?: string
+
+  /**
+   * The former name of <code>templatesFolderPath</code>, ignored when that
+   * is defined.
+   *
+   * @deprecated Use <code>templatesFolderPath</code>.
+   */
+  templatesPath?: string
+
+  /**
+   * The absolute path to the module folder.
+   *
+   * @deprecated Compute it in the template.
+   */
+  __dirname?: string
 
   /**
    * Definitions of all properties supported by this template.
@@ -91,7 +109,8 @@ export interface InitTemplateConstructorParameters {
    * @remarks
    * These options customise the behaviour of the Liquid template engine
    * used for rendering template files. The options are merged with the
-   * required `root` property (set to `templatesPath`) when initialising
+   * required `root` property (set to `templatesFolderPath`) when
+   * initialising
    * the engine. Common options include `strictFilters`,
    * `strictVariables`, and `trimOutputLeft`/`trimOutputRight` for
    * controlling whitespace handling.
@@ -178,6 +197,14 @@ export abstract class InitTemplateBase {
   readonly templatesFolderPath: string
 
   /**
+   * The absolute path to the module folder, or an empty string if not
+   * passed to the constructor.
+   *
+   * @deprecated Compute it in the template.
+   */
+  readonly __dirname: string
+
+  /**
    * The Liquid templating engine instance.
    */
   readonly engine: Liquid
@@ -262,6 +289,17 @@ export abstract class InitTemplateBase {
    */
   policies: Policies
 
+  /**
+   * The former name of `templatesFolderPath`.
+   *
+   * @returns The absolute path to the templates folder.
+   *
+   * @deprecated Use `templatesFolderPath`.
+   */
+  get templatesPath(): string {
+    return this.templatesFolderPath
+  }
+
   // --------------------------------------------------------------------------
   // Constructor.
 
@@ -270,13 +308,19 @@ export abstract class InitTemplateBase {
    *
    * @param context - The <b>xpm</b> context containing configuration and
    *    logging.
-   * @param __dirname - The absolute path to the module folder.
    * @param templatesFolderPath - The absolute path to the templates folder.
+   * @param templatesPath - Deprecated name of
+   *    <code>templatesFolderPath</code>.
+   * @param __dirname - Deprecated, the absolute path to the module folder.
    * @param propertiesDefinitions - The definitions of all supported properties.
    */
   constructor({
     context,
     templatesFolderPath,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    templatesPath,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    __dirname,
     propertiesDefinitions,
     process: _process = process,
     options,
@@ -287,15 +331,17 @@ export abstract class InitTemplateBase {
     assert(context.config, 'context.config is required')
     assert(context.config.projectName, 'context.config.projectName is required')
     assert(context.config.properties, 'context.config.properties is required')
-    assert(context.rootPath, 'context.rootPath is required')
-    assert(templatesFolderPath, 'templatesPath is required')
+    const folderPath = templatesFolderPath ?? templatesPath
+    assert(folderPath, 'templatesFolderPath is required')
     assert(propertiesDefinitions, 'propertiesDefinitions is required')
 
     this.context = context
     this.log = context.log
 
     this.propertiesDefinitions = propertiesDefinitions
-    this.templatesFolderPath = templatesFolderPath
+    this.templatesFolderPath = folderPath
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    this.__dirname = __dirname ?? ''
 
     this.process = _process
 
