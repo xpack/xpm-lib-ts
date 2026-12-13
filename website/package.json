@@ -93,7 +93,7 @@
     "hasTSDocDocusaurusApi": "true",
     "skipTests": "true",
     "skipAlgolia": "true",
-    "nodeVersion": "20.18.1"
+    "nodeVersion": "22.12"
   },
   "engines": {
     "node": ">=22.12"

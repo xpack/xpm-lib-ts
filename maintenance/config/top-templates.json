@@ -3,7 +3,7 @@
   "permalinkName": "xpm-lib",
   "preferredName": "xpm Core Library",
   "githubActionsNodeVersions": [
-    "22",
+    "22.12",
     "24",
     "26"
   ],
