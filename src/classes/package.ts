@@ -216,6 +216,8 @@ export class Package {
    * `withThrow` is true, errors are thrown as {@link InputError} for
    * consistent error handling across the application.
    *
+   * A leading byte order mark, as written by some editors, is ignored.
+   *
    * @param withThrow - Whether to throw on missing or invalid `package.json`.
    * @returns The parsed `package.json` content, or undefined when missing or
    * invalid and `withThrow` is false.
@@ -247,7 +249,10 @@ export class Package {
     }
 
     try {
-      this.jsonPackage = JSON.parse(fileContent.toString()) as JsonXpmPackage
+      // JSON.parse() does not accept a byte order mark.
+      this.jsonPackage = JSON.parse(
+        fileContent.toString().replace(/^\uFEFF/, '')
+      ) as JsonXpmPackage
     } catch (error) {
       if (withThrow) {
         this.jsonPackage = undefined

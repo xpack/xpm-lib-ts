@@ -254,3 +254,28 @@ t.test('Package - hasXpmActions', (t): void => {
 
   t.end()
 })
+
+await t.test(
+  'Package - package.json with a byte order mark',
+  async (t): Promise<void> => {
+    // Generated here, since editors may silently remove the mark.
+    const packageFolderPath = await fs.mkdtemp(
+      path.join(os.tmpdir(), 'xpm-lib-bom-')
+    )
+    t.teardown(() => fs.rm(packageFolderPath, { recursive: true }))
+    await fs.writeFile(
+      path.join(packageFolderPath, 'package.json'),
+      '﻿{ "name": "bom", "version": "1.0.0" }\n'
+    )
+
+    const xpmPackage = new xpm.Package({
+      log,
+      packageFolderPath,
+    })
+
+    const jsonPackage = await xpmPackage.readPackageDotJson({
+      withThrow: true,
+    })
+    t.equal(jsonPackage?.name, 'bom', 'byte order mark ignored')
+  }
+)

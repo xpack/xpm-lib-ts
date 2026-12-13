@@ -33,7 +33,7 @@ export class Package {
             }
         }
         try {
-            this.jsonPackage = JSON.parse(fileContent.toString());
+            this.jsonPackage = JSON.parse(fileContent.toString().replace(/^\uFEFF/, ''));
         }
         catch (error) {
             if (withThrow) {
