@@ -19,8 +19,8 @@ import t from 'tap'
 
 // ----------------------------------------------------------------------------
 
-// import * as xpm from '../../../src/index.js'
-import { performSubstitutionsHelper } from '../../helpers/index.js'
+import * as xpm from '../../../src/index.js'
+import { log, performSubstitutionsHelper } from '../../helpers/index.js'
 
 // ============================================================================
 
@@ -330,3 +330,37 @@ await t.test('LiquidEngine - keys filter', async (t): Promise<void> => {
 })
 
 // // ----------------------------------------------------------------------------
+
+// ----------------------------------------------------------------------------
+
+await t.test('LiquidEngine - file access', async (t): Promise<void> => {
+  const tags = [
+    ['include', "{% include 'package.json' %}"],
+    ['render', "{% render 'package.json' %}"],
+    ['layout', "{% layout 'package.json' %}"],
+    ['include', "{% liquid\n include 'package.json' %}"],
+  ] as const
+
+  for (const [tag, command] of tags) {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: { actions: { read: command } },
+      },
+    })
+    await model.actions.initialise()
+    await t.rejects(model.actions.get('read').initialise(), {
+      message: new RegExp(`the "${tag}" tag is not allowed`),
+    })
+  }
+
+  // Other users of the engine, like the init templates, can read files.
+  const engine = new xpm.LiquidEngine()
+  const content = (await engine.parseAndRender(
+    "{% include 'package.json' %}",
+    {}
+  )) as string
+  t.match(content, '"name"')
+})

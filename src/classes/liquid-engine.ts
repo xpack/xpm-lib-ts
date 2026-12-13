@@ -108,13 +108,20 @@ export class LiquidEngine extends liquidjs.Liquid {
    * @param platformDetector - The platform detector instance for
    * platform-specific behaviour. Defaults to a new {@link PlatformDetector}
    * instance.
+   * @param options - Liquid options which override the defaults.
+   * @param isFileAccessDisabled - Whether to reject the tags which read
+   * files (<code>include</code>, <code>render</code>, and
+   * <code>layout</code>). Used for the substitutions in
+   * <code>package.json</code>, which have no reason to read files.
    */
   constructor({
     platformDetector = new PlatformDetector(),
     options = {},
+    isFileAccessDisabled = false,
   }: {
     platformDetector?: PlatformDetector
     options?: liquidjs.LiquidOptions
+    isFileAccessDisabled?: boolean
   } = {}) {
     super({
       strictFilters: true,
@@ -127,9 +134,24 @@ export class LiquidEngine extends liquidjs.Liquid {
       lenientIf: true,
       cache: false,
       ...options, // Allow overriding defaults with provided options.
+      // An empty in-memory file system, so that nothing can be read.
+      ...(isFileAccessDisabled ? { templates: {} } : {}),
     })
 
     this.platformDetector = platformDetector
+
+    if (isFileAccessDisabled) {
+      // Replace the tags, to explain why they fail.
+      for (const tag of ['include', 'render', 'layout']) {
+        this.registerTag(tag, {
+          parse() {
+            throw new Error(`the "${tag}" tag is not allowed`)
+          },
+          /* c8 ignore next - never reached, parse() throws */
+          render: () => undefined,
+        })
+      }
+    }
 
     // https://liquidjs.com/api/classes/liquid_.liquid.html#registerFilter
     // https://nodejs.org/dist/latest-v16.x/docs/api/path.html

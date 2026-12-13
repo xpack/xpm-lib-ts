@@ -76,10 +76,16 @@ export declare class LiquidEngine extends liquidjs.Liquid {
      * @param platformDetector - The platform detector instance for
      * platform-specific behaviour. Defaults to a new {@link PlatformDetector}
      * instance.
+     * @param options - Liquid options which override the defaults.
+     * @param isFileAccessDisabled - Whether to reject the tags which read
+     * files (<code>include</code>, <code>render</code>, and
+     * <code>layout</code>). Used for the substitutions in
+     * <code>package.json</code>, which have no reason to read files.
      */
-    constructor({ platformDetector, options, }?: {
+    constructor({ platformDetector, options, isFileAccessDisabled, }?: {
         platformDetector?: PlatformDetector;
         options?: liquidjs.LiquidOptions;
+        isFileAccessDisabled?: boolean;
     });
 }
 //# sourceMappingURL=liquid-engine.d.ts.map

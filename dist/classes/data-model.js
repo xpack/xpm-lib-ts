@@ -16,7 +16,7 @@ export class DataModel {
     constructor({ jsonPackage, log }) {
         log.trace(`${DataModel.name}()`);
         this._log = log;
-        this._engine = new LiquidEngine();
+        this._engine = new LiquidEngine({ isFileAccessDisabled: true });
         const xpack = jsonPackage.xpack;
         assert(xpack !== undefined && isJsonObject(xpack), 'xpack section missing in package.json');
         this._jsonPackage = jsonPackage;

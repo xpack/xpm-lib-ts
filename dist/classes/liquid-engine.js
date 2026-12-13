@@ -6,7 +6,7 @@ import { isJsonObject } from '../functions/is-something.js';
 import { PlatformDetector } from './platform-detector.js';
 export class LiquidEngine extends liquidjs.Liquid {
     platformDetector;
-    constructor({ platformDetector = new PlatformDetector(), options = {}, } = {}) {
+    constructor({ platformDetector = new PlatformDetector(), options = {}, isFileAccessDisabled = false, } = {}) {
         super({
             strictFilters: true,
             strictVariables: true,
@@ -18,8 +18,19 @@ export class LiquidEngine extends liquidjs.Liquid {
             lenientIf: true,
             cache: false,
             ...options,
+            ...(isFileAccessDisabled ? { templates: {} } : {}),
         });
         this.platformDetector = platformDetector;
+        if (isFileAccessDisabled) {
+            for (const tag of ['include', 'render', 'layout']) {
+                this.registerTag(tag, {
+                    parse() {
+                        throw new Error(`the "${tag}" tag is not allowed`);
+                    },
+                    render: () => undefined,
+                });
+            }
+        }
         this.registerFilter('path_basename', (p, ...arg) => path.basename(p, ...arg));
         this.registerFilter('path_dirname', (p) => path.dirname(p));
         this.registerFilter('path_normalize', (p) => path.normalize(p));

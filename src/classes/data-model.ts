@@ -288,7 +288,7 @@ export class DataModel {
     log.trace(`${DataModel.name}()`)
 
     this._log = log
-    this._engine = new LiquidEngine()
+    this._engine = new LiquidEngine({ isFileAccessDisabled: true })
 
     const xpack = jsonPackage.xpack
     assert(
