@@ -22,6 +22,17 @@ export function protectValue(value) {
     }
     return value;
 }
+export function protectEnvironment(env) {
+    if (!isJsonObject(env)) {
+        return env;
+    }
+    return new Proxy(env, {
+        get(target, key) {
+            const value = Reflect.get(target, key);
+            return isString(value) ? protectBraces(value) : value;
+        },
+    });
+}
 export function protectPackage(jsonPackage) {
     if (!isJsonObject(jsonPackage)) {
         return jsonPackage;

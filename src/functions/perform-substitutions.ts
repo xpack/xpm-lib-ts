@@ -31,8 +31,8 @@ import {
 } from '../data/substitutions-variables.js'
 import {
   PROTECT_RAW_KEY,
+  protectEnvironment,
   protectPackage,
-  protectValue,
   restoreBraces,
 } from './protect-substitutions.js'
 
@@ -169,7 +169,7 @@ export async function performSubstitutions({
     {
       ...substitutionsVariables,
       // These are data, not templates.
-      env: protectValue(substitutionsVariables.env),
+      env: protectEnvironment(substitutionsVariables.env),
       package: protectPackage(substitutionsVariables.package),
       properties,
       matrix,

@@ -348,6 +348,7 @@ await t.test('external data is not evaluated', async (t): Promise<void> => {
     package: {
       name: 'pk',
       description: '{% if %}',
+      repository: { url: '{{ a }}' },
       private: true,
       keywords: ['{{ package.name }}'],
       xpack: { properties: { p: '{{ package.name }}' } },
@@ -367,6 +368,7 @@ await t.test('external data is not evaluated', async (t): Promise<void> => {
   await expect('{{ properties.fromEnv }}', '{{ package.name }}')
   await expect('{{ package.description }}', '{% if %}')
   await expect('{{ package.keywords }}', '{{ package.name }}')
+  await expect('{{ package.repository.url }}', '{{ a }}')
   await expect('{% raw %}{{ a }}{% endraw %}', '{{ a }}')
   await expect('{{ properties.literal }}', '{{ os.platform }}')
 
@@ -388,5 +390,37 @@ await t.test('raw is unchanged outside substitutions', async (t) => {
     await engine.parseAndRender('{% raw %}{{ a }}{% endraw %}', {}),
     '{{ a }}',
     'braces are not masked'
+  )
+})
+
+await t.test('the environment is not copied', async (t): Promise<void> => {
+  // Like process.env on Windows, ignore the case of the names.
+  const find = (target: Record<string, string>, key: string | symbol) =>
+    Object.keys(target).find(
+      (name) => name.toLowerCase() === String(key).toLowerCase()
+    ) ?? String(key)
+  const env = new Proxy<Record<string, string>>(
+    { Path: '{{ a }}' },
+    {
+      get: (target, key) => target[find(target, key)],
+      getOwnPropertyDescriptor: (target, key) =>
+        Object.getOwnPropertyDescriptor(target, find(target, key)),
+    }
+  )
+
+  t.equal(
+    await performSubstitutionsHelper('{{ env.PATH }}', { env }),
+    '{{ a }}',
+    'found with another case, and not evaluated'
+  )
+  t.equal(
+    await performSubstitutionsHelper('{{ env | json }}', { env }),
+    '{"Path":"{{ a }}"}',
+    'all the values are protected'
+  )
+  t.equal(
+    await performSubstitutionsHelper('{{ 1 }}', { env: undefined }),
+    '1',
+    'without environment'
   )
 })

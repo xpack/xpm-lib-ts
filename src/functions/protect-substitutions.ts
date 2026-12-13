@@ -76,6 +76,31 @@ export function protectValue(value: unknown): unknown {
 }
 
 /**
+ * Protects the values of the environment variables.
+ *
+ * @remarks
+ * The environment is wrapped, not copied, because <code>process.env</code>
+ * ignores the case of the names on Windows, which a copy would lose. The
+ * values are protected when they are read.
+ *
+ * @param env - The environment, possibly undefined.
+ * @returns A view of the environment with protected values, or the input
+ * when it is not an object.
+ */
+export function protectEnvironment(env: unknown): unknown {
+  if (!isJsonObject(env)) {
+    return env
+  }
+
+  return new Proxy(env as Record<string, unknown>, {
+    get(target, key): unknown {
+      const value: unknown = Reflect.get(target, key)
+      return isString(value) ? protectBraces(value as string) : value
+    },
+  })
+}
+
+/**
  * Protects the <code>package.json</code> content, except the
  * <code>xpack</code> section.
  *
