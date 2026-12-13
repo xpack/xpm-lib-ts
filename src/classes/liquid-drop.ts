@@ -141,6 +141,36 @@ async function renderValue({
 // ============================================================================
 
 /**
+ * Makes all the names of a drop resolve to the values it gives access to.
+ *
+ * @remarks
+ * Liquid reads the members of a drop object before calling
+ * <code>liquidMethodMissing()</code>, so names like
+ * <code>constructor</code>, <code>toString</code>, or the names of the
+ * members of the class would never reach the values. The returned view
+ * shows only <code>liquidMethodMissing()</code>.
+ *
+ * @param drop - The properties or matrix drop.
+ * @returns A view of the drop, to be passed to the Liquid context.
+ */
+export function hideDropMembers<T extends liquidjs.Drop>(drop: T): T {
+  return new Proxy(drop, {
+    get(target, key): unknown {
+      if (key === 'liquidMethodMissing') {
+        const method = Reflect.get(target, key) as (
+          ...args: unknown[]
+        ) => unknown
+        // The method uses the members, so it needs the real object.
+        return method.bind(target)
+      }
+      return typeof key === 'string' ? undefined : Reflect.get(target, key)
+    },
+  })
+}
+
+// ============================================================================
+
+/**
  * Configuration parameters for constructing a properties drop instance.
  *
  * @remarks
@@ -281,7 +311,10 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
   ): Promise<any> {
     // console.log(key)
 
-    if (this._properties[key] === undefined) {
+    if (
+      !Object.hasOwn(this._properties, key) ||
+      this._properties[key] === undefined
+    ) {
       throw new TemplateError(`"properties.${key}" not defined`)
     }
 
@@ -440,7 +473,7 @@ export class LiquidMatrixDrop extends liquidjs.Drop {
   ): Promise<any> {
     // console.log(key)
 
-    if (this._matrix[key] === undefined) {
+    if (!Object.hasOwn(this._matrix, key) || this._matrix[key] === undefined) {
       throw new TemplateError(`"matrix.${key}" not defined`)
     }
 

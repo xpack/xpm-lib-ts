@@ -2,6 +2,20 @@ import * as liquidjs from 'liquidjs';
 import { Logger } from '@xpack/logger';
 import { LiquidSubstitutionsStrings } from '../data/substitutions-variables.js';
 /**
+ * Makes all the names of a drop resolve to the values it gives access to.
+ *
+ * @remarks
+ * Liquid reads the members of a drop object before calling
+ * <code>liquidMethodMissing()</code>, so names like
+ * <code>constructor</code>, <code>toString</code>, or the names of the
+ * members of the class would never reach the values. The returned view
+ * shows only <code>liquidMethodMissing()</code>.
+ *
+ * @param drop - The properties or matrix drop.
+ * @returns A view of the drop, to be passed to the Liquid context.
+ */
+export declare function hideDropMembers<T extends liquidjs.Drop>(drop: T): T;
+/**
  * Configuration parameters for constructing a properties drop instance.
  *
  * @remarks

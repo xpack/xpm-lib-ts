@@ -24,6 +24,7 @@ import { TemplateError } from '../classes/errors.js'
 import {
   LiquidPropertiesDrop,
   LiquidMatrixDrop,
+  hideDropMembers,
 } from '../classes/liquid-drop.js'
 import {
   LiquidSubstitutionsVariables,
@@ -146,21 +147,25 @@ export async function performSubstitutions({
     substitutionsVariables.matrix
 
   if (Object.keys(substitutionsVariables.properties).length > 0) {
-    properties = new LiquidPropertiesDrop({
-      log,
-      engine,
-      properties: substitutionsVariables.properties,
-    })
+    properties = hideDropMembers(
+      new LiquidPropertiesDrop({
+        log,
+        engine,
+        properties: substitutionsVariables.properties,
+      })
+    )
   }
   if (
     substitutionsVariables.matrix &&
     Object.keys(substitutionsVariables.matrix).length > 0
   ) {
-    matrix = new LiquidMatrixDrop({
-      log,
-      engine,
-      matrix: substitutionsVariables.matrix,
-    })
+    matrix = hideDropMembers(
+      new LiquidMatrixDrop({
+        log,
+        engine,
+        matrix: substitutionsVariables.matrix,
+      })
+    )
   }
 
   // Passing the engine options is important, otherwise unknown

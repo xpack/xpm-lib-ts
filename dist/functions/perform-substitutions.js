@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { Context } from 'liquidjs';
 import { TemplateError } from '../classes/errors.js';
-import { LiquidPropertiesDrop, LiquidMatrixDrop, } from '../classes/liquid-drop.js';
+import { LiquidPropertiesDrop, LiquidMatrixDrop, hideDropMembers, } from '../classes/liquid-drop.js';
 import { PROTECT_RAW_KEY, protectEnvironment, protectPackage, restoreBraces, } from './protect-substitutions.js';
 const PERFORM_SUBSTITUTION_MAX_ITERATIONS = 42;
 const PERFORM_SUBSTITUTION_MAX_OUTPUT_SIZE = 42 * 1024;
@@ -17,19 +17,19 @@ export async function performSubstitutions({ engine, input, substitutionsVariabl
     let properties = substitutionsVariables.properties;
     let matrix = substitutionsVariables.matrix;
     if (Object.keys(substitutionsVariables.properties).length > 0) {
-        properties = new LiquidPropertiesDrop({
+        properties = hideDropMembers(new LiquidPropertiesDrop({
             log,
             engine,
             properties: substitutionsVariables.properties,
-        });
+        }));
     }
     if (substitutionsVariables.matrix &&
         Object.keys(substitutionsVariables.matrix).length > 0) {
-        matrix = new LiquidMatrixDrop({
+        matrix = hideDropMembers(new LiquidMatrixDrop({
             log,
             engine,
             matrix: substitutionsVariables.matrix,
-        });
+        }));
     }
     const context = new Context({
         ...substitutionsVariables,

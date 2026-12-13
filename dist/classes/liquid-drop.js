@@ -40,6 +40,17 @@ async function renderValue({ engine, context, name, value, }) {
     }
     return results;
 }
+export function hideDropMembers(drop) {
+    return new Proxy(drop, {
+        get(target, key) {
+            if (key === 'liquidMethodMissing') {
+                const method = Reflect.get(target, key);
+                return method.bind(target);
+            }
+            return typeof key === 'string' ? undefined : Reflect.get(target, key);
+        },
+    });
+}
 export class LiquidPropertiesDrop extends liquidjs.Drop {
     _log;
     _properties;
@@ -52,7 +63,8 @@ export class LiquidPropertiesDrop extends liquidjs.Drop {
         this._properties = properties;
     }
     async liquidMethodMissing(key, context) {
-        if (this._properties[key] === undefined) {
+        if (!Object.hasOwn(this._properties, key) ||
+            this._properties[key] === undefined) {
             throw new TemplateError(`"properties.${key}" not defined`);
         }
         const log = this._log;
@@ -80,7 +92,7 @@ export class LiquidMatrixDrop extends liquidjs.Drop {
         this._matrix = matrix;
     }
     async liquidMethodMissing(key, context) {
-        if (this._matrix[key] === undefined) {
+        if (!Object.hasOwn(this._matrix, key) || this._matrix[key] === undefined) {
             throw new TemplateError(`"matrix.${key}" not defined`);
         }
         const log = this._log;

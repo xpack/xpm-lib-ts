@@ -457,3 +457,37 @@ await t.test('arrays with templates', async (t): Promise<void> => {
   )
   await expect('{{ properties.block }}', 'xy')
 })
+
+await t.test('inherited and member names', async (t): Promise<void> => {
+  const names = [
+    'constructor',
+    'toString',
+    'valueOf',
+    'hasOwnProperty',
+    '_log',
+    '_engine',
+  ]
+  const defined = Object.fromEntries(names.map((name) => [name, `v-${name}`]))
+
+  for (const name of names) {
+    for (const group of ['properties', 'matrix']) {
+      const input = `{{ ${group}.${name} }}`
+      t.equal(
+        await performSubstitutionsHelper(input, {
+          properties: defined,
+          matrix: defined,
+        }),
+        `v-${name}`,
+        `${input} defined`
+      )
+      await t.rejects(
+        performSubstitutionsHelper(input, {
+          properties: { z: '1' },
+          matrix: { z: '1' },
+        }),
+        { message: new RegExp(`"${group}.${name}" not defined`) },
+        `${input} not defined`
+      )
+    }
+  }
+})
