@@ -134,11 +134,13 @@ export class InitTemplateBase {
         assert(sourceFileRelativePath, 'sourceFileRelativePath is required');
         assert(destinationFilePath, 'destinationFilePath is required');
         const log = this.log;
-        const destinationFileRelativePath = path.relative(this.context.config.cwd, destinationFilePath);
+        const cwd = this.context.config.cwd;
+        const destinationPath = path.resolve(cwd, destinationFilePath);
+        const destinationFileRelativePath = path.relative(cwd, destinationPath);
         log.info(`Copying file '${destinationFileRelativePath}'...`);
-        await fs.mkdir(path.dirname(destinationFilePath), { recursive: true });
+        await fs.mkdir(path.dirname(destinationPath), { recursive: true });
         const sourceFileAbsolutePath = path.resolve(this.templatesFolderPath, sourceFileRelativePath);
-        await fs.copyFile(sourceFileAbsolutePath, destinationFilePath);
+        await fs.copyFile(sourceFileAbsolutePath, destinationPath);
     }
     async copyFolder({ sourceFolderRelativePath, destinationFolderPath = sourceFolderRelativePath, }) {
         assert(sourceFolderRelativePath, 'sourceFolderRelativePath is required');
@@ -148,7 +150,7 @@ export class InitTemplateBase {
         const sourceFolderAbsolutePath = path.resolve(this.templatesFolderPath, sourceFolderRelativePath);
         await this._copyFolderRecursively({
             sourceFolderPath: sourceFolderAbsolutePath,
-            destinationFolderPath: path.resolve(destinationFolderPath),
+            destinationFolderPath: path.resolve(this.context.config.cwd, destinationFolderPath),
         });
     }
     async render({ sourceFilePath, destinationFilePath, substitutionsVariables = this.substitutionsVariables, }) {
@@ -160,15 +162,15 @@ export class InitTemplateBase {
         const context = this.context;
         const config = context.config;
         const cwd = config.cwd;
-        const sourceFileRelativePath = path.relative(cwd, sourceFilePath);
-        const destinationFileRelativePath = path.relative(cwd, destinationFilePath);
-        log.info(`Rendering template '${sourceFileRelativePath}' as ` +
+        const destinationPath = path.resolve(cwd, destinationFilePath);
+        const destinationFileRelativePath = path.relative(cwd, destinationPath);
+        log.info(`Rendering template '${sourceFilePath}' as ` +
             `'${destinationFileRelativePath}'...`);
         log.trace(`render(${sourceFilePath}, ${destinationFilePath})`);
         try {
             const fileContent = (await this.engine.renderFile(sourceFilePath, substitutionsVariables));
-            await fs.mkdir(path.dirname(destinationFilePath), { recursive: true });
-            await fs.writeFile(destinationFilePath, fileContent, 'utf8');
+            await fs.mkdir(path.dirname(destinationPath), { recursive: true });
+            await fs.writeFile(destinationPath, fileContent, 'utf8');
         }
         catch (error) {
             if (error instanceof Error) {

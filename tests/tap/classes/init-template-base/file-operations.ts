@@ -483,3 +483,63 @@ await t.test(
 )
 
 // ----------------------------------------------------------------------------
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'InitTemplateBase - destinations are relative to config.cwd',
+  async (t): Promise<void> => {
+    class XpmInitTemplate extends xpm.InitTemplateBase {
+      async generate(): Promise<void> {}
+    }
+
+    const folderPath = t.testdir({
+      templates: { 'a.md': 'a', sub: { 'b.md': 'b' } },
+      project: {},
+      elsewhere: {},
+      other: {},
+    })
+    const at = (...names: string[]): string => path.join(folderPath, ...names)
+
+    const template = new XpmInitTemplate({
+      context: {
+        log: new Logger({ level: 'silent' }),
+        config: {
+          cwd: at('project'),
+          projectName: 'p',
+          properties: {},
+        } as xpm.Config,
+      } as xpm.Context,
+      templatesFolderPath: at('templates'),
+      propertiesDefinitions,
+      process: mockProcess,
+      policies,
+    })
+
+    const previousFolderPath = process.cwd()
+    process.chdir(at('elsewhere'))
+    t.teardown(() => {
+      process.chdir(previousFolderPath)
+    })
+
+    await template.copyFile({ sourceFileRelativePath: 'a.md' })
+    await template.copyFolder({ sourceFolderRelativePath: 'sub' })
+    await template.render({
+      sourceFilePath: 'a.md',
+      destinationFilePath: 'c.md',
+      substitutionsVariables: {} as xpm.InitTemplateSubstitutionsVariables,
+    })
+    await template.copyFile({
+      sourceFileRelativePath: 'a.md',
+      destinationFilePath: at('other', 'd.md'),
+    })
+
+    t.same((await fs.readdir(at('project'))).sort(), ['a.md', 'c.md', 'sub'])
+    t.same(await fs.readdir(at('project', 'sub')), ['b.md'])
+    t.same(await fs.readdir(at('other')), ['d.md'], 'absolute paths are kept')
+    t.same(await fs.readdir(at('elsewhere')), [])
+
+    // Restore before the fixture is removed.
+    process.chdir(previousFolderPath)
+  }
+)

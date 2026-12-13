@@ -277,6 +277,13 @@ export declare abstract class InitTemplateBase {
      * The implementation must be <b>asynchronous</b> to allow for file system
      * operations.
      *
+     * Implementations which access the project files directly, for example
+     * with `fs.rm()`, must build the paths with
+     * `path.join(this.context.config.cwd, ...)`. Node.js resolves a relative
+     * path against the folder of the process, which is not necessarily
+     * `config.cwd`, the folder of the project. The two are the same when run
+     * by <b>xpm</b>.
+     *
      * @returns A promise that resolves when generation is complete.
      */
     abstract generate(): Promise<void>;
@@ -308,6 +315,9 @@ export declare abstract class InitTemplateBase {
      * {@link InitTemplateBase.render} instead if variable substitution
      * is needed.
      *
+     * A relative <code>destinationFilePath</code> is resolved against
+     * <code>config.cwd</code>, the folder of the project.
+     *
      * @param sourceFileRelativePath - The relative path to the source file
      * within the templates folder.
      * @param destinationFilePath - The destination file path (defaults to
@@ -328,6 +338,9 @@ export declare abstract class InitTemplateBase {
      * relative paths and structure. Files are copied without
      * modifications; use {@link InitTemplateBase.render} for
      * individual files that require variable substitution.
+     *
+     * A relative <code>destinationFolderPath</code> is resolved against
+     * <code>config.cwd</code>, the folder of the project.
      *
      * @param sourceFolderRelativePath - The relative path to the source folder
      * within the templates folder.
@@ -354,6 +367,9 @@ export declare abstract class InitTemplateBase {
      * additional context like the current year. If substitutionsVariables
      * is not provided, the instance's substitutionsVariables property is
      * used.
+     *
+     * A relative <code>destinationFilePath</code> is resolved against
+     * <code>config.cwd</code>, the folder of the project.
      *
      * @param sourceFilePath - The absolute path to the template
      * file within the templates folder.
