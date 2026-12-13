@@ -983,6 +983,14 @@ export declare class BuildConfiguration {
      */
     protected _inheritedNamesSet: Set<string>;
     /**
+     * The number of calls to {@link BuildConfiguration.initialise} in
+     * progress.
+     *
+     * @remarks
+     * Re-entrant calls happen when the inheritance has a cycle.
+     */
+    protected _activeInitialisations: number;
+    /**
      * Flag indicating whether the configuration has been initialised.
      *
      * @remarks
@@ -1071,6 +1079,15 @@ export declare class BuildConfiguration {
      * If inheritance references are invalid or circular.
      */
     initialise(): Promise<boolean>;
+    /**
+     * Performs the initialisation.
+     *
+     * @returns A promise that resolves to false if already initialised.
+     *
+     * @throws {@link ConfigurationError}
+     * If the inheritance or a substitution fails.
+     */
+    protected _performInitialisation(): Promise<boolean>;
     /**
      * Retrieves the actions collection for this build configuration.
      *

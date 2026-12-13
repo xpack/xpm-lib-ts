@@ -449,3 +449,46 @@ await t.test(
     // -----
   }
 )
+
+// ----------------------------------------------------------------------------
+
+await t.test(
+  'BuildConfigurations - a retried initialisation fails the same way',
+  async (t): Promise<void> => {
+    const model = new xpm.DataModel({
+      log,
+      jsonPackage: {
+        name: 'p',
+        version: '1.0.0',
+        xpack: {
+          buildConfigurations: {
+            b: {},
+            missing: { inherits: ['b', 'zz'] },
+            late: {
+              inherits: ['b'],
+              dependencies: { x: '{{ properties.nope }}' },
+            },
+            c: { inherits: ['d'] },
+            d: { inherits: ['c'] },
+          },
+        },
+      },
+    })
+    await model.buildConfigurations.initialise()
+
+    for (const [name, message] of [
+      ['missing', /inherits from missing "zz"/],
+      ['late', /nope.* dependencies/],
+      ['c', /inherits from circular reference/],
+    ] as const) {
+      const configuration = model.buildConfigurations.get(name)
+      for (const attempt of [1, 2]) {
+        await t.rejects(
+          async () => await configuration.initialise(),
+          { constructor: xpm.ConfigurationError, message },
+          `${name}, attempt ${String(attempt)}`
+        )
+      }
+    }
+  }
+)

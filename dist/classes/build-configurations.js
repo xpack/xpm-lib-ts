@@ -206,6 +206,7 @@ export class BuildConfiguration {
     _actions;
     _buildFolderRelativePath;
     _inheritedNamesSet = new Set();
+    _activeInitialisations = 0;
     _isInitialised = false;
     constructor({ buildConfigurationName, templateBuildConfigurationName, jsonBuildConfiguration, parentBuildConfigurations, matrixParameters, }) {
         assert(buildConfigurationName, 'buildConfigurationName is required');
@@ -230,6 +231,24 @@ export class BuildConfiguration {
         this.isTemplate = this.templateName !== undefined;
     }
     async initialise() {
+        if (!this._isInitialised && this._activeInitialisations === 0) {
+            this._inheritedNamesSet.clear();
+            this.properties = {};
+            this.dependencies = {};
+            this.devDependencies = {};
+            this._substitutionsVariables = {
+                ...this.parentBuildConfigurations.substitutionsVariables,
+            };
+        }
+        this._activeInitialisations++;
+        try {
+            return await this._performInitialisation();
+        }
+        finally {
+            this._activeInitialisations--;
+        }
+    }
+    async _performInitialisation() {
         const log = this._log;
         log.trace(`${BuildConfiguration.name}.initialise()` + ` @${this.name}`);
         if (this._isInitialised) {

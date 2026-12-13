@@ -1390,6 +1390,15 @@ export class BuildConfiguration {
   protected _inheritedNamesSet: Set<string> = new Set<string>()
 
   /**
+   * The number of calls to {@link BuildConfiguration.initialise} in
+   * progress.
+   *
+   * @remarks
+   * Re-entrant calls happen when the inheritance has a cycle.
+   */
+  protected _activeInitialisations = 0
+
+  /**
    * Flag indicating whether the configuration has been initialised.
    *
    * @remarks
@@ -1518,6 +1527,35 @@ export class BuildConfiguration {
    * If inheritance references are invalid or circular.
    */
   async initialise(): Promise<boolean> {
+    // Discard what a failed attempt may have left behind. Not while other
+    // calls are in progress, since they depend on this state.
+    if (!this._isInitialised && this._activeInitialisations === 0) {
+      this._inheritedNamesSet.clear()
+      this.properties = {}
+      this.dependencies = {}
+      this.devDependencies = {}
+      this._substitutionsVariables = {
+        ...this.parentBuildConfigurations.substitutionsVariables,
+      }
+    }
+
+    this._activeInitialisations++
+    try {
+      return await this._performInitialisation()
+    } finally {
+      this._activeInitialisations--
+    }
+  }
+
+  /**
+   * Performs the initialisation.
+   *
+   * @returns A promise that resolves to false if already initialised.
+   *
+   * @throws {@link ConfigurationError}
+   * If the inheritance or a substitution fails.
+   */
+  protected async _performInitialisation(): Promise<boolean> {
     const log = this._log
     log.trace(`${BuildConfiguration.name}.initialise()` + ` @${this.name}`)
 
